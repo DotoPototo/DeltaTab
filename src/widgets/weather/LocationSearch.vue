@@ -99,6 +99,8 @@ const choose = ({ name, latitude, longitude }: WeatherLocation) => {
 };
 
 const onKeydown = (event: KeyboardEvent) => {
+  // Mid-composition, Enter confirms the IME's conversion and the results are still for the old query.
+  if (event.isComposing) return;
   const count = results.value.length;
   if (event.key === 'Enter') {
     event.preventDefault();

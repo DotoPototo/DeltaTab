@@ -116,6 +116,8 @@ const removeActive = () => {
 const toggle = (line: number) => active.value && update(active.value.id, toggleTask(active.value.content, line));
 
 const onKeydown = (event: KeyboardEvent) => {
+  // Enter and Escape mid-composition confirm or cancel an IME conversion; they aren't ours.
+  if (event.isComposing) return;
   const el = event.target as HTMLTextAreaElement;
   if (event.key === 'Escape' || (event.key === 'Enter' && (event.ctrlKey || event.metaKey))) {
     event.preventDefault();
