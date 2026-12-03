@@ -2,7 +2,7 @@
   <AppDialog :open="!!pending" :title="pending?.title ?? ''" size="sm" @update:open="(value) => !value && settle(false)">
     <p class="message">{{ pending?.message }}</p>
     <template #footer>
-      <AppButton label="Cancel" @click="settle(false)" />
+      <AppButton label="Cancel" autofocus @click="settle(false)" />
       <AppButton :variant="pending?.danger ? 'danger' : 'primary'" :label="pending?.confirmLabel ?? 'Confirm'" @click="settle(true)" />
     </template>
   </AppDialog>
