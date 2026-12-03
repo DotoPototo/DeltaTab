@@ -15,10 +15,10 @@ export default defineWidget<CalendarConfig>({
   description: 'A month at a glance with public holidays, your weekend days and optional week numbers.',
   icon: 'material-symbols:calendar-month-outline-rounded',
   defaults: () => ({ country: 'auto', weekStart: 'auto', weekend: 'auto', weekNumbers: false }),
-  // Holidays need the country sent to Nager.Date; with holidays off, nothing leaves the device.
+  // Holidays need the country sent to date.nager.at; with holidays off, nothing leaves the device.
   permissions: (config) => (config.country ? { consent: 'calendar' } : {}),
   permissionReason:
-    'Calendar sends your country to Nager.Date, a free public-holiday service, to mark holidays. Nothing else. To skip this, turn holidays off in its settings.',
+    'Calendar sends your country to date.nager.at, a free public-holiday service, to mark holidays. Nothing else. To skip this, turn holidays off in its settings.',
   view: lazy(() => import('./CalendarWidget.vue')),
   settings: lazy(() => import('./CalendarSettings.vue')),
 });
