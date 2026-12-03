@@ -44,7 +44,7 @@ input[type='range'] {
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent) var(--fill), var(--surface-hover) var(--fill));
+  background: linear-gradient(90deg, var(--accent) var(--fill), var(--border-strong) var(--fill));
   cursor: pointer;
 }
 

@@ -76,6 +76,12 @@ const onKeydown = (event: KeyboardEvent) => {
   transition: opacity var(--duration-fast);
 }
 
+.gutter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
+}
+
 .gutter:hover::after,
 .gutter:focus-visible::after,
 .gutter.active::after {

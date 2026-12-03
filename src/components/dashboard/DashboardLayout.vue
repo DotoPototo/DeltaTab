@@ -183,6 +183,12 @@ const remove = (slot: SlotRef, name: string) => {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
+@media (forced-colors: active) {
+  .slot.drop-target {
+    outline: 2px solid Highlight;
+  }
+}
+
 .gap-column {
   width: 14px;
   flex-shrink: 0;

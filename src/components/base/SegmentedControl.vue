@@ -81,6 +81,14 @@ const model = defineModel<T>({ required: true });
   font-weight: 600;
 }
 
+/* Forced colours drop the background, which is all that marks the active segment otherwise. */
+@media (forced-colors: active) {
+  .segment.active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 .segment-badge {
   padding: 0 0.35em;
   border-radius: 999px;

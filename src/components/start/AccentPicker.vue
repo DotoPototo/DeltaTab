@@ -218,6 +218,18 @@ useEventListener(document, 'keydown', (event: KeyboardEvent) => {
     0 0 0 4px var(--text);
 }
 
+/* The colour is the content, so forced colours mustn't blank it; the chosen ring becomes an outline. */
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+  }
+
+  .swatch.chosen {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
 .swatch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;

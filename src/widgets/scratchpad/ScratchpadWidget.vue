@@ -50,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useId, useTemplateRef } from 'vue';
+import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import IconButton from '@/components/base/IconButton.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useToast } from '@/composables/useToast';
@@ -99,6 +99,21 @@ const onTabKeydown = async (event: KeyboardEvent) => {
   await nextTick();
   tablist.value?.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
 };
+
+// The strip hides its scrollbar, so a new or chosen pad's tab is brought into view by hand.
+// Scrolled directly rather than with scrollIntoView, which would also move the dashboard.
+watch(
+  () => active.value?.id,
+  async () => {
+    await nextTick();
+    const list = tablist.value;
+    const tab = list?.querySelector('[aria-selected="true"]');
+    if (!list || !tab) return;
+    const [t, l] = [tab.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (t.left < l.left) list.scrollLeft -= l.left - t.left;
+    else if (t.right > l.right) list.scrollLeft += t.right - l.right;
+  }
+);
 
 const newPad = () => {
   add();
@@ -157,6 +172,7 @@ const onKeydown = (event: KeyboardEvent) => {
 }
 
 .tab {
+  position: relative;
   flex-shrink: 0;
   max-width: 9rem;
   padding: 0.2rem 0.55rem;
@@ -175,6 +191,14 @@ const onKeydown = (event: KeyboardEvent) => {
 .tab.active {
   background: var(--surface-hover);
   color: var(--text);
+}
+
+/* Not colour alone: in some themes the background barely differs from the card. */
+.tab.active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0.4rem 0;
+  border-bottom: 2px solid var(--accent);
 }
 
 .pad {
