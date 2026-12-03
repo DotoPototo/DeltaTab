@@ -32,7 +32,7 @@
 import { computed } from 'vue';
 import Icon from '@/components/base/AppIcon.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
-import { daysBetween, formatDayLabel } from '@/libs/time';
+import { daysBetween, formatDayLabel, parseLocalDate } from '@/libs/time';
 import { dateKey } from './holidays';
 import MonthView from './MonthView.vue';
 import { useCalendar } from './useCalendar';
@@ -45,8 +45,7 @@ const nextHoliday = computed(() => {
   const [next] = [...holidays.value].filter(([date, list]) => date >= today && list.some((h) => h.national)).sort(([a], [b]) => a.localeCompare(b));
   if (!next) return undefined;
   const [date, list] = next;
-  // A date-only ISO string parses as UTC; with a time it parses as local, which is what's wanted.
-  const when = new Date(`${date}T00:00`);
+  const when = parseLocalDate(date);
   const days = daysBetween(now.value, when);
   return {
     name: list

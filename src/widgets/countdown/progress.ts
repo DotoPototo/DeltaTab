@@ -1,4 +1,4 @@
-import { MINUTE, daysBetween, startOfDay } from '@/libs/time';
+import { MINUTE, daysBetween, parseLocalDate, startOfDay } from '@/libs/time';
 import type { Countdown, ProgressSpan } from './index';
 
 // [start, end) of the span containing `now`. Weeks start on Monday.
@@ -41,10 +41,7 @@ export const spanRemaining = (span: ProgressSpan, now: number): string => {
   return days === 1 ? '1 day left' : `${days} days left`;
 };
 
-export const parseLocalDate = (date: string) => {
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(y!, m! - 1, d!);
-};
+export { parseLocalDate };
 
 // Whole calendar days until the event: 0 is today, negative is past.
 export const daysUntil = (event: Countdown, now: number) => daysBetween(now, parseLocalDate(event.date));

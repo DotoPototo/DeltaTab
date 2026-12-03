@@ -21,12 +21,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import EditableList from '@/components/base/EditableList.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
+import { useNow } from '@/composables/useNow';
+import { dateKey } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
 import type { CountdownConfig, ProgressSpan } from './index';
 
@@ -40,7 +42,9 @@ const SPANS: { value: ProgressSpan; label: string }[] = [
 const config = useWidgetConfig<CountdownConfig>();
 const label = ref('');
 const date = ref('');
-const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+// Kept current: the dialog can stay open past midnight.
+const now = useNow();
+const today = computed(() => dateKey(new Date(now.value)));
 
 const toggle = (span: ProgressSpan) => {
   const index = config.value.progress.indexOf(span);
