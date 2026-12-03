@@ -60,7 +60,7 @@
     <div class="library-body">
       <WallpaperDropzone />
       <TransitionGroup v-if="shownLibrary.length" tag="ul" :name="animateThumbs ? 'thumbs' : 'none'" class="library">
-        <li v-for="wallpaper in [...shownLibrary].reverse()" :key="wallpaper.id" class="library-item" :class="{ current: wallpaper.id === current?.id }">
+        <li v-for="wallpaper in shownLibrary.toReversed()" :key="wallpaper.id" class="library-item" :class="{ current: wallpaper.id === current?.id }">
           <button class="library-show" :aria-label="wallpaper.id === current?.id ? 'Showing now' : 'Show now'" @click="showNow(wallpaper.id)">
             <WallpaperThumb :wallpaper="wallpaper" />
           </button>

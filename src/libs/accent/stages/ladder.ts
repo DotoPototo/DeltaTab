@@ -75,7 +75,7 @@ export const guarded: Stage = {
 };
 
 const satQuantile = (buckets: { sat: number; freq: number }[], q: number) => {
-  const sorted = [...buckets].sort((a, b) => a.sat - b.sat);
+  const sorted = buckets.toSorted((a, b) => a.sat - b.sat);
   const total = sorted.reduce((sum, b) => sum + b.freq, 0);
   let seen = 0;
   for (const b of sorted) if ((seen += b.freq) >= q * total) return b.sat;

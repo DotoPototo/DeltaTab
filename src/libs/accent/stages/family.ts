@@ -426,7 +426,7 @@ const BLEND = {
 // Smooths quantisation noise, never mixes colours: only near-identical shades of the top pick take part.
 const blendFamily = (members: Scored[]): string => {
   const weight = (sc: Scored) => sc.score * Math.pow(sc.bk.sat, BLEND.repSatExp);
-  const ranked = members.slice().sort((a, b) => weight(b) - weight(a));
+  const ranked = members.toSorted((a, b) => weight(b) - weight(a));
   const topPick = ranked[0]!;
   const shades = ranked
     .filter((sc) => hueDiff(sc.bk.hue, topPick.bk.hue) <= BLEND.hueTolerance && sc.bk.sat >= topPick.bk.sat * BLEND.satFloor)

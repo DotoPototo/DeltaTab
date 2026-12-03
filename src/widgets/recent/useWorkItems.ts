@@ -65,7 +65,7 @@ export const useWorkItems = (config: Ref<RecentConfig>) => {
     browser.history.onVisitRemoved.removeListener(scheduleLoad);
   });
 
-  const sorted = computed(() => [...items.value].sort((a, b) => (config.value.sort === 'frequent' ? b.score - a.score : b.lastVisit - a.lastVisit)));
+  const sorted = computed(() => items.value.toSorted((a, b) => (config.value.sort === 'frequent' ? b.score - a.score : b.lastVisit - a.lastVisit)));
 
   return { items: sorted, loaded };
 };
