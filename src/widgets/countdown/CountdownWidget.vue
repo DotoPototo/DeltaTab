@@ -121,6 +121,13 @@ const formatDate = (date: string) => dateFormat({ weekday: 'short', day: 'numeri
   transition: width var(--duration-slow) var(--ease-out);
 }
 
+/* Forced colours drop backgrounds, which is all the bar is. */
+@media (forced-colors: active) {
+  .span-fill {
+    background: Highlight;
+  }
+}
+
 .span-ring {
   display: none;
 }

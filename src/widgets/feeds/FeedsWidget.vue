@@ -196,6 +196,12 @@ onScopeDispose(() => clearTimeout(seenTimer));
   color: var(--text-faint);
 }
 
+@media (forced-colors: active) {
+  .feed-new {
+    background: Highlight;
+  }
+}
+
 .feed-new {
   display: inline-block;
   width: 7px;
