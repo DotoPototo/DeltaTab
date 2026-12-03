@@ -18,11 +18,16 @@
 
     <div v-if="editing" class="frame-edit">
       <Icon icon="material-symbols:drag-indicator" class="frame-grip" />
-      <span class="frame-name" :title="instance.title?.trim() || definition.name">{{ instance.title?.trim() || definition.name }}</span>
+      <span class="frame-name" :title="name">{{ name }}</span>
       <div class="frame-actions">
-        <IconButton icon="material-symbols:swap-horiz-rounded" label="Change widget" @click="emit('change')" />
-        <IconButton icon="material-symbols:tune-rounded" label="Widget settings" @pointerenter="definition.settings?.prefetch()" @click="emit('settings')" />
-        <IconButton icon="material-symbols:delete-outline-rounded" label="Remove" @click="emit('remove')" />
+        <IconButton icon="material-symbols:swap-horiz-rounded" :label="`Change or move ${name}`" @click="emit('change')" />
+        <IconButton
+          icon="material-symbols:tune-rounded"
+          :label="`${name} settings`"
+          @pointerenter="definition.settings?.prefetch()"
+          @click="emit('settings')"
+        />
+        <IconButton icon="material-symbols:delete-outline-rounded" :label="`Remove ${name}`" @click="emit('remove')" />
       </div>
     </div>
   </div>
@@ -52,6 +57,9 @@ provide(WIDGET_CONTEXT, {
   },
   openSettings: () => emit('settings'),
 });
+
+// Every frame's buttons are on screen at once in edit mode, so each names its widget.
+const name = computed(() => props.instance.title?.trim() || props.definition.name);
 
 const spec = computed(() => props.definition.permissions?.(props.instance.config) ?? {});
 const { granted, request } = usePermissions(spec);

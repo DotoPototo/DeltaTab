@@ -2,8 +2,15 @@
   <div class="editable">
     <TransitionGroup tag="ul" name="list" class="editable-items">
       <li v-for="(item, index) in items" :key="keyOf(item, index)" class="editable-item">
-        <div class="editable-content"><slot name="item" :item="item" :index="index" /></div>
-        <IconButton size="sm" icon="material-symbols:close-rounded" label="Remove" :tooltip="false" @click="emit('remove', index)" />
+        <div :id="`${uid}-${index}`" class="editable-content"><slot name="item" :item="item" :index="index" /></div>
+        <IconButton
+          size="sm"
+          icon="material-symbols:close-rounded"
+          label="Remove"
+          :aria-describedby="`${uid}-${index}`"
+          :tooltip="false"
+          @click="emit('remove', index)"
+        />
       </li>
     </TransitionGroup>
     <p v-if="!items.length && empty" class="editable-empty">{{ empty }}</p>
@@ -14,10 +21,13 @@
 </template>
 
 <script setup lang="ts" generic="T">
+import { useId } from 'vue';
 import IconButton from '@/components/base/IconButton.vue';
 
 const props = defineProps<{ items: T[]; itemKey?: (item: T) => string; empty?: string }>();
 const emit = defineEmits<{ remove: [index: number]; submit: [] }>();
+// Every row has a Remove button: the row's own text tells them apart.
+const uid = useId();
 
 const keyOf = (item: T, index: number) => props.itemKey?.(item) ?? (typeof item === 'string' ? item : String(index));
 </script>

@@ -1,29 +1,48 @@
 <template>
-  <div v-if="upload.busy" class="progress" role="status">
-    <div class="progress-head">
-      <span>{{ upload.cancelled ? 'Finishing up…' : `Adding ${upload.done} of ${upload.total}` }}</span>
-      <AppButton size="sm" variant="ghost" label="Cancel" :disabled="upload.cancelled" @click="cancel" />
+  <div ref="root">
+    <!-- Progress isn't a live region: one announcement per image would drown a big import. The toast reports the end. -->
+    <div v-if="upload.busy" class="progress">
+      <div class="progress-head">
+        <span :id="`${uid}-label`">{{ upload.cancelled ? 'Finishing up…' : `Adding ${upload.done} of ${upload.total}` }}</span>
+        <AppButton ref="cancelButton" size="sm" variant="ghost" label="Cancel" :disabled="upload.cancelled" @click="cancel" />
+      </div>
+      <progress class="progress-bar" :value="upload.done" :max="upload.total" :aria-labelledby="`${uid}-label`" />
     </div>
-    <div class="progress-track"><div class="progress-fill" :style="{ width: `${(upload.done / upload.total) * 100}%` }" /></div>
+    <label v-else class="dropzone" :class="{ over: dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
+      <input ref="fileInput" type="file" accept="image/*" multiple class="visually-hidden" @change="onPick" />
+      <Icon icon="material-symbols:upload-rounded" class="dropzone-icon" />
+      <span class="dropzone-text">
+        <strong>Add images</strong>
+        <span>Drop them here or click to choose. Hundreds at once is fine.</span>
+      </span>
+    </label>
+    <p class="visually-hidden" role="status">{{ upload.busy ? `Adding ${plural(upload.total, 'image')}` : '' }}</p>
   </div>
-  <label v-else class="dropzone" :class="{ over: dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
-    <input type="file" accept="image/*" multiple class="visually-hidden" @change="onPick" />
-    <Icon icon="material-symbols:upload-rounded" class="dropzone-icon" />
-    <span class="dropzone-text">
-      <strong>Add images</strong>
-      <span>Drop them here or click to choose. Hundreds at once is fine.</span>
-    </span>
-  </label>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import { useWallpaperUpload } from '@/composables/useWallpaperUpload';
+import { plural } from '@/libs/text';
 
 const { state: upload, upload: addFiles, cancel } = useWallpaperUpload();
 const dragging = ref(false);
+const uid = useId();
+const root = useTemplateRef('root');
+const cancelButton = useTemplateRef<{ $el: HTMLElement }>('cancelButton');
+const fileInput = useTemplateRef('fileInput');
+
+// The control holding focus is swapped out as an import starts and ends; focus moves to its replacement.
+watch(
+  () => upload.busy,
+  async (busy) => {
+    if (!root.value?.contains(document.activeElement)) return;
+    await nextTick();
+    (busy ? cancelButton.value?.$el : fileInput.value)?.focus();
+  }
+);
 
 const onDrop = (event: DragEvent) => {
   dragging.value = false;
@@ -80,18 +99,29 @@ const onPick = (event: Event) => {
   font-size: var(--text-sm);
 }
 
-.progress-track {
+.progress-bar {
+  width: 100%;
   height: 6px;
+  appearance: none;
+  border: none;
   border-radius: 999px;
-  background: var(--surface-hover);
+  background: var(--border-strong);
   overflow: hidden;
 }
 
-.progress-fill {
-  height: 100%;
+.progress-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progress-bar::-webkit-progress-value {
   border-radius: inherit;
   background: var(--accent);
   transition: width var(--duration) var(--ease-out);
+}
+
+.progress-bar::-moz-progress-bar {
+  border-radius: inherit;
+  background: var(--accent);
 }
 
 .dropzone-icon {
