@@ -57,19 +57,31 @@ button {
   background: color-mix(in oklab, var(--accent) 45%, transparent);
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* scrollbar-color inherits; scrollbar-width doesn't, so every scroller sets its own. */
+html {
+  scrollbar-color: var(--accent) var(--surface-raised);
 }
 
-::-webkit-scrollbar-track {
-  background: var(--surface-raised);
-  border-radius: var(--radius);
+* {
+  scrollbar-width: thin;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: var(--radius);
+/* Chrome before 121 has only the vendor pseudo-elements; where both exist, these would fight the standard ones. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--surface-raised);
+    border-radius: var(--radius);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: var(--radius);
+  }
 }
 
 .input {
