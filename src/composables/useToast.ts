@@ -30,7 +30,8 @@ const DEFAULT_LIFE_BY_SEVERITY: Record<ToastSeverity, number> = {
   info: 6000,
   success: 5000,
   warn: 8000,
-  error: 10000,
+  // Errors stay until dismissed: often there's nowhere else to read them.
+  error: 0,
 };
 
 const messages = ref<ToastMessage[]>([]);

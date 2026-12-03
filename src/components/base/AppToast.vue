@@ -1,15 +1,14 @@
 <template>
   <!-- Moved inside the open modal: the top layer alone doesn't exempt it from the modal's inertness. -->
   <Teleport :to="openModals.at(-1) ?? 'body'">
-    <div ref="stack" popover="manual" class="toast-stack">
-      <TransitionGroup name="toast">
+    <div ref="stack" popover="manual" class="toast-stack" @focusin="onFocusIn">
+      <TransitionGroup name="toast" @after-leave="hideIfEmpty">
         <div
           v-for="message in messages"
           :key="message.id"
+          :data-toast="message.id"
           class="toast"
           :class="`toast-${message.severity}`"
-          role="status"
-          aria-live="polite"
           @pointerenter="pause(message.id)"
           @pointerleave="resume(message.id)"
           @focusin="pause(message.id)"
@@ -21,15 +20,17 @@
             <p v-if="message.detail" class="toast-detail">{{ message.detail }}</p>
           </div>
           <AppButton v-if="message.action" size="sm" variant="ghost" class="toast-action" :label="message.action.label" @click="runAction(message)" />
-          <IconButton size="sm" icon="material-symbols:close-rounded" label="Dismiss" :tooltip="false" @click="dismiss(message.id)" />
+          <IconButton size="sm" icon="material-symbols:close-rounded" label="Dismiss" :tooltip="false" @click="close(message.id)" />
         </div>
       </TransitionGroup>
     </div>
+    <!-- A live region already on the page: one inserted with its text in it often goes unannounced. -->
+    <p class="visually-hidden" role="status">{{ announcement }}</p>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { useTemplateRef, watch } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import IconButton from '@/components/base/IconButton.vue';
@@ -52,16 +53,52 @@ const stack = useTemplateRef('stack');
 watch(
   [() => messages.value.length > 0, () => openModals.value.at(-1)],
   ([visible]) => {
-    if (!stack.value) return;
+    if (!stack.value || !visible) return;
     // Re-showing puts the popover back on top: after a move into or out of a dialog, or above one opened since.
     if (stack.value.matches(':popover-open')) stack.value.hidePopover();
-    if (visible) stack.value.showPopover();
+    stack.value.showPopover();
   },
   { flush: 'post' }
 );
 
+// Hidden once the last toast has faded out, not before.
+const hideIfEmpty = () => {
+  if (!messages.value.length && stack.value?.matches(':popover-open')) stack.value.hidePopover();
+};
+
+const announcement = ref('');
+const announced = new Set<string>();
+watch(messages, async (list) => {
+  const fresh = list.filter((m) => !announced.has(m.id));
+  for (const m of fresh) announced.add(m.id);
+  if (!fresh.length) return;
+  const text = fresh.map((m) => [m.summary, m.detail].filter(Boolean).join('. ')).join('. ');
+  // Cleared first, so the same message twice in a row is still read out.
+  announcement.value = '';
+  await nextTick();
+  announcement.value = text;
+});
+
+// Where focus came from before entering the stack, to hand it back once the toasts it moved between are gone.
+let returnFocus: HTMLElement | null = null;
+const onFocusIn = (event: FocusEvent) => {
+  const from = event.relatedTarget as HTMLElement | null;
+  if (!stack.value?.contains(from)) returnFocus = from;
+};
+
+const close = async (id: string) => {
+  const element = stack.value?.querySelector(`[data-toast="${id}"]`);
+  const hadFocus = !!element?.contains(document.activeElement);
+  const next = (element?.nextElementSibling ?? element?.previousElementSibling) as HTMLElement | null;
+  dismiss(id);
+  if (!hadFocus) return;
+  await nextTick();
+  const target = next?.querySelector<HTMLElement>('button') ?? returnFocus;
+  target?.focus();
+};
+
 const runAction = async (message: ToastMessage) => {
-  dismiss(message.id);
+  close(message.id);
   try {
     await message.action?.run();
   } catch (error) {

@@ -34,14 +34,14 @@ describe('useToast', () => {
     expect(messages.value.map((m) => m.severity)).toEqual(['info', 'success', 'warn', 'error']);
   });
 
-  test('default lifetimes scale with severity', () => {
+  test('default lifetimes scale with severity, and errors stay until dismissed', () => {
     const { info, success, warn, error, messages } = useToast();
     info('i');
     success('s');
     warn('w');
     error('e');
     const lives = messages.value.map((m) => m.life);
-    expect(lives).toEqual([6000, 5000, 8000, 10000]);
+    expect(lives).toEqual([6000, 5000, 8000, 0]);
   });
 
   test('explicit life overrides the per-severity default', () => {
