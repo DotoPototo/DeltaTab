@@ -151,6 +151,12 @@ onScopeDispose(() => clearTimeout(seenTimer));
 </script>
 
 <style scoped>
+/* Up to a hundred items render on first open; those past the first screenful are laid out only once scrolled to. */
+.feed-item:nth-child(n + 9) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 5rem;
+}
+
 .compact {
   gap: 0;
 }

@@ -64,6 +64,12 @@ const iconFor = (recipeId: string): IconName => ICONS.get(recipeId) ?? 'material
 </script>
 
 <style scoped>
+/* Past the first screenful, items are laid out only once scrolled to. */
+.tiles > li:nth-child(n + 9) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 4.5rem;
+}
+
 .item-title {
   display: flex;
   align-items: center;
