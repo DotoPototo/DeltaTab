@@ -18,7 +18,12 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 export const formatRelative = (timestamp: number, now = Date.now()): string => {
   const diff = timestamp - now;
   for (const [unit, ms] of RELATIVE_UNITS) {
-    if (Math.abs(diff) >= ms) return relativeFormat.format(Math.trunc(diff / ms), unit);
+    if (Math.abs(diff) < ms) continue;
+    // Days are counted on the calendar: 36 hours before a Wednesday morning is Monday, "2 days ago", not "yesterday".
+    if (unit === 'day') return relativeFormat.format(daysBetween(now, timestamp), 'day');
+    // Twelve 30-day months fall short of a year; they read as "last year", not "12 months ago".
+    if (unit === 'month' && Math.abs(Math.trunc(diff / ms)) >= 12) return relativeFormat.format(Math.sign(diff), 'year');
+    return relativeFormat.format(Math.trunc(diff / ms), unit);
   }
   return relativeFormat.format(0, 'second');
 };
@@ -49,6 +54,14 @@ export const isSameDay = (a: Date | number, b: Date | number): boolean => startO
 
 // Calendar days, whatever the time of day: 1 for tomorrow, -1 for yesterday.
 export const daysBetween = (from: Date | number, to: Date | number): number => Math.round((startOfDay(to).getTime() - startOfDay(from).getTime()) / DAY);
+
+// YYYY-MM-DD for the local calendar day, and back. Built from parts: a hand-made ISO string parses as UTC.
+export const dateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+export const parseLocalDate = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y!, m! - 1, d!);
+};
 
 export const uses12Hour = (format: 'auto' | '12' | '24'): boolean => {
   if (format !== 'auto') return format === '12';

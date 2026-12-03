@@ -25,6 +25,18 @@ describe('formatRelative', () => {
     expect(formatRelative(NOW - 2 * HOUR, NOW)).toContain('2');
     expect(formatRelative(NOW + 3 * DAY, NOW)).toContain('3');
   });
+
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto', style: 'narrow' });
+
+  test('counts days on the calendar, not in 24-hour blocks', () => {
+    const wednesday7am = new Date(2026, 9, 28, 7).getTime();
+    const monday8am = new Date(2026, 9, 26, 8).getTime();
+    expect(formatRelative(monday8am, wednesday7am)).toBe(rtf.format(-2, 'day'));
+  });
+
+  test('a year less a few days reads as last year', () => {
+    expect(formatRelative(NOW - 362 * DAY, NOW)).toBe(rtf.format(-1, 'year'));
+  });
 });
 
 describe('day helpers', () => {
