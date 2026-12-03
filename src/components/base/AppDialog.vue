@@ -10,6 +10,7 @@
     :closedby="dismissible ? undefined : 'none'"
     @cancel="onCancel"
     @close="onClose"
+    @pointerdown="pressedBackdrop = $event.target === dialog"
     @click="onBackdropClick"
   >
     <slot v-if="open && bare" />
@@ -116,9 +117,12 @@ const onClose = () => {
   open.value = false;
 };
 
+// Clicks on the ::backdrop target the dialog element itself. So does a press inside that's released
+// outside (a slider or text selection dragged past the edge), so the press must have started there too.
+const pressedBackdrop = ref(false);
 const onBackdropClick = (event: MouseEvent) => {
-  // Clicks on the ::backdrop target the dialog element itself.
-  if (props.dismissible && event.target === dialog.value) open.value = false;
+  if (props.dismissible && pressedBackdrop.value && event.target === dialog.value) open.value = false;
+  pressedBackdrop.value = false;
 };
 </script>
 
