@@ -26,9 +26,12 @@
         />
       </div>
     </header>
-    <div class="card-body">
-      <div v-if="resource?.pending" class="skeleton" aria-busy="true" aria-label="Loading">
-        <span v-for="n in 4" :key="n" class="skeleton-line" :style="{ width: `${92 - ((n * 17) % 40)}%` }" />
+    <div class="card-body" :aria-busy="loading">
+      <div v-if="loading" class="skeleton" role="status" aria-label="Loading">
+        <div v-for="n in 5" :key="n" class="skeleton-row">
+          <span class="skeleton-line" :style="{ width: `${88 - ((n * 23) % 36)}%` }" />
+          <span class="skeleton-line skeleton-meta" :style="{ width: `${30 + ((n * 11) % 18)}%` }" />
+        </div>
       </div>
       <EmptyState v-else-if="neverLoaded" compact icon="material-symbols:cloud-off-outline-rounded" title="Couldn’t load" :text="resource!.error">
         <AppButton size="sm" label="Try again" :loading="resource!.loading" @click="resource!.refresh()" />
@@ -63,6 +66,8 @@ interface CardResource {
 const props = defineProps<{
   title?: string;
   resource?: CardResource;
+  /** For a widget whose content isn't a resource but still arrives a moment later. */
+  pending?: boolean;
 }>();
 
 // Read through the context each time: a remote update replaces the instance object.
@@ -70,6 +75,7 @@ const widget = useWidget();
 const now = useNow();
 
 const cardTitle = computed(() => widget.instance.title?.trim() || props.title || widget.definition.name);
+const loading = computed(() => !!(props.pending || props.resource?.pending));
 const neverLoaded = computed(() => !!props.resource?.error && !props.resource.updatedAt);
 const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · updated ${formatRelative(props.resource.updatedAt, now.value)}` : 'Refresh'));
 </script>
@@ -143,25 +149,28 @@ const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · upd
   padding-right: 0.5rem;
 }
 
+/* Whatever replaces the skeleton (or a state change after it) fades in rather than cutting. */
+.card-body > :not(.skeleton) {
+  animation: fade-in var(--duration) var(--ease-out);
+}
+
 .skeleton {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
-  padding: 0.5rem 0;
+  gap: 1.1rem;
+  max-height: 100%;
+  padding: 0.25rem 0;
+  overflow: hidden;
 }
 
-.skeleton-line {
-  height: 0.7rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--surface-raised) 25%, var(--surface-hover) 50%, var(--surface-raised) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
+.skeleton-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
 
-@keyframes shimmer {
-  to {
-    background-position: -200% 0;
-  }
+.skeleton-meta {
+  height: 0.55rem;
 }
 
 .card-error {

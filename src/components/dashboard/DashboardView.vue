@@ -97,6 +97,11 @@ const hiddenHint = computed(
   () =>
     `Not in this layout: ${joinList(hiddenWidgets.value.map((i) => i.title?.trim() || widgetDefinition(i.type)?.name || i.type))}. Add one to an empty slot to bring it back with its settings.`
 );
+// Widget code is fetched while the tab is idle, so the first open finds it ready.
+requestIdleCallback(() => {
+  for (const instance of dashboard.placed) widgetDefinition(instance.type)?.view.prefetch();
+});
+
 // Entering edit mode is the cue that widget settings are about to be opened: fetch their code now.
 watch(editing, (value) => {
   if (value) for (const instance of dashboard.placed) widgetDefinition(instance.type)?.settings?.prefetch();

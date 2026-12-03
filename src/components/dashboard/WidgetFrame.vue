@@ -11,7 +11,9 @@
           <AppButton size="sm" variant="primary" label="Allow access" @click="request" />
         </EmptyState>
       </WidgetCard>
-      <component :is="definition.view" v-else-if="granted" />
+      <component :is="definition.view" v-else-if="granted && viewReady" />
+      <!-- Until the permission check and the widget's code are in, a placeholder holds the card's place. -->
+      <WidgetCard v-else pending />
     </div>
 
     <div v-if="editing" class="frame-edit">
@@ -53,6 +55,20 @@ provide(WIDGET_CONTEXT, {
 
 const spec = computed(() => props.definition.permissions?.(props.instance.config) ?? {});
 const { granted, request } = usePermissions(spec);
+
+// A widget's code loads on first open; rendering the async component bare would leave the slot empty until then.
+const viewReady = ref(false);
+watch(
+  () => props.definition,
+  (definition) => {
+    viewReady.value = !!definition.view.resolved;
+    if (viewReady.value) return;
+    const settle = () => props.definition === definition && (viewReady.value = true);
+    // A failed load still renders the view, so the async component's retries and error take over.
+    definition.view.preload().then(settle, settle);
+  },
+  { immediate: true }
+);
 
 const crashed = ref<string>();
 onErrorCaptured((error) => {

@@ -1,5 +1,5 @@
 <template>
-  <WidgetCard>
+  <WidgetCard :pending="!loaded">
     <template #actions>
       <SegmentedControl
         v-model="config.sort"

@@ -1,5 +1,5 @@
 <template>
-  <WidgetCard>
+  <WidgetCard :pending="config.topSites && !topSitesRead">
     <EmptyState v-if="!sites.length" compact icon="material-symbols:bookmark-outline-rounded" title="No shortcuts yet">
       <AppButton size="sm" label="Pin a site" @click="openSettings" />
     </EmptyState>
@@ -58,6 +58,8 @@ const MAX_TITLE_LENGTH = 24;
 const config = useWidgetConfig<ShortcutsConfig>();
 const { openSettings } = useWidget();
 const topSites = shallowRef<Shortcut[]>([]);
+// Until the first read lands, "No shortcuts yet" would flash before the list.
+const topSitesRead = shallowRef(false);
 
 // The latest request wins, so one in flight can't bring "most visited" back after it's turned off.
 watch(
@@ -71,6 +73,8 @@ watch(
       if (!stale) topSites.value = sites.map((s) => ({ url: s.url, title: s.title || s.url }));
     } catch (error) {
       if (!stale) console.warn('[shortcuts] Most visited sites unavailable:', error);
+    } finally {
+      if (!stale) topSitesRead.value = true;
     }
   },
   { immediate: true }

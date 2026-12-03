@@ -14,11 +14,15 @@
         Holidays unavailable{{ resource.data ? ' (showing the last ones loaded)' : '' }}.
         <button type="button" class="link-btn" @click="resource.refresh()">Retry</button>
       </p>
-      <p v-if="nextHoliday" class="next">
+      <p v-if="nextHoliday" class="next fade-in">
         <Icon icon="fa6-solid:star" class="next-icon" />
         <span class="next-label">{{ nextHoliday.days === 0 ? 'Today' : 'Next' }}</span>
         <span class="next-name">{{ nextHoliday.name }}</span>
         <span class="next-when tabular">{{ nextHoliday.when }}</span>
+      </p>
+      <!-- Holds the row's place while holidays load, so the month doesn't shrink under the reader. -->
+      <p v-else-if="resource.pending" class="next" aria-hidden="true">
+        <span class="skeleton-line next-placeholder" />
       </p>
     </div>
   </WidgetCard>
@@ -94,6 +98,11 @@ const nextHoliday = computed(() => {
   padding-top: 0.6rem;
   border-top: 1px solid var(--border);
   font-size: var(--text-sm);
+}
+
+.next-placeholder {
+  width: 60%;
+  margin-block: 0.2rem;
 }
 
 .next-icon {
