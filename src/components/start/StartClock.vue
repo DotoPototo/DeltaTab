@@ -26,10 +26,17 @@ const iso = computed(() => new Date(now.value).toISOString());
 
 <style scoped>
 .clock {
+  /* A tight edge parts glyphs from equally bright patches of a busy photo. A custom property, so em
+     resolves on each line rather than here. */
+  --halo: 0 0 max(1px, 0.012em) rgb(0 0 0 / 0.45), 0 max(1px, 0.01em) max(2px, 0.04em) rgb(0 0 0 / 0.35), 0 0.03em max(6px, 0.25em) rgb(0 0 0 / 0.3);
   text-align: center;
   color: white;
-  text-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
   user-select: none;
+}
+
+.clock-time,
+.clock-date {
+  text-shadow: var(--halo);
 }
 
 .clock-time {
@@ -40,9 +47,9 @@ const iso = computed(() => new Date(now.value).toISOString());
   line-height: 1;
 }
 
+/* Solid, not faded: translucent text lets the photo through the letters. */
 .clock-date {
   font-size: clamp(1.1rem, 3.4vw, 2rem);
-  opacity: 0.8;
 }
 
 .clock-md .clock-time {
