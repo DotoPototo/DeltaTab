@@ -1,7 +1,17 @@
 import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ACCENT_VERSION } from '@/libs/accent';
-import { findRecord, isAccentStale, isStillCurrent, libraryItem, shuffled, updateAccents, type Wallpaper } from '@/libs/wallpaper/library';
+import {
+  findRecord,
+  isAccentStale,
+  isStillCurrent,
+  libraryItem,
+  needsAnalysis,
+  shuffled,
+  updateAccents,
+  updateAnalyses,
+  type Wallpaper,
+} from '@/libs/wallpaper/library';
 
 describe('shuffled', () => {
   const seq = (values: number[]) => () => values.shift() ?? 0;
@@ -34,26 +44,37 @@ describe('isStillCurrent', () => {
   });
 });
 
-describe('updateAccents', () => {
-  test('a recompute never replaces a hand-picked accent', async () => {
+describe('updateAccents and updateAnalyses', () => {
+  test('an analysis never replaces a hand-picked accent, but still records the tone', async () => {
     fakeBrowser.reset();
     await libraryItem.setValue([{ id: 'a', accent: '#111111' } as Wallpaper, { id: 'b', accent: '#222222' } as Wallpaper]);
+    const tone = { mean: 0.1, high: 0.4 };
 
     await updateAccents(new Map([['a', '#ff0000']]), true);
-    await updateAccents(
+    await updateAnalyses(
       new Map([
-        ['a', '#00ff00'],
-        ['b', '#0000ff'],
+        ['a', { accent: '#00ff00', tone }],
+        ['b', { accent: '#0000ff', tone }],
       ])
     );
     const [a, b] = await libraryItem.getValue();
-    expect(a).toMatchObject({ accent: '#ff0000', accentPicked: true });
-    expect(b!.accent).toBe('#0000ff');
+    expect(a).toMatchObject({ accent: '#ff0000', accentPicked: true, tone });
+    expect(b).toMatchObject({ accent: '#0000ff', accentVersion: ACCENT_VERSION, tone });
 
     await updateAccents(new Map([['a', '#00ff00']]), false);
     const [reset] = await libraryItem.getValue();
     expect(reset!.accent).toBe('#00ff00');
     expect(reset!.accentPicked).toBeUndefined();
+  });
+});
+
+describe('needsAnalysis', () => {
+  test('a stale accent or a missing tone is due an analysis', () => {
+    const tone = { mean: 0, high: 0 };
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION, tone } as Wallpaper)).toBe(false);
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION } as Wallpaper)).toBe(true);
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION - 1, tone } as Wallpaper)).toBe(true);
+    expect(needsAnalysis({ id: 'a', accentVersion: 1, accentPicked: true, tone } as Wallpaper)).toBe(false);
   });
 });
 

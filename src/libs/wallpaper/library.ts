@@ -3,7 +3,8 @@ import { storage } from 'wxt/utils/storage';
 import { ACCENT_VERSION } from '@/libs/accent';
 import { MINUTE, isSameDay } from '@/libs/time';
 import { idbDelete, idbGet, idbKeys, idbPut } from '@/libs/wallpaper/idb';
-import type { ProcessedImage } from '@/libs/wallpaper/image';
+import type { Analysis, ProcessedImage } from '@/libs/wallpaper/image';
+import type { Tone } from '@/libs/wallpaper/tone';
 
 export type DailySource = 'bing' | 'wikimedia';
 export type WallpaperSource = 'library' | DailySource;
@@ -16,6 +17,7 @@ export interface Wallpaper {
   bytes: number;
   accent: string;
   average: string;
+  tone?: Tone;
   addedAt: number;
   title?: string;
   credit?: string;
@@ -29,10 +31,13 @@ export interface Wallpaper {
 
 export const isAccentStale = (wallpaper: Wallpaper) => !wallpaper.accentPicked && (wallpaper.accentVersion ?? 0) < ACCENT_VERSION;
 
-export const REFRESH_ACCENTS_MESSAGE = 'refresh-accents';
+// Images stored before tones were measured have none.
+export const needsAnalysis = (wallpaper: Wallpaper) => isAccentStale(wallpaper) || !wallpaper.tone;
+
+export const REFRESH_ANALYSIS_MESSAGE = 'refresh-analysis';
 // New tabs never analyse images themselves; the background worker serialises refreshes.
-export const requestAccentRefresh = (first: string) =>
-  browser.runtime.sendMessage({ type: REFRESH_ACCENTS_MESSAGE, first }).catch((error) => console.warn('[accent] Refresh request failed:', error));
+export const requestAnalysis = (first: string) =>
+  browser.runtime.sendMessage({ type: REFRESH_ANALYSIS_MESSAGE, first }).catch((error) => console.warn('[wallpaper] Analysis request failed:', error));
 
 export const findRecord = (id: string, library: Wallpaper[], daily: Partial<Record<DailySource, Wallpaper>>) =>
   library.find((w) => w.id === id) ?? Object.values(daily).find((w) => w?.id === id);
@@ -73,6 +78,7 @@ export const toWallpaper = (id: string, processed: ProcessedImage, origin: Wallp
   bytes: processed.image.size + processed.thumb.size,
   accent: processed.accent,
   average: processed.average,
+  tone: processed.tone,
   addedAt: Date.now(),
   accentVersion: ACCENT_VERSION,
   ...extra,
@@ -173,18 +179,29 @@ export const stripPlaceholders = () =>
     if (Object.values(daily).some(has)) await dailyItem.setValue(Object.fromEntries(Object.entries(daily).map(([k, w]) => [k, w && strip(w)])));
   });
 
-// `picked` undefined is a recompute, which never overwrites an accent the user chose.
-export const updateAccents = (accents: Map<string, string>, picked?: boolean) =>
+const updateRecords = (ids: { has: (id: string) => boolean }, update: (w: Wallpaper) => Wallpaper) =>
   locked(LIBRARY_LOCK, async () => {
-    const update = <W extends Wallpaper | undefined>(w: W): W => {
-      if (!w || !accents.has(w.id) || (picked === undefined && w.accentPicked)) return w;
-      const { accentPicked: _, ...rest } = w;
-      return { ...rest, accent: accents.get(w.id)!, accentVersion: ACCENT_VERSION, ...(picked ? { accentPicked: true } : {}) } as W;
-    };
+    const apply = <W extends Wallpaper | undefined>(w: W): W => (w && ids.has(w.id) ? (update(w) as W) : w);
     const [library, daily] = await Promise.all([libraryItem.getValue(), dailyItem.getValue()]);
-    if (library.some((w) => accents.has(w.id))) await libraryItem.setValue(library.map(update));
-    if (Object.values(daily).some((w) => w && accents.has(w.id)))
-      await dailyItem.setValue(Object.fromEntries(Object.entries(daily).map(([k, w]) => [k, update(w)])));
+    if (library.some((w) => ids.has(w.id))) await libraryItem.setValue(library.map(apply));
+    if (Object.values(daily).some((w) => w && ids.has(w.id)))
+      await dailyItem.setValue(Object.fromEntries(Object.entries(daily).map(([k, w]) => [k, apply(w)])));
+  });
+
+// `picked` false restores the automatic accent.
+export const updateAccents = (accents: Map<string, string>, picked: boolean) =>
+  updateRecords(accents, ({ accentPicked: _, ...rest }) => ({
+    ...rest,
+    accent: accents.get(rest.id)!,
+    accentVersion: ACCENT_VERSION,
+    ...(picked ? { accentPicked: true } : {}),
+  }));
+
+// Re-reads under the lock, so an accent picked by hand meanwhile is kept.
+export const updateAnalyses = (analyses: Map<string, Analysis>) =>
+  updateRecords(analyses, (w) => {
+    const { accent, tone } = analyses.get(w.id)!;
+    return isAccentStale(w) ? { ...w, accent, accentVersion: ACCENT_VERSION, tone } : { ...w, tone };
   });
 
 export const liveWallpaperIds = async () => {

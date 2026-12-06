@@ -1,5 +1,6 @@
 import { ACCENT_SAMPLE_SIZE, accentCandidates, displayColour, extractAccent } from '@/libs/accent';
 import { toHex } from '@/libs/colour';
+import { measureTone, type Tone } from '@/libs/wallpaper/tone';
 
 // Runs once at upload or download, so a new tab never decodes, resizes or analyses anything.
 
@@ -29,12 +30,16 @@ export const storageOptions = (resolution: ImageResolution, quality: number, dis
   return { maxWidth: width, maxHeight: height, quality };
 };
 
-export interface ProcessedImage {
+export interface Analysis {
+  accent: string;
+  tone: Tone;
+}
+
+export interface ProcessedImage extends Analysis {
   image: Blob;
   thumb: Blob;
   width: number;
   height: number;
-  accent: string;
   // Painted behind everything on the very first frame.
   average: string;
 }
@@ -90,6 +95,10 @@ const accentOf = (sample: ReturnType<typeof accentSample>) => toHex(displayColou
 
 export const accentOfBitmap = (source: ImageBitmap) => accentOf(accentSample(source));
 
+const analyse = (sample: ReturnType<typeof accentSample>): Analysis => ({ accent: accentOf(sample), tone: measureTone(sample) });
+
+export const analyseBitmap = (source: ImageBitmap) => analyse(accentSample(source));
+
 export const accentCandidatesOfBitmap = (source: ImageBitmap) => [...new Set(accentCandidates(accentSample(source)).map((c) => toHex(displayColour(c))))];
 
 const encode = async (source: ImageBitmap, width: number, height: number, quality: number) =>
@@ -128,7 +137,7 @@ export const processImage = async (
     const image = keepOriginal ? source : await encode(sized, width, height, quality);
     const thumb = await encode(sized, ...fitWithin(width, height, THUMB_SIZE), 0.8);
     const sample = accentSample(sized);
-    return { image, thumb, width, height, accent: accentOf(sample), average: averageColour(sample.data) };
+    return { image, thumb, width, height, ...analyse(sample), average: averageColour(sample.data) };
   } finally {
     original.close();
     if (sized !== original) sized.close();

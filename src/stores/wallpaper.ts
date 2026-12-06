@@ -8,11 +8,11 @@ import {
   displayItem,
   findRecord,
   getImage,
-  isAccentStale,
   isDaily,
   isStillCurrent,
   libraryItem,
-  requestAccentRefresh,
+  needsAnalysis,
+  requestAnalysis,
   saveToLibrary,
   shownItem,
   takeFromQueue,
@@ -65,7 +65,7 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     current.value = record;
     // The outgoing image is still fading out, so its URL has to outlive the swap.
     if (previous) setTimeout(() => URL.revokeObjectURL(previous), OLD_URL_GRACE);
-    if (isAccentStale(record)) requestAccentRefresh(record.id);
+    if (needsAnalysis(record)) requestAnalysis(record.id);
   };
 
   const fromQueue = async (avoid?: string) => {
