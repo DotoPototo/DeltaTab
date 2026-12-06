@@ -50,16 +50,14 @@ export default defineConfigWithVueTs(
       globals: {
         ...globals.browser,
         ...globals.webextensions,
-        Bun: 'readonly',
-        process: 'readonly',
       },
     },
   },
 
   {
-    files: ['wxt.config.*', 'eslint.config.*', 'preview/vite.config.*', 'scripts/**'],
+    files: ['wxt.config.*', 'eslint.config.*', 'preview/vite.config.*', 'scripts/**', 'tests/**'],
     languageOptions: {
-      globals: globals.node,
+      globals: { ...globals.node, Bun: 'readonly' },
     },
   },
 
