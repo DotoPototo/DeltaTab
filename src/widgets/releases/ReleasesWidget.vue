@@ -11,8 +11,7 @@
     </EmptyState>
     <ul class="releases">
       <li v-for="row in rows" :key="row.repo">
-        <component
-          :is="row.shown ? ExternalLink : 'div'"
+        <ExternalLink
           :href="row.shown?.url"
           class="release"
           :class="{ fresh: row.shown && now - row.shown.publishedAt < FRESH, unchecked: row.shown && row.error }"
@@ -24,7 +23,7 @@
           <span v-if="row.pre" class="release-pre tabular" :title="`Prerelease ${row.pre.tag}`">{{ displayTag(row.repo, row.pre.tag) }}</span>
           <span v-if="row.shown" class="release-age tabular">{{ formatAge(row.shown.publishedAt, now) }}</span>
           <span v-else class="release-age">{{ row.error ?? 'No releases' }}</span>
-        </component>
+        </ExternalLink>
       </li>
     </ul>
   </WidgetCard>

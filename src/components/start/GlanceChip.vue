@@ -1,9 +1,9 @@
 <template>
-  <component :is="href ? ExternalLink : 'div'" :href="href" class="glance" :class="{ alert }">
+  <ExternalLink :href="href" class="glance" :class="{ alert }">
     <Icon :icon="icon" class="glance-icon" />
     <span class="glance-label tabular">{{ label }}</span>
     <span v-if="detail" class="glance-detail">{{ detail }}</span>
-  </component>
+  </ExternalLink>
 </template>
 
 <script setup lang="ts">
