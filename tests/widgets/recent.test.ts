@@ -31,6 +31,19 @@ describe('matchHistory', () => {
     });
   });
 
+  test('the newest canonical visit gives the title and URL', () => {
+    const items = matchHistory(
+      [
+        { url: 'https://github.com/vuejs/core/pull/123', title: 'New title by octocat · Pull Request #123 · vuejs/core', lastVisitTime: NOW - 1000 },
+        { url: 'https://github.com/vuejs/core/pull/123?tab=old', title: 'Old title by octocat · Pull Request #123 · vuejs/core', lastVisitTime: NOW - 5000 },
+      ],
+      RECIPES,
+      NOW
+    );
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ title: 'New title', url: 'https://github.com/vuejs/core/pull/123' });
+  });
+
   test('ignores GitHub reserved routes and non-matching pages', () => {
     const items = matchHistory(
       [

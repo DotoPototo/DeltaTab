@@ -57,6 +57,7 @@ export const frecency = (visits: number, lastVisit: number, now: number) => Math
 export const matchHistory = (entries: HistoryEntry[], recipes: Recipe[], now = Date.now()): WorkItem[] => {
   const compiled = compile(recipes);
   const items = new Map<string, WorkItem>();
+  const canonicalVisits = new Map<string, number>();
 
   for (const entry of entries) {
     for (const { recipe, pattern } of compiled) {
@@ -75,11 +76,13 @@ export const matchHistory = (entries: HistoryEntry[], recipes: Recipe[], now = D
       const existing = items.get(key);
       // The wildcard-free visit (the item's own page) gives the best title and URL.
       const isCanonical = !Object.keys(result.pathname.groups).some((k) => isWildcard(k) && result.pathname.groups[k]);
+      const newestCanonical = isCanonical && visit >= (canonicalVisits.get(key) ?? -Infinity);
+      if (newestCanonical) canonicalVisits.set(key, visit);
 
       if (existing) {
         existing.visits += entry.visitCount ?? 1;
         existing.lastVisit = Math.max(existing.lastVisit, visit);
-        if (isCanonical) {
+        if (newestCanonical) {
           existing.url = entry.url;
           existing.title = title;
         }
