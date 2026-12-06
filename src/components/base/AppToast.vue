@@ -58,7 +58,7 @@ watch(
     if (stack.value.matches(':popover-open')) stack.value.hidePopover();
     stack.value.showPopover();
   },
-  { flush: 'post' }
+  { flush: 'post', immediate: true }
 );
 
 // The dismiss timer stays paused while either the pointer or focus is on the toast.
@@ -78,16 +78,20 @@ const hideIfEmpty = () => {
 
 const announcement = ref('');
 const announced = new Set<string>();
-watch(messages, async (list) => {
-  const fresh = list.filter((m) => !announced.has(m.id));
-  for (const m of fresh) announced.add(m.id);
-  if (!fresh.length) return;
-  const text = fresh.map((m) => [m.summary, m.detail].filter(Boolean).join('. ')).join('. ');
-  // Cleared first, so the same message twice in a row is still read out.
-  announcement.value = '';
-  await nextTick();
-  announcement.value = text;
-});
+watch(
+  messages,
+  async (list) => {
+    const fresh = list.filter((m) => !announced.has(m.id));
+    for (const m of fresh) announced.add(m.id);
+    if (!fresh.length) return;
+    const text = fresh.map((m) => [m.summary, m.detail].filter(Boolean).join('. ')).join('. ');
+    // Cleared first, so the same message twice in a row is still read out.
+    announcement.value = '';
+    await nextTick();
+    announcement.value = text;
+  },
+  { immediate: true }
+);
 
 // Where focus came from before entering the stack, to hand it back once the toasts it moved between are gone.
 let returnFocus: HTMLElement | null = null;
