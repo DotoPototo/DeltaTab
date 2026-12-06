@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'bun:test';
+import releases from '@/widgets/releases';
 import { displayTag, fetchReleases, packageOf, parseRepo } from '@/widgets/releases/api';
 
 describe('parseRepo', () => {
@@ -12,6 +13,20 @@ describe('parseRepo', () => {
   test('rejects anything else', () => {
     expect(parseRepo('vue')).toBeUndefined();
     expect(parseRepo('https://gitlab.com/a/b/c')).toBeUndefined();
+    expect(parseRepo('https://gitlab.com/foo')).toBeUndefined();
+    expect(parseRepo('https://gitlab.com/a/b')).toBeUndefined();
+    expect(parseRepo('../..')).toBeUndefined();
+    expect(parseRepo('a/..')).toBeUndefined();
+    expect(parseRepo('.git/x')).toBeUndefined();
+  });
+
+  test('keeps dotted repo names', () => {
+    expect(parseRepo('user/.github')).toBe('user/.github');
+  });
+
+  test('stored repos must be in canonical owner/repo form', () => {
+    const repos = ['vuejs/core', '../..', 'https://github.com/a/b', 5] as string[];
+    expect(releases.sanitise!({ repos, showPrereleases: false }).repos).toEqual(['vuejs/core']);
   });
 });
 

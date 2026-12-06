@@ -24,8 +24,8 @@ type PublishedRelease = RawRelease & { published_at: string };
 
 /** "owner/repo", "github.com/owner/repo" or a full URL to "owner/repo". */
 export const parseRepo = (input: string): string | undefined => {
-  const match = input.trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?(?:[#?].*)?$/i);
-  return match ? `${match[1]}/${match[2]}` : undefined;
+  const match = input.trim().match(/^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([\w-]+)\/([\w.-]+?)(?:\.git)?\/?(?:[#?].*)?$/i);
+  return match && !/^\.\.?$/.test(match[2]!) ? `${match[1]}/${match[2]}` : undefined;
 };
 
 export const ownerName = (repo: string) => repo.split('/')[0]!;
