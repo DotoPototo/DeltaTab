@@ -12,6 +12,7 @@ import {
   updateAnalyses,
   type Wallpaper,
 } from '@/libs/wallpaper/library';
+import { TONE_VERSION } from '@/libs/wallpaper/tone';
 
 describe('shuffled', () => {
   const seq = (values: number[]) => () => values.shift() ?? 0;
@@ -59,7 +60,7 @@ describe('updateAccents and updateAnalyses', () => {
       ])
     );
     const [a, b] = await libraryItem.getValue();
-    expect(a).toMatchObject({ accent: '#ff0000', accentPicked: true, tones });
+    expect(a).toMatchObject({ accent: '#ff0000', accentPicked: true, tones, toneVersion: TONE_VERSION });
     expect(b).toMatchObject({ accent: '#0000ff', accentVersion: ACCENT_VERSION, tones });
 
     await updateAccents(new Map([['a', '#00ff00']]), false);
@@ -70,13 +71,15 @@ describe('updateAccents and updateAnalyses', () => {
 });
 
 describe('needsAnalysis', () => {
-  test('a stale accent or missing tones are due an analysis', () => {
+  test('a stale accent, or tones missing or measured by an older version, are due an analysis', () => {
     const tone = { mean: 0, high: 0, texture: 0 };
     const tones = { centre: tone, 'top-left': tone, 'top-right': tone };
-    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION, tones } as Wallpaper)).toBe(false);
+    const toneVersion = TONE_VERSION;
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION, tones, toneVersion } as Wallpaper)).toBe(false);
     expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION } as Wallpaper)).toBe(true);
-    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION - 1, tones } as Wallpaper)).toBe(true);
-    expect(needsAnalysis({ id: 'a', accentVersion: 1, accentPicked: true, tones } as Wallpaper)).toBe(false);
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION, tones } as Wallpaper)).toBe(true);
+    expect(needsAnalysis({ id: 'a', accentVersion: ACCENT_VERSION - 1, tones, toneVersion } as Wallpaper)).toBe(true);
+    expect(needsAnalysis({ id: 'a', accentVersion: 1, accentPicked: true, tones, toneVersion } as Wallpaper)).toBe(false);
   });
 });
 

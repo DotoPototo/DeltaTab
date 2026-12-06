@@ -24,14 +24,15 @@ interface Box {
   bottom: number;
 }
 
-// Where the clock, date and glances sit, as fractions of the image. Cover-cropping trims edges evenly, so these hold
-// near enough.
+// Where the clock, date and glances sit, as fractions of the screen.
 const BOXES: Record<ClockPlacement, Box> = {
   centre: { left: 0.25, right: 0.75, top: 0.3, bottom: 0.72 },
   'top-left': { left: 0.02, right: 0.3, top: 0.05, bottom: 0.35 },
   'top-right': { left: 0.7, right: 0.98, top: 0.05, bottom: 0.35 },
 };
 
+// Bumped when measuring changes, so stored tones are measured again.
+export const TONE_VERSION = 1;
 // Long edge of the image tones are measured on: fine enough to resolve detail the size of the clock's strokes.
 export const TONE_SAMPLE_SIZE = 640;
 const HIGH_PERCENTILE = 0.9;
@@ -84,9 +85,25 @@ const measureBox = (lum: Float32Array, width: number, height: number, box: Box):
   };
 };
 
-export const measureTones = (pixels: TonePixels): Tones => {
+// The part of an image that a centred cover fit shows on a screen of `viewAspect`, as fractions of the image.
+const coverCrop = (imageAspect: number, viewAspect: number) => {
+  const width = Math.min(1, viewAspect / imageAspect);
+  const height = Math.min(1, imageAspect / viewAspect);
+  return { left: (1 - width) / 2, top: (1 - height) / 2, width, height };
+};
+
+// For one screen shape, which decides the part of the image each placement's box falls on.
+export const measureTones = (pixels: TonePixels, viewAspect: number): Tones => {
+  const { width, height } = pixels;
   const lum = luminances(pixels);
-  return Object.fromEntries(Object.entries(BOXES).map(([placement, box]) => [placement, measureBox(lum, pixels.width, pixels.height, box)])) as Tones;
+  const crop = coverCrop(width / height, viewAspect);
+  const onImage = (box: Box): Box => ({
+    left: crop.left + box.left * crop.width,
+    right: crop.left + box.right * crop.width,
+    top: crop.top + box.top * crop.height,
+    bottom: crop.top + box.bottom * crop.height,
+  });
+  return Object.fromEntries(Object.entries(BOXES).map(([placement, box]) => [placement, measureBox(lum, width, height, onImage(box))])) as Tones;
 };
 
 export interface LegibilityContext {

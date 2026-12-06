@@ -26,12 +26,12 @@ describe('storageOptions', () => {
   const display = { width: 2880, height: 1800 };
 
   test('auto sizes to the screen, a preset to its resolution', () => {
-    expect(storageOptions('auto', 0.9, display)).toEqual({ maxWidth: 2880, maxHeight: 1800, quality: 0.9 });
-    expect(storageOptions('720p', 0.6, display)).toEqual({ maxWidth: 1280, maxHeight: 720, quality: 0.6 });
+    expect(storageOptions('auto', 0.9, display)).toEqual({ maxWidth: 2880, maxHeight: 1800, viewAspect: 1.6, quality: 0.9 });
+    expect(storageOptions('720p', 0.6, display)).toEqual({ maxWidth: 1280, maxHeight: 720, viewAspect: 1.6, quality: 0.6 });
   });
 
   test('original never resizes and keeps the file', () => {
-    expect(storageOptions('original', 1, display)).toEqual({ maxWidth: Infinity, maxHeight: Infinity, quality: 1, keepOriginal: true });
+    expect(storageOptions('original', 1, display)).toEqual({ maxWidth: Infinity, maxHeight: Infinity, viewAspect: 1.6, quality: 1, keepOriginal: true });
     expect(coverScale(6000, 4000, Infinity, Infinity)).toBe(1);
   });
 });

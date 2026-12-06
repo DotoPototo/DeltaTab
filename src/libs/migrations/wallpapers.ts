@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { processImage } from '@/libs/wallpaper/image';
+import { DEFAULT_QUALITY, processImage, storageOptions } from '@/libs/wallpaper/image';
 import { addToLibrary, displayItem, libraryItem } from '@/libs/wallpaper/library';
 
 // Converts 1.x `bg-data-<id>` data URLs into the library. A `legacy:<id>` fingerprint stops an
@@ -40,7 +40,7 @@ export const migrateLegacyWallpapers = (process: typeof processImage = processIm
         }
         try {
           const blob = await (await fetch(data)).blob();
-          await addToLibrary(await process(blob, { maxWidth: display.width, maxHeight: display.height }), { fingerprint });
+          await addToLibrary(await process(blob, storageOptions('auto', DEFAULT_QUALITY, display)), { fingerprint });
         } catch (error) {
           console.error(`[migrate] Wallpaper ${id} could not be converted; keeping it to retry:`, error);
           attempts[id] = (attempts[id] ?? 0) + 1;

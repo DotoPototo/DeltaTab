@@ -1,6 +1,5 @@
-import { ACCENT_VERSION } from '@/libs/accent';
 import { analyseBitmap, type Analysis } from '@/libs/wallpaper/image';
-import { dailyItem, getImage, libraryItem, needsAnalysis, updateAnalyses, type Wallpaper } from '@/libs/wallpaper/library';
+import { dailyItem, displayItem, getImage, libraryItem, needsAnalysis, updateAnalyses, type Wallpaper } from '@/libs/wallpaper/library';
 
 const SAVE_EVERY = 8;
 const SAVE_AFTER_MS = 3000;
@@ -13,9 +12,9 @@ export interface RefreshDeps {
 const analyseStored = async (id: string) => {
   const image = await getImage(id);
   if (!image) return undefined;
-  const bitmap = await createImageBitmap(image);
+  const [bitmap, display] = await Promise.all([createImageBitmap(image), displayItem.getValue()]);
   try {
-    return analyseBitmap(bitmap);
+    return analyseBitmap(bitmap, display.width / display.height);
   } finally {
     bitmap.close();
   }
@@ -63,7 +62,7 @@ export const refreshStaleAnalyses = async (
     clearInterval(timer);
     await flush();
   }
-  if (updated) console.info(`[wallpaper] Analysed ${updated} of ${stale.length} stale wallpapers with accent picker v${ACCENT_VERSION}`);
+  if (updated) console.info(`[wallpaper] Analysed ${updated} of ${stale.length} stale wallpapers`);
   return updated;
 };
 

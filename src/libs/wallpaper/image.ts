@@ -8,6 +8,8 @@ export interface ProcessOptions {
   // Usually the display size × devicePixelRatio.
   maxWidth: number;
   maxHeight: number;
+  // Width over height of the screen it's shown on.
+  viewAspect: number;
   quality?: number;
   keepOriginal?: boolean;
 }
@@ -25,9 +27,10 @@ export const DEFAULT_RESOLUTION: ImageResolution = 'auto';
 export const DEFAULT_QUALITY = 0.9;
 
 export const storageOptions = (resolution: ImageResolution, quality: number, display: { width: number; height: number }): ProcessOptions => {
-  if (resolution === 'original') return { maxWidth: Infinity, maxHeight: Infinity, quality, keepOriginal: true };
+  const viewAspect = display.width / display.height;
+  if (resolution === 'original') return { maxWidth: Infinity, maxHeight: Infinity, viewAspect, quality, keepOriginal: true };
   const { width, height } = resolution === 'auto' ? display : RESOLUTIONS[resolution];
-  return { maxWidth: width, maxHeight: height, quality };
+  return { maxWidth: width, maxHeight: height, viewAspect, quality };
 };
 
 export interface Analysis {
@@ -95,12 +98,12 @@ const accentOf = (sample: ReturnType<typeof accentSample>) => toHex(displayColou
 
 export const accentOfBitmap = (source: ImageBitmap) => accentOf(accentSample(source));
 
-const tonesOf = (source: ImageBitmap) => {
+const tonesOf = (source: ImageBitmap, viewAspect: number) => {
   const [width, height] = fitWithin(source.width, source.height, TONE_SAMPLE_SIZE);
-  return measureTones({ data: canvasFor(source, width, height).ctx.getImageData(0, 0, width, height).data, width, height });
+  return measureTones({ data: canvasFor(source, width, height).ctx.getImageData(0, 0, width, height).data, width, height }, viewAspect);
 };
 
-export const analyseBitmap = (source: ImageBitmap): Analysis => ({ accent: accentOfBitmap(source), tones: tonesOf(source) });
+export const analyseBitmap = (source: ImageBitmap, viewAspect: number): Analysis => ({ accent: accentOfBitmap(source), tones: tonesOf(source, viewAspect) });
 
 export const accentCandidatesOfBitmap = (source: ImageBitmap) => [...new Set(accentCandidates(accentSample(source)).map((c) => toHex(displayColour(c))))];
 
@@ -122,7 +125,7 @@ const averageColour = (data: Uint8ClampedArray) => {
 
 export const processImage = async (
   source: Blob,
-  { maxWidth, maxHeight, quality = DEFAULT_QUALITY, keepOriginal: keepAlways }: ProcessOptions
+  { maxWidth, maxHeight, viewAspect, quality = DEFAULT_QUALITY, keepOriginal: keepAlways }: ProcessOptions
 ): Promise<ProcessedImage> => {
   const original = await createImageBitmap(source);
   const scale = coverScale(original.width, original.height, maxWidth, maxHeight);
@@ -140,7 +143,7 @@ export const processImage = async (
     const image = keepOriginal ? source : await encode(sized, width, height, quality);
     const thumb = await encode(sized, ...fitWithin(width, height, THUMB_SIZE), 0.8);
     const sample = accentSample(sized);
-    return { image, thumb, width, height, accent: accentOf(sample), tones: tonesOf(sized), average: averageColour(sample.data) };
+    return { image, thumb, width, height, accent: accentOf(sample), tones: tonesOf(sized, viewAspect), average: averageColour(sample.data) };
   } finally {
     original.close();
     if (sized !== original) sized.close();

@@ -2,6 +2,8 @@ import { describe, test, expect } from 'bun:test';
 import { legibilityFor, measureTones } from '@/libs/wallpaper/tone';
 
 const SIZE = 40;
+// A square screen shows a square image whole.
+const SQUARE = 1;
 
 // Each pixel's grey level from its position.
 const image = (grey: (x: number, y: number) => number, alpha = 255) => {
@@ -17,34 +19,73 @@ const image = (grey: (x: number, y: number) => number, alpha = 255) => {
 
 describe('measureTones', () => {
   test('reads relative luminance, not raw channel values', () => {
-    expect(measureTones(image(() => 255)).centre).toEqual({ mean: 1, high: 1, texture: 0 });
-    expect(measureTones(image(() => 0)).centre).toEqual({ mean: 0, high: 0, texture: 0 });
+    expect(
+      measureTones(
+        image(() => 255),
+        SQUARE
+      ).centre
+    ).toEqual({ mean: 1, high: 1, texture: 0 });
+    expect(
+      measureTones(
+        image(() => 0),
+        SQUARE
+      ).centre
+    ).toEqual({ mean: 0, high: 0, texture: 0 });
     // sRGB mid grey is about a fifth as bright in linear light.
-    expect(measureTones(image(() => 128)).centre.mean).toBeCloseTo(0.216, 2);
+    expect(
+      measureTones(
+        image(() => 128),
+        SQUARE
+      ).centre.mean
+    ).toBeCloseTo(0.216, 2);
   });
 
   test('a dark image with bright spots behind the clock has a high tone well above its mean', () => {
-    const { centre } = measureTones(image((x, y) => ((x + y) % 4 === 0 ? 250 : 20)));
+    const { centre } = measureTones(
+      image((x, y) => ((x + y) % 4 === 0 ? 250 : 20)),
+      SQUARE
+    );
     expect(centre.high).toBeGreaterThan(0.9);
     expect(centre.mean).toBeLessThan(0.3);
   });
 
   test('fine detail reads as texture; a smooth gradient of the same range does not', () => {
-    const speckled = measureTones(image((x, y) => ((x + y) % 2 ? 230 : 40))).centre;
-    const gradient = measureTones(image((x) => 40 + x * 5)).centre;
+    const speckled = measureTones(
+      image((x, y) => ((x + y) % 2 ? 230 : 40)),
+      SQUARE
+    ).centre;
+    const gradient = measureTones(
+      image((x) => 40 + x * 5),
+      SQUARE
+    ).centre;
     expect(speckled.texture).toBeGreaterThan(0.5);
     expect(gradient.texture).toBeLessThan(0.05);
   });
 
   test('each placement measures only where its clock sits', () => {
-    const brightTopLeft = measureTones(image((x, y) => (x < 12 && y < 12 ? 255 : 0)));
+    const brightTopLeft = measureTones(
+      image((x, y) => (x < 12 && y < 12 ? 255 : 0)),
+      SQUARE
+    );
     expect(brightTopLeft['top-left'].mean).toBeGreaterThan(0.5);
     expect(brightTopLeft.centre).toEqual({ mean: 0, high: 0, texture: 0 });
     expect(brightTopLeft['top-right']).toEqual({ mean: 0, high: 0, texture: 0 });
   });
 
+  test('a box is measured where a cover fit puts it on the screen', () => {
+    const brightTop = image((_, y) => (y < 8 ? 255 : 0));
+    expect(measureTones(brightTop, SQUARE)['top-left'].mean).toBeGreaterThan(0.4);
+    // A wide screen crops the top and bottom of a square image, so the corner box lands lower, on the dark part.
+    expect(measureTones(brightTop, 16 / 9)['top-left'].mean).toBe(0);
+  });
+
   test('transparent pixels are ignored', () => {
-    expect(measureTones(image(() => 255, 0)).centre).toEqual({ mean: 0, high: 0, texture: 0 });
+    expect(
+      measureTones(
+        image(() => 255, 0),
+        SQUARE
+      ).centre
+    ).toEqual({ mean: 0, high: 0, texture: 0 });
   });
 });
 
