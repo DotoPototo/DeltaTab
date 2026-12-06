@@ -104,14 +104,18 @@ const accentSample = (source: ImageBitmap) => pixelsOf(source, ACCENT_SAMPLE_SIZ
 
 const accentOf = (sample: ReturnType<typeof accentSample>) => toHex(displayColour(extractAccent(sample)));
 
-export const accentOfBitmap = (source: ImageBitmap) => accentOf(accentSample(source));
-
 const tonesOf = (source: ImageBitmap, viewAspect: number) =>
   measureTones(pixelsOf(source, ...fitWithin(source.width, source.height, TONE_SAMPLE_SIZE)), viewAspect);
 
-export const analyseBitmap = (source: ImageBitmap, viewAspect: number): Analysis => ({ accent: accentOfBitmap(source), tones: tonesOf(source, viewAspect) });
+export const analyseBitmap = (source: ImageBitmap, viewAspect: number): Analysis => ({
+  accent: accentOf(accentSample(source)),
+  tones: tonesOf(source, viewAspect),
+});
 
-export const accentCandidatesOfBitmap = (source: ImageBitmap) => [...new Set(accentCandidates(accentSample(source)).map((c) => toHex(displayColour(c))))];
+export const accentChoicesOfBitmap = (source: ImageBitmap) => {
+  const sample = accentSample(source);
+  return { candidates: [...new Set(accentCandidates(sample).map((c) => toHex(displayColour(c))))], automatic: accentOf(sample) };
+};
 
 const encode = async (source: ImageBitmap, width: number, height: number, quality: number) => {
   const type = await encodeType();

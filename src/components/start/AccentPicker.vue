@@ -45,7 +45,7 @@ import { useEventListener } from '@/composables/useEventListener';
 import { useToast } from '@/composables/useToast';
 import { describeColour, displayColour } from '@/libs/accent';
 import { toHex } from '@/libs/colour';
-import { accentCandidatesOfBitmap, accentOfBitmap } from '@/libs/wallpaper/image';
+import { accentChoicesOfBitmap } from '@/libs/wallpaper/image';
 import { getImage, updateAccents, type Wallpaper } from '@/libs/wallpaper/library';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -76,8 +76,7 @@ const load = () =>
       if (!image) throw new Error('No stored image');
       bitmap = await createImageBitmap(image);
       if (props.wallpaper.id !== id) return;
-      candidates.value = accentCandidatesOfBitmap(bitmap);
-      automatic = accentOfBitmap(bitmap);
+      ({ candidates: candidates.value, automatic } = accentChoicesOfBitmap(bitmap));
       failed.value = false;
     } catch (error) {
       if (props.wallpaper.id === id) failed.value = true;
