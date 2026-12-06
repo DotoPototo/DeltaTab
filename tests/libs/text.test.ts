@@ -16,6 +16,7 @@ describe('text helpers', () => {
   test('siteName', () => {
     expect(siteName('https://www.github.com/x')).toBe('Github');
     expect(siteName('https://doto.gg')).toBe('Doto');
+    expect(siteName('nope')).toBe('Nope');
   });
 
   test('safeHref keeps only http(s) URLs', () => {

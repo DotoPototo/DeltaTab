@@ -23,7 +23,7 @@ export const safeHref = (url?: string) => {
 };
 
 export const siteName = (url: string) => {
-  const [name = url] = hostname(url).split('.');
+  const name = hostname(url).split('.')[0] || url;
   return name.charAt(0).toUpperCase() + name.slice(1);
 };
 
