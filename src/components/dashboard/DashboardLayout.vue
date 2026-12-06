@@ -8,7 +8,7 @@
             :class="{ 'drop-target': dropTarget?.column === c && dropTarget.row === r }"
             :style="{ flex: `${cell.size} 1 0` }"
             @dragover="onDragOver($event, cell.slot)"
-            @dragleave="dropTarget = undefined"
+            @dragleave="onDragLeave"
             @drop="drop($event, cell.slot)"
           >
             <WidgetFrame
@@ -137,6 +137,11 @@ const onDragOver = (event: DragEvent, slot: SlotRef) => {
   if (!props.editing || !dragging.value) return;
   event.preventDefault();
   dropTarget.value = slot;
+};
+
+// Leaving the slot for one of its own children isn't leaving it.
+const onDragLeave = (event: DragEvent) => {
+  if (!(event.currentTarget as Node).contains(event.relatedTarget as Node | null)) dropTarget.value = undefined;
 };
 
 const drop = (event: DragEvent, target: SlotRef) => {
