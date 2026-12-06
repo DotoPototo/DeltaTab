@@ -24,4 +24,20 @@ describe('usePads', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(state.value.pads.map((p) => p.content)).toEqual([WELCOME]);
   });
+
+  test("undoing the last pad's removal drops the empty placeholder, but not once it has text", async () => {
+    const { state, ready, remove, update } = usePads();
+    await ready;
+    for (const pad of state.value.pads.slice(1)) remove(pad.id);
+    const last = state.value.pads[0]!.id;
+
+    remove(last)!();
+    expect(state.value.pads.map((p) => p.id)).toEqual([last]);
+
+    const undo = remove(last)!;
+    const placeholder = state.value.pads[0]!.id;
+    update(placeholder, 'typed');
+    undo();
+    expect(state.value.pads.map((p) => p.id)).toEqual([last, placeholder]);
+  });
 });

@@ -58,16 +58,20 @@ export const usePads = () => {
     return pad;
   };
 
-  // Removing the last pad leaves a fresh empty one in its place.
+  // Removing the last pad leaves a fresh empty one in its place, until Undo if it's still empty.
   const remove = (id: string) => {
     const index = state.value.pads.findIndex((p) => p.id === id);
     const removed = state.value.pads[index];
     if (!removed) return undefined;
     state.value.pads.splice(index, 1);
-    if (!state.value.pads.length) state.value.pads.push(createPad());
+    const placeholder = state.value.pads.length ? undefined : createPad();
+    if (placeholder) state.value.pads.push(placeholder);
     if (selected.value === id) select(state.value.pads[Math.max(0, index - 1)]!.id);
     return () => {
-      state.value.pads.splice(index, 0, removed);
+      const { pads } = state.value;
+      const empty = pads.findIndex((p) => p.id === placeholder?.id && !p.content);
+      if (empty >= 0) pads.splice(empty, 1);
+      pads.splice(index, 0, removed);
       select(removed.id);
     };
   };
