@@ -134,6 +134,7 @@ watch(editing, async (value) => {
 const HANDLE_HEIGHT = 24;
 const DRAG_THRESHOLD = 4;
 const FLICK_VELOCITY = 0.5; // px per ms
+const FLICK_WINDOW = 100; // ms: a pause longer than this before release is no flick
 const sheet = useTemplateRef('sheet');
 const dragY = ref<number | null>(null);
 const dragStyle = computed(() => (dragY.value === null ? undefined : { transform: `translateY(${dragY.value}px)` }));
@@ -189,7 +190,7 @@ const startDrag = (event: PointerEvent) => {
     velocity = (e.clientY - last.y) / Math.max(1, e.timeStamp - last.t);
     last = { y: e.clientY, t: e.timeStamp };
   };
-  const end = () => {
+  const end = (e: PointerEvent) => {
     element.removeEventListener('pointermove', move);
     element.removeEventListener('pointerup', end);
     element.removeEventListener('pointercancel', end);
@@ -198,7 +199,7 @@ const startDrag = (event: PointerEvent) => {
     suppressClick = true;
     const progress = 1 - (dragY.value ?? base) / closedY;
     let shouldOpen = progress > 0.5;
-    if (Math.abs(velocity) > FLICK_VELOCITY) shouldOpen = velocity > 0;
+    if (Math.abs(velocity) > FLICK_VELOCITY && e.timeStamp - last.t < FLICK_WINDOW) shouldOpen = velocity > 0;
     open.value = shouldOpen;
     // Releasing the inline transform lets the CSS transition carry on from where the finger left off.
     dragY.value = null;
