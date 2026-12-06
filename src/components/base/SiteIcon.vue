@@ -1,11 +1,12 @@
 <template>
   <img v-if="src && !failed" :src="src" :width="size" :height="size" alt="" class="site-icon" loading="lazy" @error="failed = true" />
-  <span v-else class="site-icon site-letter" :style="{ width: `${size}px`, height: `${size}px`, '--hue': hue }">{{ letter }}</span>
+  <MonogramIcon v-else :text="hostname(url) || url" :size="size" />
 </template>
 
 <script setup lang="ts">
-import { hostname } from '@/libs/text';
 import { computed, ref, watch } from 'vue';
+import MonogramIcon from '@/components/base/MonogramIcon.vue';
+import { hostname } from '@/libs/text';
 import { browser } from 'wxt/browser';
 
 // Chrome's _favicon API reads the browser's cache, so no request is made; Firefox gets a monogram.
@@ -25,25 +26,11 @@ const src = computed(() => {
   icon.searchParams.set('size', String(props.size * 2));
   return icon.toString();
 });
-
-const host = computed(() => hostname(props.url) || props.url);
-
-const letter = computed(() => host.value.charAt(0).toUpperCase());
-const hue = computed(() => [...host.value].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7));
 </script>
 
 <style scoped>
 .site-icon {
   flex-shrink: 0;
   border-radius: 22%;
-}
-
-.site-letter {
-  display: inline-grid;
-  place-items: center;
-  background: hsl(var(--hue) 45% 38%);
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.55em;
 }
 </style>

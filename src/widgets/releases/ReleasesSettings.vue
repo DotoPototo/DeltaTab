@@ -2,7 +2,7 @@
   <SettingsGroup title="Repositories">
     <EditableList :items="config.repos" empty="No repositories yet." @remove="config.repos.splice($event, 1)" @submit="add">
       <template #item="{ item }">
-        <SiteIcon :url="ownerUrl(item)" :size="16" />
+        <MonogramIcon :text="ownerName(item)" :size="16" />
         {{ item }}
       </template>
       <template #add>
@@ -27,13 +27,13 @@
 import { computed, ref } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import EditableList from '@/components/base/EditableList.vue';
-import SiteIcon from '@/components/base/SiteIcon.vue';
+import MonogramIcon from '@/components/base/MonogramIcon.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import TokenField from '@/widgets/github/TokenField.vue';
-import { ownerUrl, parseRepo } from './api';
+import { ownerName, parseRepo } from './api';
 import type { ReleasesConfig } from './index';
 
 const config = useWidgetConfig<ReleasesConfig>();

@@ -18,7 +18,7 @@
           :class="{ fresh: row.shown && now - row.shown.publishedAt < FRESH, unchecked: row.shown && row.error }"
           :title="row.shown && row.error ? `Couldn’t check for newer releases: ${row.error}` : undefined"
         >
-          <SiteIcon :url="ownerUrl(row.repo)" :size="18" />
+          <MonogramIcon :text="ownerName(row.repo)" :size="18" />
           <span class="release-repo">{{ repoName(row.repo) }}</span>
           <span v-if="row.latest" class="release-tag tabular">{{ displayTag(row.repo, row.latest.tag) }}</span>
           <span v-if="row.pre" class="release-pre tabular" :title="`Prerelease ${row.pre.tag}`">{{ displayTag(row.repo, row.pre.tag) }}</span>
@@ -34,12 +34,12 @@
 import AppButton from '@/components/base/AppButton.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
 import ExternalLink from '@/components/base/ExternalLink.vue';
-import SiteIcon from '@/components/base/SiteIcon.vue';
+import MonogramIcon from '@/components/base/MonogramIcon.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
 import { formatAge } from '@/libs/time';
 import { useWidget } from '@/widgets/context';
-import { displayTag, ownerUrl, repoName } from './api';
+import { displayTag, ownerName, repoName } from './api';
 import { FRESH, useReleases } from './useReleases';
 
 const { config, resource, rows } = useReleases();

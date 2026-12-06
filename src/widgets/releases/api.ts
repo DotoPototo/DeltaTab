@@ -28,7 +28,7 @@ export const parseRepo = (input: string): string | undefined => {
   return match ? `${match[1]}/${match[2]}` : undefined;
 };
 
-export const ownerUrl = (repo: string) => `https://github.com/${repo.split('/')[0]}`;
+export const ownerName = (repo: string) => repo.split('/')[0]!;
 export const repoName = (repo: string) => repo.split('/')[1] ?? repo;
 
 const toRelease = (repo: string, r: PublishedRelease): Release => ({
