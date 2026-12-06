@@ -42,8 +42,8 @@ welcomePending.getValue().then((pending) => (welcome.value = pending));
 if (useSettingsStore().settings.openDashboard) open.value = true;
 
 useEventListener(document, 'keydown', (event: KeyboardEvent) => {
-  // A dialog owns the keyboard while it's open, and so does whatever already handled this key.
-  if (previewingLook.value || openModals.value.length || event.defaultPrevented) return;
+  // A dialog owns the keyboard while it's open, and so do an input method mid-composition and whatever already handled this key.
+  if (previewingLook.value || openModals.value.length || event.defaultPrevented || event.isComposing) return;
   if (event.ctrlKey && event.code === 'Space') {
     event.preventDefault();
     if (!event.repeat) toggle();
