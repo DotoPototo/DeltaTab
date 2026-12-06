@@ -17,6 +17,7 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 
 export const formatRelative = (timestamp: number, now = Date.now()): string => {
   const diff = timestamp - now;
+  if (!Number.isFinite(diff)) return '';
   for (const [unit, ms] of RELATIVE_UNITS) {
     if (Math.abs(diff) < ms) continue;
     // Days are counted on the calendar: 36 hours before a Wednesday morning is Monday, "2 days ago", not "yesterday".

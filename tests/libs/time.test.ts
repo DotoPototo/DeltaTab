@@ -50,6 +50,11 @@ describe('formatRelative', () => {
   test('a year less a few days reads as last year', () => {
     expect(formatRelative(NOW - 362 * DAY, NOW)).toBe(rtf.format(-1, 'year'));
   });
+
+  test('an invalid date formats as nothing', () => {
+    expect(formatRelative(NaN, NOW)).toBe('');
+    expect(formatRelative(Infinity, NOW)).toBe('');
+  });
 });
 
 describe('day helpers', () => {
