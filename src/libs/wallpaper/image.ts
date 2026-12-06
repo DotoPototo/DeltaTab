@@ -88,27 +88,40 @@ const canvasFor = (source: ImageBitmap, width: number, height: number) => {
   return { canvas, ctx };
 };
 
-const accentSample = (source: ImageBitmap) => ({
-  data: canvasFor(source, ACCENT_SAMPLE_SIZE, ACCENT_SAMPLE_SIZE).ctx.getImageData(0, 0, ACCENT_SAMPLE_SIZE, ACCENT_SAMPLE_SIZE).data,
-  width: ACCENT_SAMPLE_SIZE,
-  height: ACCENT_SAMPLE_SIZE,
-});
+// Frees a canvas's backing store now: at 4K that's 33 MB that would otherwise wait for garbage collection.
+const release = (canvas: OffscreenCanvas) => {
+  canvas.width = canvas.height = 0;
+};
+
+const pixelsOf = (source: ImageBitmap, width: number, height: number) => {
+  const { canvas, ctx } = canvasFor(source, width, height);
+  const { data } = ctx.getImageData(0, 0, width, height);
+  release(canvas);
+  return { data, width, height };
+};
+
+const accentSample = (source: ImageBitmap) => pixelsOf(source, ACCENT_SAMPLE_SIZE, ACCENT_SAMPLE_SIZE);
 
 const accentOf = (sample: ReturnType<typeof accentSample>) => toHex(displayColour(extractAccent(sample)));
 
 export const accentOfBitmap = (source: ImageBitmap) => accentOf(accentSample(source));
 
-const tonesOf = (source: ImageBitmap, viewAspect: number) => {
-  const [width, height] = fitWithin(source.width, source.height, TONE_SAMPLE_SIZE);
-  return measureTones({ data: canvasFor(source, width, height).ctx.getImageData(0, 0, width, height).data, width, height }, viewAspect);
-};
+const tonesOf = (source: ImageBitmap, viewAspect: number) =>
+  measureTones(pixelsOf(source, ...fitWithin(source.width, source.height, TONE_SAMPLE_SIZE)), viewAspect);
 
 export const analyseBitmap = (source: ImageBitmap, viewAspect: number): Analysis => ({ accent: accentOfBitmap(source), tones: tonesOf(source, viewAspect) });
 
 export const accentCandidatesOfBitmap = (source: ImageBitmap) => [...new Set(accentCandidates(accentSample(source)).map((c) => toHex(displayColour(c))))];
 
-const encode = async (source: ImageBitmap, width: number, height: number, quality: number) =>
-  canvasFor(source, width, height).canvas.convertToBlob({ type: await encodeType(), quality });
+const encode = async (source: ImageBitmap, width: number, height: number, quality: number) => {
+  const type = await encodeType();
+  const { canvas } = canvasFor(source, width, height);
+  try {
+    return await canvas.convertToBlob({ type, quality });
+  } finally {
+    release(canvas);
+  }
+};
 
 const averageColour = (data: Uint8ClampedArray) => {
   let r = 0;
