@@ -73,6 +73,7 @@ const fromIso = (day: number) => day % 7;
 
 export const localeFirstDay = () => fromIso(weekInfo()?.firstDay ?? 1);
 export const localeWeekend = () => (weekInfo()?.weekend ?? [6, 7]).map(fromIso);
+export const weekendDays = (weekend: 'auto' | number[]) => new Set(weekend === 'auto' ? localeWeekend() : weekend);
 export const localeCountry = () => new Intl.Locale(navigator.language).maximize().region ?? '';
 
 // 7 Jan 2024 was a Sunday.

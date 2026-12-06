@@ -44,18 +44,20 @@ import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useResource } from '@/composables/useResource';
 import { DAY } from '@/libs/time';
-import { fetchCountries, localeCountry, localeWeekend, weekdayName } from './holidays';
-import { useCalendar } from './useCalendar';
+import { useWidgetConfig } from '@/widgets/context';
+import { fetchCountries, localeCountry, weekdayName, weekendDays } from './holidays';
+import type { CalendarConfig } from './index';
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
-const { config, weekend } = useCalendar();
+const config = useWidgetConfig<CalendarConfig>();
+const weekend = computed(() => weekendDays(config.value.weekend));
 const countriesResource = useResource({ key: 'holiday-countries', fetcher: fetchCountries, ttl: 30 * DAY });
 const countries = computed(() => countriesResource.data ?? []);
 const detected = computed(() => countries.value.find((c) => c.code === localeCountry())?.name);
 
 const toggleWeekend = (day: number) => {
-  const days = new Set(config.value.weekend === 'auto' ? localeWeekend() : config.value.weekend);
+  const days = new Set(weekend.value);
   if (days.has(day)) days.delete(day);
   else days.add(day);
   config.value.weekend = [...days].sort();

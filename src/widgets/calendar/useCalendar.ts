@@ -4,7 +4,7 @@ import { useResource } from '@/composables/useResource';
 import { hasConsent } from '@/libs/dataConsent';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
-import { fetchHolidays, holidayYears, holidaysByDate, localeCountry, localeFirstDay, localeWeekend } from './holidays';
+import { fetchHolidays, holidayYears, holidaysByDate, localeCountry, localeFirstDay, weekendDays } from './holidays';
 import type { CalendarConfig } from './index';
 
 export const useCalendar = () => {
@@ -13,7 +13,7 @@ export const useCalendar = () => {
 
   const country = computed(() => (config.value.country === 'auto' ? localeCountry() : config.value.country));
   const firstDay = computed(() => (config.value.weekStart === 'auto' ? localeFirstDay() : config.value.weekStart));
-  const weekend = computed(() => new Set(config.value.weekend === 'auto' ? localeWeekend() : config.value.weekend));
+  const weekend = computed(() => weekendDays(config.value.weekend));
   const offset = ref(0);
   const viewed = computed(() => {
     const d = new Date(now.value);
