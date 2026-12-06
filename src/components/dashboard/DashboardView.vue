@@ -171,8 +171,6 @@ const onHandleClick = () => {
 const startDrag = (event: PointerEvent) => {
   if (!event.isPrimary || event.button !== 0) return;
   mounted.value = true;
-  // A previous drag may have ended without a click (released off-screen).
-  suppressClick = false;
   const element = event.currentTarget as HTMLElement;
   const closedY = -((sheet.value?.offsetHeight ?? window.innerHeight) - HANDLE_HEIGHT);
   const startY = event.clientY;
@@ -196,7 +194,9 @@ const startDrag = (event: PointerEvent) => {
     element.removeEventListener('pointercancel', end);
     pressed.value = false;
     if (!moved) return;
+    // Only the click this release fires; a drag released off the handle fires none.
     suppressClick = true;
+    setTimeout(() => (suppressClick = false));
     const progress = 1 - (dragY.value ?? base) / closedY;
     let shouldOpen = progress > 0.5;
     if (Math.abs(velocity) > FLICK_VELOCITY && e.timeStamp - last.t < FLICK_WINDOW) shouldOpen = velocity > 0;
