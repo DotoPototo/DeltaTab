@@ -69,7 +69,9 @@ const legibility = computed(() => {
   const shown = current.value;
   // Until the background worker measures an older image, its average colour stands in.
   const flat = shown ? luminance(shown.average) : 0;
-  return legibilityFor(shown?.tones?.[placement.value] ?? { mean: flat, high: flat, texture: 0 }, settings.value.wallpaper, settings.value.start.contrast);
+  const { dim, blur } = settings.value.wallpaper;
+  const tone = shown?.tones?.[placement.value] ?? { mean: flat, high: flat, texture: 0 };
+  return legibilityFor(tone, { dim, blur, placement: placement.value }, settings.value.start.contrast);
 });
 
 const canSkip = computed(() => source.value === 'library' && library.value.length > 1);

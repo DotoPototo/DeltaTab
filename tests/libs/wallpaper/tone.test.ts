@@ -49,43 +49,48 @@ describe('measureTones', () => {
 });
 
 describe('legibilityFor', () => {
-  const plain = { dim: 0, blur: 0 };
+  const plain = { dim: 0, blur: 0, placement: 'centre' } as const;
+  const busy = { mean: 0.26, high: 0.6, texture: 0.045 };
+  const smooth = { ...busy, texture: 0.004 };
 
   test('a dark wallpaper gets no shade and the usual glow', () => {
-    expect(legibilityFor({ mean: 0.04, high: 0.05, texture: 0 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
-    expect(legibilityFor({ mean: 0.15, high: 0.3, texture: 0 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
+    expect(legibilityFor({ mean: 0.04, high: 0.05, texture: 0.04 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
+    expect(legibilityFor({ mean: 0.1, high: 0.18, texture: 0.04 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
   });
 
   test('a busy, bright wallpaper is shaded behind the clock', () => {
-    const { shade, glow } = legibilityFor({ mean: 0.39, high: 0.73, texture: 0 }, plain);
-    expect(shade).toBeGreaterThan(0.25);
+    const { shade, glow } = legibilityFor(busy, plain);
+    expect(shade).toBeGreaterThan(0.3);
     expect(shade).toBeLessThanOrEqual(0.45);
     expect(glow).toBe(0.3);
   });
 
-  test('a flat, bright wallpaper gets a stronger glow instead of a visible smudge', () => {
-    const { shade, glow } = legibilityFor({ mean: 0.7, high: 0.75, texture: 0 }, plain);
+  test('the same brightness without texture gets a deeper glow instead of a visible smudge', () => {
+    const { shade, glow } = legibilityFor(smooth, plain);
     expect(shade).toBe(0);
-    expect(glow).toBeGreaterThan(0.5);
-    expect(glow).toBeLessThanOrEqual(0.6);
+    expect(glow).toBeGreaterThan(0.45);
+    expect(legibilityFor({ mean: 0.7, high: 0.75, texture: 0.002 }, plain).glow).toBe(0.6);
   });
 
   test('dim and blur already do part of the work', () => {
-    const tone = { mean: 0.39, high: 0.73, texture: 0 };
-    const { shade } = legibilityFor(tone, plain);
-    expect(legibilityFor(tone, { dim: 0.4, blur: 0 }).shade).toBeLessThan(shade);
-    // Fully blurred, the bright patches smear into the mean: a flat image.
-    expect(legibilityFor(tone, { dim: 0, blur: 30 }).shade).toBe(0);
+    const { shade } = legibilityFor(busy, plain);
+    expect(legibilityFor(busy, { ...plain, dim: 0.4 }).shade).toBeLessThan(shade);
+    // Fully blurred, the texture is gone and the bright patches smear into the mean: a flat image.
+    expect(legibilityFor(busy, { ...plain, blur: 30 }).shade).toBe(0);
+  });
+
+  test('the dim gradient is lighter at the top, so a corner clock is shaded more than a centred one', () => {
+    const dimmed = { ...plain, dim: 0.5 };
+    expect(legibilityFor(busy, { ...dimmed, placement: 'top-left' }).shade).toBeGreaterThan(legibilityFor(busy, dimmed).shade);
   });
 
   test('subtle leaves every wallpaper alone', () => {
-    expect(legibilityFor({ mean: 0.39, high: 0.73, texture: 0 }, plain, 'subtle')).toEqual({ shade: 0, glow: 0.3, frost: false });
+    expect(legibilityFor(busy, plain, 'subtle')).toEqual({ shade: 0, glow: 0.3, frost: false });
   });
 
   test('strong always backs the clock, frosted, and shades bright images further than auto', () => {
     expect(legibilityFor({ mean: 0.04, high: 0.05, texture: 0 }, plain, 'strong')).toEqual({ shade: 0.15, glow: 0.6, frost: true });
-    const tone = { mean: 0.39, high: 0.73, texture: 0 };
-    expect(legibilityFor(tone, plain, 'strong').shade).toBeGreaterThan(legibilityFor(tone, plain).shade);
+    expect(legibilityFor(busy, plain, 'strong').shade).toBeGreaterThan(legibilityFor(busy, plain).shade);
     expect(legibilityFor({ mean: 1, high: 1, texture: 0 }, plain, 'strong').shade).toBe(0.54);
   });
 });
