@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue';
+import { computed, onMounted, useTemplateRef, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useEventListener } from '@/composables/useEventListener';
 import { useSettingsStore } from '@/stores/settings';
@@ -27,12 +27,16 @@ const style = computed(() => ({ '--dim': wallpaper.value.dim, '--blur': `${wallp
 // A hidden tab keeps advancing the drift but doesn't recalculate styles, so a class can't pause it
 // in time: pause the animations directly.
 const layer = useTemplateRef('layer');
-useEventListener(document, 'visibilitychange', () => {
+const syncPlayback = () => {
   for (const animation of layer.value?.getAnimations({ subtree: true }) ?? []) {
     if (document.hidden) animation.pause();
     else animation.play();
   }
-});
+};
+useEventListener(document, 'visibilitychange', syncPlayback);
+// Also a tab opened in the background, or a new image arriving while hidden.
+onMounted(syncPlayback);
+watch([url, () => wallpaper.value.motion], syncPlayback, { flush: 'post' });
 </script>
 
 <style scoped>
