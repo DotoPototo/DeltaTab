@@ -32,7 +32,7 @@
             <LayoutGutter
               v-if="editing && !stacked"
               direction="row"
-              label="Resize widgets"
+              :label="`Resize widgets ${r + 1} and ${r + 2} in column ${c + 1}`"
               :value="cell.size"
               :min="MIN_FRACTION"
               :max="cell.max"
@@ -48,7 +48,7 @@
         <LayoutGutter
           v-if="editing && !stacked"
           direction="column"
-          label="Resize columns"
+          :label="`Resize columns ${c + 1} and ${c + 2}`"
           :value="column.size"
           :min="MIN_FRACTION"
           :max="column.max"
