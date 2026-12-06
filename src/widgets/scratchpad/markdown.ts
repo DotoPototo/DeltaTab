@@ -44,7 +44,7 @@ const BULLET = /^(\s*)([-*+]) (.*)$/;
 const ORDERED = /^(\s*)(\d+)[.)] (.*)$/;
 
 export const parseBlocks = (source: string): Block[] => {
-  const lines = source.split('\n');
+  const lines = source.split(/\r?\n/);
   const blocks: Block[] = [];
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;

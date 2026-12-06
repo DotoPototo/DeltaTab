@@ -50,6 +50,13 @@ describe('parseBlocks', () => {
     expect(blocks[2]).toMatchObject({ type: 'task', checked: true, line: 2 });
     expect(blocks[8]).toEqual({ type: 'code', text: 'code' });
   });
+
+  test('reads Windows line endings', () => {
+    expect(parseBlocks('# Title\r\n```\r\ncode\r\n```')).toEqual([
+      { type: 'heading', level: 1, content: [{ type: 'text', text: 'Title' }] },
+      { type: 'code', text: 'code' },
+    ]);
+  });
 });
 
 describe('toggleTask', () => {
