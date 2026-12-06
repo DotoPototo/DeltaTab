@@ -120,6 +120,11 @@ button.option:hover {
   background: var(--surface-hover);
 }
 
+/* Inset: the settings group clips anything outside it. */
+.option:focus-visible {
+  outline-offset: -2px;
+}
+
 .option-icon {
   display: grid;
   place-items: center;
