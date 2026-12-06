@@ -2,7 +2,7 @@ import { storage } from 'wxt/utils/storage';
 import { fetchBlob, fetchJson } from '@/libs/http';
 import { readSettings } from '@/libs/settings';
 import { processImage, storageOptions } from '@/libs/wallpaper/image';
-import { MINUTE } from '@/libs/time';
+import { MINUTE, dateKey } from '@/libs/time';
 import { dailyItem, displayItem, setDaily, sweepOrphans, toWallpaper, type DailySource, type Wallpaper } from '@/libs/wallpaper/library';
 
 interface DailyImage {
@@ -52,9 +52,10 @@ export const wikimediaImageUrl = (image: NonNullable<WikimediaResponse['image']>
   return onHost(thumb, WIKIMEDIA_HOST);
 };
 
-const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-const today = (source: DailySource) => (source === 'bing' ? localDay().replaceAll('-', '') : localDay());
+const today = (source: DailySource) => {
+  const day = dateKey(new Date());
+  return source === 'bing' ? day.replaceAll('-', '') : day;
+};
 
 export const isOutdated = (wallpaper: Wallpaper, source: DailySource) => !wallpaper.day || wallpaper.day < today(source);
 
@@ -78,7 +79,7 @@ const PROVIDERS: Record<DailySource, (targetWidth: number) => Promise<DailyImage
   },
 
   async wikimedia(targetWidth) {
-    const day = localDay();
+    const day = dateKey(new Date());
     const { image } = await fetchJson<WikimediaResponse>(`https://api.wikimedia.org/feed/v1/wikipedia/en/featured/${day.replaceAll('-', '/')}`);
     if (!image) throw new Error('No picture of the day yet');
     return {
