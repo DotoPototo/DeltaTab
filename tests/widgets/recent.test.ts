@@ -44,6 +44,20 @@ describe('matchHistory', () => {
     expect(items[0]).toMatchObject({ title: 'New title', url: 'https://github.com/vuejs/core/pull/123' });
   });
 
+  test('a Stack Overflow question and its slugged URL are one item', () => {
+    const items = matchHistory(
+      [
+        { url: 'https://stackoverflow.com/questions/111/how-to-x', title: 'How do I do X? - Stack Overflow', lastVisitTime: NOW - 1000 },
+        { url: 'https://stackoverflow.com/questions/111', title: 'How do I do X? - Stack Overflow', lastVisitTime: NOW - 5000 },
+        { url: 'https://linear.app/acme/issue/ENG-1/fix-login', title: 'ENG-1 Fix login - Linear', lastVisitTime: NOW - 1000 },
+        { url: 'https://linear.app/acme/issue/ENG-1', title: 'ENG-1 Fix login - Linear', lastVisitTime: NOW - 5000 },
+      ],
+      RECIPES,
+      NOW
+    );
+    expect(items.map((i) => i.url)).toEqual(['https://stackoverflow.com/questions/111', 'https://linear.app/acme/issue/ENG-1']);
+  });
+
   test('ignores GitHub reserved routes and non-matching pages', () => {
     const items = matchHistory(
       [

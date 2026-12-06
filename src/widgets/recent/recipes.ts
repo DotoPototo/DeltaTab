@@ -118,7 +118,7 @@ export const RECIPES: Recipe[] = [
     label: 'Linear',
     icon: 'material-symbols:checklist-rounded',
     hostname: 'linear.app',
-    pathname: '/:team/issue/:key{/:slug}?',
+    pathname: '/:team/issue/:key{/*}?',
     project: ({ key }) => key!.split('-')[0]!,
     title: stripSuffix(/\s+[-\u2013|]\s+Linear$/),
   },
@@ -152,7 +152,7 @@ export const RECIPES: Recipe[] = [
     label: 'Stack Overflow',
     icon: 'fa6-brands:stack-overflow',
     hostname: 'stackoverflow.com',
-    pathname: '/questions/:id(\\d+){/:slug}?',
+    pathname: '/questions/:id(\\d+){/*}?',
     // "javascript - How do I …? - Stack Overflow" becomes "How do I …?"
     title: (title) => title.replace(/\s+-\s+Stack Overflow$/, '').replace(/^[\w.#+-]+(?:, [\w.#+-]+)* - /, ''),
   },
