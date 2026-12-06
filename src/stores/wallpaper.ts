@@ -139,20 +139,25 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     const target = displayTarget();
     if (target.width !== storedDisplay.width || target.height !== storedDisplay.height) displayItem.setValue(target);
 
-    await show(readBoot().next?.id);
-
-    watch(source, () => show());
-    watch(daily, (value) => {
+    const dailyWantsShow = (value: typeof dly) => {
       const src = source.value;
       const latest = src !== 'library' ? value[src] : undefined;
-      if ((latest && latest.id !== current.value?.id) || !current.value) show();
-    });
-    watch(library, (value) => {
+      return (latest && latest.id !== current.value?.id) || !current.value;
+    };
+    const libraryWantsShow = (value: Wallpaper[]) => {
       const shown = current.value;
       const removed = shown && !isDaily(shown) && !value.some((w) => w.id === shown.id);
       const standingIn = source.value === 'library' && value.length && (!shown || isDaily(shown));
-      if (removed || standingIn) show();
-    });
+      return removed || standingIn;
+    };
+
+    await show(readBoot().next?.id);
+
+    watch(source, () => show());
+    watch(daily, (value) => dailyWantsShow(value) && show());
+    watch(library, (value) => libraryWantsShow(value) && show());
+    // Changes that landed during the first show; checked once so they can't take two queue entries.
+    if ((daily.value !== dly && dailyWantsShow(daily.value)) || (library.value !== lib && libraryWantsShow(library.value))) show();
   };
 
   return {
