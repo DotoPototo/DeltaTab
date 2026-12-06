@@ -15,6 +15,14 @@ export class HttpError extends Error {
   }
 }
 
+// fetch() itself failed: offline, DNS, or a blocked request.
+export class NetworkError extends Error {
+  constructor(options?: ErrorOptions) {
+    super('Network error', options);
+    this.name = 'NetworkError';
+  }
+}
+
 const DEFAULT_TIMEOUT = 15_000;
 
 export interface RequestOptions extends RequestInit {
@@ -28,7 +36,9 @@ export const INSECURE = 'Only secure (https://) addresses are supported';
 export const request = async (url: string, { timeout = DEFAULT_TIMEOUT, ...init }: RequestOptions = {}): Promise<Response> => {
   if (!url.startsWith('https://')) throw new Error(INSECURE);
   const signal = init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
-  const response = await fetch(url, { ...init, signal });
+  const response = await fetch(url, { ...init, signal }).catch((error: unknown) => {
+    throw error instanceof TypeError ? new NetworkError({ cause: error }) : error;
+  });
   if (response.url && !response.url.startsWith('https://')) throw new Error(INSECURE);
   const { status, headers } = response;
   if (!response.ok) throw new HttpError(status, url, status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0'));
@@ -57,6 +67,6 @@ export const errorMessage = (error: unknown): string => {
     return error.message;
   }
   if (error instanceof DOMException && error.name === 'TimeoutError') return 'Request timed out';
-  if (error instanceof TypeError) return 'Network error';
+  if (error instanceof NetworkError) return error.message;
   return describeError(error);
 };

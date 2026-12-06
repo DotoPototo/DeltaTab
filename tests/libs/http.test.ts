@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { HttpError, INSECURE, errorMessage, fetchText } from '@/libs/http';
+import { HttpError, INSECURE, NetworkError, errorMessage, fetchText } from '@/libs/http';
 
 describe('errorMessage', () => {
   test('distinguishes rate limits from access denied', () => {
@@ -11,7 +11,11 @@ describe('errorMessage', () => {
 
   test('timeouts and network failures read naturally', () => {
     expect(errorMessage(new DOMException('x', 'TimeoutError'))).toBe('Request timed out');
-    expect(errorMessage(new TypeError('Failed to fetch'))).toBe('Network error');
+    expect(errorMessage(new NetworkError())).toBe('Network error');
+  });
+
+  test('a bug is not mistaken for a network failure', () => {
+    expect(errorMessage(new TypeError('x is null'))).not.toBe('Network error');
   });
 });
 
@@ -50,5 +54,13 @@ describe('request', () => {
     expect(await rateLimited(429)).toBe(true);
     expect(await rateLimited(403)).toBe(true);
     expect(await rateLimited(404)).toBe(false);
+  });
+
+  test('a failed fetch becomes a NetworkError', async () => {
+    const failed = withFetch(
+      () => Promise.reject(new TypeError('Failed to fetch')),
+      () => fetchText('https://a.dev/')
+    );
+    await expect(failed).rejects.toBeInstanceOf(NetworkError);
   });
 });
