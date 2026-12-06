@@ -13,7 +13,6 @@
     >
       <Icon v-if="option.icon" :icon="option.icon" />
       <span v-if="option.label">{{ option.label }}</span>
-      <span v-if="option.badge" class="segment-badge tabular">{{ option.badge }}</span>
     </button>
   </div>
 </template>
@@ -28,7 +27,6 @@ export interface SegmentOption<V> {
   value: V;
   label?: string;
   icon?: IconName;
-  badge?: string | number;
 }
 
 const props = withDefaults(defineProps<{ options: SegmentOption<T>[]; label?: string; size?: 'sm' | 'md' }>(), { label: undefined, size: 'md' });
@@ -89,13 +87,5 @@ const matched = computed(() => props.options.some((option) => option.value === m
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
-}
-
-.segment-badge {
-  padding: 0 0.35em;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 0.85em;
 }
 </style>
