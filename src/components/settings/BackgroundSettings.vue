@@ -172,13 +172,13 @@ const removeAll = toast.attempt('Couldn’t remove the wallpapers', async () => 
   const removed = [...library.value];
   const ok = await confirm({
     title: 'Remove all wallpapers?',
-    message: `This deletes all ${removed.length} of your uploaded images from this device.`,
+    message: `This deletes ${plural(removed.length, 'uploaded image')} from this device.`,
     confirmLabel: 'Remove all',
     danger: true,
   });
   if (!ok) return;
   await removeFromLibrary(removed.map((w) => w.id));
-  toast.add({ summary: `Removed ${removed.length} wallpapers`, action: undoRemove(removed), life: UNDO_WINDOW - 1000 });
+  toast.add({ summary: `Removed ${plural(removed.length, 'wallpaper')}`, action: undoRemove(removed), life: UNDO_WINDOW - 1000 });
   scheduleSweep();
 });
 </script>
