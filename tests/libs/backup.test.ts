@@ -41,6 +41,15 @@ describe('backup', () => {
     expect(() => parseBackup('not json')).toThrow();
   });
 
+  test('rejects malformed backups', () => {
+    const file = (patch: object) => JSON.stringify({ format: 'delta-tab-backup', version: 1, data: { settings: {} }, ...patch });
+    expect(() => parseBackup('[]')).toThrow('isn’t a Delta Tab backup');
+    expect(() => parseBackup(file({ data: [] }))).toThrow('isn’t a Delta Tab backup');
+    expect(() => parseBackup(file({ version: '2' }))).toThrow('isn’t a Delta Tab backup');
+    expect(() => parseBackup(file({ data: { secrets: {} } }))).toThrow('nothing to restore');
+    expect(() => parseBackup(file({ data: { settings: [] } }))).toThrow('damaged');
+  });
+
   test('reset keeps notes', async () => {
     await fakeBrowser.storage.local.set({ settings: { theme: 'blue' }, dashboard: { preset: 'grid' }, scratchpad: { pads: [1] } });
     await resetPreferences();

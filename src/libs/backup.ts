@@ -31,15 +31,18 @@ export const downloadBackup = async () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
+
 export const parseBackup = (text: string): Backup => {
-  const parsed = JSON.parse(text) as Partial<Backup>;
-  if (parsed?.format !== FORMAT || typeof parsed.data !== 'object' || !parsed.data) throw new Error('This isn’t a Delta Tab backup file');
-  if ((parsed.version ?? 0) > VERSION) throw new Error('This backup is from a newer version of Delta Tab');
+  const parsed: unknown = JSON.parse(text);
+  if (!isRecord(parsed) || parsed.format !== FORMAT || typeof parsed.version !== 'number' || !isRecord(parsed.data))
+    throw new Error('This isn’t a Delta Tab backup file');
+  if (parsed.version > VERSION) throw new Error('This backup is from a newer version of Delta Tab');
+  const { data } = parsed;
   for (const key of BACKUP_KEYS) {
-    const section = (parsed.data as Record<string, unknown>)[key];
-    if (section !== undefined && (typeof section !== 'object' || section === null || Array.isArray(section)))
-      throw new Error(`The ${SECTION_NAMES[key]} in this backup are damaged`);
+    if (data[key] !== undefined && !isRecord(data[key])) throw new Error(`The ${SECTION_NAMES[key]} in this backup are damaged`);
   }
+  if (BACKUP_KEYS.every((key) => data[key] === undefined)) throw new Error('This backup has nothing to restore');
   return { ...parsed, exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '' } as Backup;
 };
 
