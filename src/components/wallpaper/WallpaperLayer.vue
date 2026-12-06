@@ -50,11 +50,12 @@ useEventListener(document, 'visibilitychange', () => {
   will-change: opacity, filter;
 }
 
+/* Overhangs the screen by twice the blur, or the blur fades its edges into the page background. */
 .wallpaper-image {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: calc(var(--blur) * -2);
+  width: calc(100% + var(--blur) * 4);
+  height: calc(100% + var(--blur) * 4);
   object-fit: cover;
   user-select: none;
   filter: blur(var(--blur));
