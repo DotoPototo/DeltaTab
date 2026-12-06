@@ -30,7 +30,8 @@ export const request = async (url: string, { timeout = DEFAULT_TIMEOUT, ...init 
   const signal = init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
   const response = await fetch(url, { ...init, signal });
   if (response.url && !response.url.startsWith('https://')) throw new Error(INSECURE);
-  if (!response.ok) throw new HttpError(response.status, url, response.status === 429 || response.headers.get('x-ratelimit-remaining') === '0');
+  const { status, headers } = response;
+  if (!response.ok) throw new HttpError(status, url, status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0'));
   return response;
 };
 

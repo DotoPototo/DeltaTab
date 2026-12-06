@@ -16,15 +16,39 @@ describe('errorMessage', () => {
 });
 
 describe('request', () => {
-  test('refuses plain http before anything is sent', async () => {
+  const withFetch = async <R>(fake: () => Promise<Response>, run: () => Promise<R>): Promise<R> => {
     const original = globalThis.fetch;
-    let sent = 0;
-    globalThis.fetch = (async () => (sent++, new Response('x'))) as unknown as typeof fetch;
+    globalThis.fetch = fake as unknown as typeof fetch;
     try {
-      await expect(fetchText('http://example.com/feed.rss?token=secret')).rejects.toThrow(INSECURE);
-      expect(sent).toBe(0);
+      return await run();
     } finally {
       globalThis.fetch = original;
     }
+  };
+
+  test('refuses plain http before anything is sent', async () => {
+    let sent = 0;
+    await withFetch(
+      async () => (sent++, new Response('x')),
+      async () => {
+        await expect(fetchText('http://example.com/feed.rss?token=secret')).rejects.toThrow(INSECURE);
+        expect(sent).toBe(0);
+      }
+    );
+  });
+
+  test('only a 429, or a 403 with no quota left, is a rate limit', async () => {
+    const rateLimited = (status: number) =>
+      withFetch(
+        async () => new Response('', { status, headers: { 'x-ratelimit-remaining': '0' } }),
+        () =>
+          fetchText('https://api.github.com/x').then(
+            () => undefined,
+            (e: HttpError) => e.rateLimited
+          )
+      );
+    expect(await rateLimited(429)).toBe(true);
+    expect(await rateLimited(403)).toBe(true);
+    expect(await rateLimited(404)).toBe(false);
   });
 });
