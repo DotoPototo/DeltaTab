@@ -153,12 +153,15 @@ export const restoreToLibrary = (wallpapers: Wallpaper[]) =>
 export const saveToLibrary = async (wallpaper: Wallpaper): Promise<Wallpaper> => {
   const [image, thumb] = await Promise.all([getImage(wallpaper.id), getThumb(wallpaper.id)]);
   if (!image || !thumb) throw new Error('Wallpaper data is missing');
-  const copy: Wallpaper = { ...wallpaper, id: crypto.randomUUID(), addedAt: Date.now() };
-  await locked(LIBRARY_LOCK, async () => {
+  return locked(LIBRARY_LOCK, async () => {
+    const library = await libraryItem.getValue();
+    const saved = wallpaper.day && library.find((w) => w.origin === wallpaper.origin && w.day === wallpaper.day);
+    if (saved) return saved;
+    const copy: Wallpaper = { ...wallpaper, id: crypto.randomUUID(), addedAt: Date.now() };
     await storeImage(copy.id, { image, thumb });
-    await libraryItem.setValue([...(await libraryItem.getValue()), copy]);
+    await libraryItem.setValue([...library, copy]);
+    return copy;
   });
-  return copy;
 };
 
 export const setDaily = (source: DailySource, wallpaper: Wallpaper, processed: Pick<ProcessedImage, 'image' | 'thumb'>) =>

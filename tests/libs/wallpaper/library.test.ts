@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'bun:test';
+import { describe, test, expect, mock } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { storage } from 'wxt/utils/storage';
 import { ACCENT_VERSION } from '@/libs/accent';
@@ -8,6 +8,7 @@ import {
   isStillCurrent,
   libraryItem,
   needsAnalysis,
+  saveToLibrary,
   shuffled,
   takeFromQueue,
   updateAccents,
@@ -15,6 +16,14 @@ import {
   type Wallpaper,
 } from '@/libs/wallpaper/library';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
+
+const blobs = new Map<string, unknown>();
+mock.module('@/libs/wallpaper/idb', () => ({
+  idbGet: async (store: string, key: string) => blobs.get(`${store}/${key}`),
+  idbPut: async (records: { store: string; key: string; value: unknown }[]) => {
+    for (const { store, key, value } of records) blobs.set(`${store}/${key}`, value);
+  },
+}));
 
 describe('shuffled', () => {
   const seq = (values: number[]) => () => values.shift() ?? 0;
@@ -37,6 +46,18 @@ describe('takeFromQueue', () => {
     expect(await takeFromQueue(['a', 'b', 'c'], 'b')).toBe('c');
     await storage.setItem('local:wallpaper-queue', ['b']);
     expect(await takeFromQueue(['a', 'b'], 'b')).toBe('a');
+  });
+});
+
+describe('saveToLibrary', () => {
+  test('saving the same daily image twice keeps one copy', async () => {
+    fakeBrowser.reset();
+    const daily = { id: 'daily-bing-20260101', origin: 'bing', day: '20260101' } as Wallpaper;
+    blobs.set(`images/${daily.id}`, new Blob());
+    blobs.set(`thumbs/${daily.id}`, new Blob());
+    const [first, second] = await Promise.all([saveToLibrary(daily), saveToLibrary(daily)]);
+    expect(second).toEqual(first);
+    expect(await libraryItem.getValue()).toEqual([first]);
   });
 });
 
