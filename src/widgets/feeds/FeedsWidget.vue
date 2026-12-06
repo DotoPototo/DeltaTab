@@ -27,7 +27,7 @@
 
     <ol v-else class="tiles" :class="{ compact: config.density === 'compact' }">
       <li v-for="item in items" :key="item.id" class="tile feed-item" :class="{ read: readIds.has(item.id) }">
-        <ExternalLink :href="item.url" class="tile-title feed-title" @click="markRead(item.id)" @auxclick="markRead(item.id)">
+        <ExternalLink :href="item.url" class="tile-title feed-title" @click="markRead(item.id)" @auxclick.middle="markRead(item.id)">
           <span v-if="fresh.has(item.id)" class="feed-new" title="New since you last looked" />{{ item.title }}
         </ExternalLink>
         <div class="tile-meta">
@@ -40,6 +40,7 @@
             :href="item.discussionUrl"
             class="feed-stat feed-comments tabular"
             @click="markRead(item.id)"
+            @auxclick.middle="markRead(item.id)"
           >
             <Icon icon="fa6-solid:comment" />{{ formatCompact(item.comments) }}
           </ExternalLink>
