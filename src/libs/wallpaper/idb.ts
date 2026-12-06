@@ -21,7 +21,16 @@ const open = () =>
         if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name);
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // Closed by the browser (storage cleared, disk error) or for a newer version opening elsewhere.
+      db.onclose = () => (connection = undefined);
+      db.onversionchange = () => {
+        db.close();
+        connection = undefined;
+      };
+      resolve(db);
+    };
     request.onerror = () => {
       connection = undefined;
       reject(request.error);
