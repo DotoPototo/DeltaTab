@@ -82,6 +82,7 @@ export const summarise = (summary: SummaryResponse, base: string): Pick<ServiceS
 
 export const fetchStatus = async (service: StatusService): Promise<ServiceStatus> => {
   const base = service.url.replace(/\/+$/, '');
-  const summary = await fetchJson<SummaryResponse>(`${base}/api/v2/summary.json`);
+  const summary = await fetchJson<SummaryResponse | null>(`${base}/api/v2/summary.json`);
+  if (typeof summary?.status?.indicator !== 'string') throw new Error('Not a Statuspage status page');
   return { ...service, checkedAt: Date.now(), ...summarise(summary, base) };
 };

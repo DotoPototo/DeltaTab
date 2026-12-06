@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { summarise, type SummaryResponse } from '@/widgets/status/services';
+import { fetchStatus, summarise, type SummaryResponse } from '@/widgets/status/services';
 
 const BASE = 'https://status.example.com';
 const incident = (impact: string, status = 'investigating') => ({ name: `${impact} incident`, impact, status, shortlink: 'https://stspg.io/x' });
@@ -44,5 +44,17 @@ describe('summarise', () => {
     const result = summarise(summary, BASE);
     expect(result.indicator).toBe('none');
     expect(result.incidents).toEqual([{ name: 'DFW (Dallas)', url: BASE, impact: 'maintenance' }]);
+  });
+});
+
+describe('fetchStatus', () => {
+  test('rejects JSON that is not a Statuspage summary', async () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () => Response.json({})) as unknown as typeof fetch;
+    try {
+      await expect(fetchStatus({ id: 'x', name: 'X', url: BASE })).rejects.toThrow('Not a Statuspage status page');
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 });
