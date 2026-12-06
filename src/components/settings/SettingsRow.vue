@@ -59,9 +59,10 @@ const uid = useId();
   color: var(--danger);
 }
 
+/* Below the title, whatever the theme: --text-muted is as bright as --text in some. */
 .row-description {
   font-size: var(--text-xs);
-  color: var(--text-muted);
+  color: color-mix(in oklab, var(--text) 68%, transparent);
   line-height: 1.45;
 }
 
