@@ -33,7 +33,7 @@
 
       <section class="chart">
         <p v-if="rain" class="rain-alert"><Icon icon="fa6-solid:umbrella" />{{ rain }}</p>
-        <HourlyChart :hours="forecast.hourly" :hour12="hour12" :time-zone="forecast.timezone" class="chart-body" />
+        <HourlyChart v-if="hourly.length > 1" :hours="hourly" :hour12="hour12" :time-zone="forecast.timezone" class="chart-body" />
       </section>
 
       <ol class="hours">
@@ -75,7 +75,7 @@ import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
-import { dateFormat, formatTime } from '@/libs/time';
+import { dateFormat, formatTime, HOUR } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 import { nextRain, nextSunEvent } from './api';
 import { weatherIcon, weatherLabel } from './codes';
@@ -102,7 +102,9 @@ const sunEvent = computed(() => {
   return { icon: sunset ? ('fa6-solid:moon' as const) : ('fa6-solid:sun' as const), label: sunset ? 'Sunset' : 'Sunrise', time: timeOf(event.time) };
 });
 
-const upcomingHours = computed(() => (forecast.value?.hourly ?? []).filter((_, i) => i > 0 && i % 3 === 0).slice(0, 8));
+// A cached forecast can start hours ago; the first point left is the current hour.
+const hourly = computed(() => (forecast.value?.hourly ?? []).filter((h) => h.time > now.value - HOUR));
+const upcomingHours = computed(() => hourly.value.filter((_, i) => i > 0 && i % 3 === 0).slice(0, 8));
 const hourLabel = (time: number) => dateFormat({ hour: 'numeric', hour12: hour12.value, timeZone: timeZone.value }).format(time);
 
 const rain = computed(() => {
