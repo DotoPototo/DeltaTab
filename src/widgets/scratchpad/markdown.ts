@@ -18,18 +18,20 @@ export type Block =
 const INLINE =
   /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(~~[^~\n]+~~)|(\*[^*\s][^*\n]*\*|(?<!\w)_[^_\s][^_\n]*_(?!\w))|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]'"])/g;
 
-export const parseInline = (text: string): Inline[] => {
+// Inside link text, bare URLs stay text: a link can't contain another.
+export const parseInline = (text: string, inLink = false): Inline[] => {
   const result: Inline[] = [];
   let last = 0;
   for (const match of text.matchAll(INLINE)) {
+    const [whole, code, strong, strike, em, linkText, linkHref, bare] = match;
+    if (bare && inLink) continue;
     const index = match.index!;
     if (index > last) result.push({ type: 'text', text: text.slice(last, index) });
-    const [whole, code, strong, strike, em, linkText, linkHref, bare] = match;
     if (code) result.push({ type: 'code', text: code.slice(1, -1) });
-    else if (strong) result.push({ type: 'strong', children: parseInline(strong.slice(2, -2)) });
-    else if (strike) result.push({ type: 'strike', children: parseInline(strike.slice(2, -2)) });
-    else if (em) result.push({ type: 'em', children: parseInline(em.slice(1, -1)) });
-    else if (linkText && linkHref) result.push({ type: 'link', href: linkHref, children: parseInline(linkText) });
+    else if (strong) result.push({ type: 'strong', children: parseInline(strong.slice(2, -2), inLink) });
+    else if (strike) result.push({ type: 'strike', children: parseInline(strike.slice(2, -2), inLink) });
+    else if (em) result.push({ type: 'em', children: parseInline(em.slice(1, -1), inLink) });
+    else if (linkText && linkHref) result.push({ type: 'link', href: linkHref, children: parseInline(linkText, true) });
     else if (bare) result.push({ type: 'link', href: bare, children: [{ type: 'text', text: bare.replace(/^https?:\/\/(www\.)?/, '') }] });
     last = index + whole.length;
   }

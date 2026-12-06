@@ -25,6 +25,19 @@ describe('parseInline', () => {
     expect(parseInline('an _em_ word')[1]).toEqual({ type: 'em', children: [{ type: 'text', text: 'em' }] });
   });
 
+  test('a URL in link text stays text', () => {
+    expect(parseInline('[see **https://x.com**](https://y.com)')).toEqual([
+      {
+        type: 'link',
+        href: 'https://y.com',
+        children: [
+          { type: 'text', text: 'see ' },
+          { type: 'strong', children: [{ type: 'text', text: 'https://x.com' }] },
+        ],
+      },
+    ]);
+  });
+
   test('never produces javascript: links', () => {
     expect(parseInline('[x](javascript:alert(1))').every((n) => n.type !== 'link')).toBe(true);
   });
