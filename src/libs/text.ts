@@ -14,6 +14,14 @@ export const hostname = (url: string) => {
   }
 };
 
+export const safeHref = (url?: string) => {
+  try {
+    return url && ['http:', 'https:'].includes(new URL(url).protocol) ? url : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
 export const siteName = (url: string) => {
   const [name = url] = hostname(url).split('.');
   return name.charAt(0).toUpperCase() + name.slice(1);

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { formatBytes, hostname, plural, siteName } from '@/libs/text';
+import { formatBytes, hostname, plural, safeHref, siteName } from '@/libs/text';
 
 describe('text helpers', () => {
   test('plural', () => {
@@ -16,6 +16,16 @@ describe('text helpers', () => {
   test('siteName', () => {
     expect(siteName('https://www.github.com/x')).toBe('Github');
     expect(siteName('https://doto.gg')).toBe('Doto');
+  });
+
+  test('safeHref keeps only http(s) URLs', () => {
+    expect(safeHref('https://example.com/a')).toBe('https://example.com/a');
+    expect(safeHref('http://example.com')).toBe('http://example.com');
+    expect(safeHref('javascript:alert(1)')).toBeUndefined();
+    expect(safeHref('data:text/html,hi')).toBeUndefined();
+    expect(safeHref('/relative')).toBeUndefined();
+    expect(safeHref('')).toBeUndefined();
+    expect(safeHref(undefined)).toBeUndefined();
   });
 
   test('formatBytes', () => {

@@ -1,12 +1,15 @@
 <template>
-  <a v-if="href" :href="href" :target="settings.openLinksInNewTab ? '_blank' : undefined" rel="noopener noreferrer"><slot /></a>
+  <a v-if="link" :href="link" :target="settings.openLinksInNewTab ? '_blank' : undefined" rel="noopener noreferrer"><slot /></a>
   <div v-else><slot /></div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
+import { safeHref } from '@/libs/text';
 import { useSettingsStore } from '@/stores/settings';
 
-defineProps<{ href?: string }>();
+const props = defineProps<{ href?: string }>();
 const { settings } = storeToRefs(useSettingsStore());
+const link = computed(() => safeHref(props.href));
 </script>
