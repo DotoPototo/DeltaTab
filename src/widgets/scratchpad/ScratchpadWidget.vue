@@ -2,7 +2,7 @@
   <WidgetCard>
     <template #actions>
       <span v-if="status === 'error'" class="save-error" role="status">Not saved, retrying…</span>
-      <div ref="tablist" class="tabs" role="tablist" aria-label="Pads" @keydown="onTabKeydown">
+      <div v-if="tabbed" ref="tablist" class="tabs" role="tablist" aria-label="Pads" @keydown="onTabKeydown">
         <button
           v-for="pad in state.pads"
           :id="`${uid}-tab-${pad.id}`"
@@ -23,7 +23,14 @@
       <IconButton v-if="active" size="sm" icon="material-symbols:delete-outline-rounded" label="Delete pad" @click="removeActive" />
     </template>
 
-    <div v-if="active" :id="`${uid}-panel`" class="pad" role="tabpanel" :aria-labelledby="`${uid}-tab-${active.id}`" @click="onPadClick">
+    <div
+      v-if="active"
+      :id="`${uid}-panel`"
+      class="pad"
+      :role="tabbed ? 'tabpanel' : undefined"
+      :aria-labelledby="tabbed ? `${uid}-tab-${active.id}` : undefined"
+      @click="onPadClick"
+    >
       <textarea
         v-if="editing || !active.content.trim()"
         ref="editor"
@@ -50,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import IconButton from '@/components/base/IconButton.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useToast } from '@/composables/useToast';
@@ -60,6 +67,8 @@ import { usePads } from './pads';
 
 const { state, status, active, select, add, remove, update } = usePads();
 const uid = useId();
+// A lone pad's tab would only repeat the card's title.
+const tabbed = computed(() => state.value.pads.length > 1);
 const tablist = useTemplateRef('tablist');
 const toast = useToast();
 const editing = ref(false);
