@@ -62,7 +62,7 @@ const placement = computed(() => settings.value.start.clockPlacement);
 const clockSize = computed(() => (placement.value === 'centre' ? settings.value.start.clockSize : CORNER_SIZE[settings.value.start.clockSize]));
 
 const onWheel = (event: WheelEvent) => {
-  if (event.deltaY > 30) open.value = true;
+  if (event.deltaY > 30 && !event.ctrlKey && !event.metaKey) open.value = true;
 };
 
 const legibility = computed(() => {
