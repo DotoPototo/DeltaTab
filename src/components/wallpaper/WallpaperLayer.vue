@@ -83,7 +83,14 @@ useEventListener(document, 'visibilitychange', () => {
   position: absolute;
   inset: 0;
   background: linear-gradient(to bottom, rgb(0 0 0 / calc(var(--dim) * 0.45)), rgb(0 0 0 / var(--dim)));
-  transition: background var(--duration-slow);
+  transition: --dim var(--duration-slow);
+}
+
+/* Registered so the dim animates: gradients themselves don't interpolate. */
+@property --dim {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
 
 /* Meant to go unnoticed. Material's standard curve, as a plain ease-out lurches at the start. */
