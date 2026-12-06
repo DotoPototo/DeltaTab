@@ -12,8 +12,8 @@ export interface PermissionSpec {
 
 export const originPattern = (url: string): string | null => {
   try {
-    const { protocol, host } = new URL(url);
-    return protocol === 'https:' ? `${protocol}//${host}/*` : null;
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'https:' ? `${protocol}//${hostname}/*` : null;
   } catch {
     return null;
   }
@@ -29,7 +29,8 @@ const needsBrowser = (spec: PermissionSpec) => !!(spec.permissions?.length || sp
 
 export const asksAnything = (spec: PermissionSpec) => !!spec.consent || needsBrowser(spec);
 
-const hasBrowserPermissions = async (spec: PermissionSpec): Promise<boolean> => !needsBrowser(spec) || browser.permissions.contains(normalise(spec));
+const hasBrowserPermissions = async (spec: PermissionSpec): Promise<boolean> =>
+  !needsBrowser(spec) || browser.permissions.contains(normalise(spec)).catch(() => false);
 
 export const requestPermissions = (spec: PermissionSpec): Promise<boolean> => {
   if (spec.consent) return requestConsent(spec.consent, normalise(spec));
