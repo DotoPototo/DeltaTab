@@ -94,8 +94,9 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  /* `translate`, not `transform`, which is centring it. */
-  animation: start-in 1.4s cubic-bezier(0.25, 0.5, 0.25, 1) both;
+  /* `translate`, not `transform`, which is centring it. Not filling forwards: while an animation holds
+     opacity, backdrop-filter inside sees nothing behind this element, so glance chips wouldn't blur. */
+  animation: start-in 1.4s cubic-bezier(0.25, 0.5, 0.25, 1) backwards;
 }
 
 @keyframes start-in {
