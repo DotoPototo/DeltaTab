@@ -1,5 +1,5 @@
 <template>
-  <component :is="ICONS[icon]" />
+  <component :is="ICONS[icon]" aria-hidden="true" />
 </template>
 
 <script setup lang="ts">

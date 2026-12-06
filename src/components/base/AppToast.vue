@@ -14,7 +14,7 @@
           @focusin="pause(message.id)"
           @focusout="onFocusOut($event, message.id)"
         >
-          <Icon :icon="SEVERITY_ICON[message.severity]" class="toast-icon" aria-hidden="true" />
+          <Icon :icon="SEVERITY_ICON[message.severity]" class="toast-icon" />
           <div class="toast-text">
             <p class="toast-summary">{{ message.summary }}</p>
             <p v-if="message.detail" class="toast-detail">{{ message.detail }}</p>
