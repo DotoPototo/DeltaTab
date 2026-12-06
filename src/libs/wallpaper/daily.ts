@@ -94,7 +94,7 @@ export const refreshDaily = (source: DailySource, process: typeof processImage =
     const [display, settings] = await Promise.all([displayItem.getValue(), readSettings()]);
     const options = storageOptions(settings.wallpaper.resolution, settings.wallpaper.quality, display);
     const meta = await PROVIDERS[source](Math.min(options.maxWidth, 3840));
-    await checkedItem.setValue({ ...checked, [source]: Date.now() });
+    await checkedItem.setValue({ ...(await checkedItem.getValue()), [source]: Date.now() });
     if (current?.day === meta.day) return current;
 
     const processed = await process(await fetchBlob(meta.url, { timeout: MINUTE }), options);
