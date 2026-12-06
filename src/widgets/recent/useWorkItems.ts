@@ -28,8 +28,10 @@ export const useWorkItems = (config: Ref<RecentConfig>) => {
   // Only the newest load may land: an older search finishing late must never replace a newer result.
   let generation = 0;
   let disposed = false;
+  let dirty = false;
   const load = async () => {
     if (disposed) return;
+    dirty = false;
     const mine = ++generation;
     const settings = config.value;
     try {
@@ -50,13 +52,14 @@ export const useWorkItems = (config: Ref<RecentConfig>) => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const scheduleLoad = () => {
     clearTimeout(timer);
-    if (!document.hidden) timer = setTimeout(load, REFRESH_DELAY);
+    if (document.hidden) dirty = true;
+    else timer = setTimeout(load, REFRESH_DELAY);
   };
 
   watch(() => JSON.stringify([config.value.disabled, config.value.custom, config.value.days]), load, { immediate: true });
   browser.history.onVisited.addListener(scheduleLoad);
   browser.history.onVisitRemoved.addListener(scheduleLoad);
-  useEventListener(document, 'visibilitychange', () => !document.hidden && load());
+  useEventListener(document, 'visibilitychange', () => !document.hidden && dirty && load());
   onScopeDispose(() => {
     disposed = true;
     generation++;
