@@ -1,4 +1,5 @@
 import { fitWithin, processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
+import { MINUTE, SECOND } from '@/libs/time';
 import type { ImageJob, ImageJobResult } from '@/workers/image.worker';
 import ImageWorker from '@/workers/image.worker?worker';
 
@@ -15,14 +16,32 @@ interface QueuedJob {
 interface PooledWorker {
   worker: Worker;
   job?: QueuedJob & { id: number };
+  // The job's deadline while busy, the idle shutdown otherwise.
+  timer?: ReturnType<typeof setTimeout>;
 }
 
 // Half the cores less one: a bulk import on every core starves the browser's own drawing.
 export const POOL_SIZE = Math.max(1, Math.min(4, Math.floor((navigator.hardwareConcurrency || 2) / 2) - 1));
+const IDLE_TIMEOUT = 30 * SECOND;
+// Chrome fires no error when it kills a worker for memory mid-decode.
+const JOB_TIMEOUT = 2 * MINUTE;
 
 const pool: PooledWorker[] = [];
 const queue: QueuedJob[] = [];
 let nextId = 0;
+
+const retire = (slot: PooledWorker) => {
+  clearTimeout(slot.timer);
+  slot.worker.terminate();
+  const index = pool.indexOf(slot);
+  if (index !== -1) pool.splice(index, 1);
+};
+
+const fail = (slot: PooledWorker, message: string) => {
+  retire(slot);
+  slot.job?.reject(new Error(message));
+  dispatch();
+};
 
 const spawn = (): PooledWorker => {
   const slot: PooledWorker = { worker: new ImageWorker() };
@@ -30,16 +49,13 @@ const spawn = (): PooledWorker => {
     const { job } = slot;
     if (!job || data.id !== job.id) return;
     slot.job = undefined;
+    clearTimeout(slot.timer);
+    slot.timer = setTimeout(() => retire(slot), IDLE_TIMEOUT);
     if ('error' in data) job.reject(new Error(data.error));
     else job.resolve(data.result);
     dispatch();
   };
-  slot.worker.onerror = (event) => {
-    pool.splice(pool.indexOf(slot), 1);
-    slot.worker.terminate();
-    slot.job?.reject(new Error(event.message || 'Image worker crashed'));
-    dispatch();
-  };
+  slot.worker.onerror = (event) => fail(slot, event.message || 'Image worker crashed');
   pool.push(slot);
   return slot;
 };
@@ -50,6 +66,8 @@ const dispatch = () => {
     if (!slot) return;
     const job = { ...queue.shift()!, id: nextId++ };
     slot.job = job;
+    clearTimeout(slot.timer);
+    slot.timer = setTimeout(() => fail(slot, 'Image worker stopped responding'), JOB_TIMEOUT);
     slot.worker.postMessage({ id: job.id, blob: job.blob, options: job.options } satisfies ImageJob);
   }
 };
