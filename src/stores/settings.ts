@@ -2,7 +2,7 @@ import { computed } from 'vue';
 import { defineStore } from 'pinia';
 import { persistent } from '@/libs/persist';
 import { SETTINGS_KEY, defaultSettings, sanitiseSettings, type Settings } from '@/libs/settings';
-import { uses12Hour } from '@/libs/time';
+import { localeRegion, uses12Hour } from '@/libs/time';
 
 const IMPERIAL_REGIONS = new Set(['US', 'LR', 'MM', 'BS', 'BZ', 'KY', 'PW']);
 
@@ -12,7 +12,7 @@ export const useSettingsStore = defineStore('settings', () => {
   const hour12 = computed(() => uses12Hour(settings.value.clock.format));
   const imperial = computed(() => {
     if (settings.value.units !== 'auto') return settings.value.units === 'imperial';
-    const { region } = new Intl.Locale(navigator.language).maximize();
+    const region = localeRegion();
     return !!region && IMPERIAL_REGIONS.has(region);
   });
 

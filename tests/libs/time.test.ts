@@ -1,5 +1,18 @@
 import { describe, test, expect } from 'bun:test';
-import { DAY, HOUR, MINUTE, addDays, formatAge, formatDayLabel, formatRelative, formatTime, isSameDay, startOfDay, timeSegments } from '@/libs/time';
+import {
+  DAY,
+  HOUR,
+  MINUTE,
+  addDays,
+  formatAge,
+  formatDayLabel,
+  formatRelative,
+  formatTime,
+  isSameDay,
+  localeRegion,
+  startOfDay,
+  timeSegments,
+} from '@/libs/time';
 
 const NOW = new Date(2026, 9, 29, 12, 0, 0).getTime();
 
@@ -87,5 +100,27 @@ describe('timeSegments', () => {
 
   test('a 24-hour clock is all digits', () => {
     expect(timeSegments(evening, false, opts)).toEqual([{ text: '18:36', period: false }]);
+  });
+});
+
+describe('localeRegion', () => {
+  const withLanguage = (language: string, run: () => void) => {
+    const original = Object.getOwnPropertyDescriptor(navigator, 'language');
+    Object.defineProperty(navigator, 'language', { value: language, configurable: true });
+    try {
+      run();
+    } finally {
+      if (original) Object.defineProperty(navigator, 'language', original);
+      else delete (navigator as { language?: string }).language;
+    }
+  };
+
+  test('reads the region from the browser language', () => {
+    withLanguage('en-GB', () => expect(localeRegion()).toBe('GB'));
+    withLanguage('de', () => expect(localeRegion()).toBe('DE'));
+  });
+
+  test('an unparseable language has no region instead of throwing', () => {
+    withLanguage('not a locale!', () => expect(localeRegion()).toBeUndefined());
   });
 });

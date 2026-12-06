@@ -63,6 +63,17 @@ export const parseLocalDate = (date: string) => {
   return new Date(y!, m! - 1, d!);
 };
 
+// The browser's language tag isn't guaranteed to parse.
+export const userLocale = (): Intl.Locale | undefined => {
+  try {
+    return new Intl.Locale(navigator.language);
+  } catch {
+    return undefined;
+  }
+};
+
+export const localeRegion = (): string | undefined => userLocale()?.maximize().region;
+
 export const uses12Hour = (format: 'auto' | '12' | '24'): boolean => {
   if (format !== 'auto') return format === '12';
   return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
