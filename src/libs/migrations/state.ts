@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { WELCOME, createPad, type Pad, type ScratchpadState } from '@/widgets/scratchpad/pads';
 import { CLASSIC, createInstance, defaultDashboard, type DashboardState } from '@/stores/dashboard';
 import { THEMES, defaultSettings, type Settings, type ThemeId } from '@/libs/settings';
+import { toHex } from '@/libs/colour';
 import { siteName } from '@/libs/text';
 import { source, type FeedsConfig } from '@/widgets/feeds';
 import type { RecentConfig } from '@/widgets/recent';
@@ -72,7 +73,13 @@ export const settingsFromLegacy = (legacy: LegacySettings = {}): Settings => {
   const settings = defaultSettings();
   if (legacy.storeTheme && THEME_IDS.has(legacy.storeTheme)) settings.theme = legacy.storeTheme as ThemeId;
   if (legacy.storeUseImageAccentColor === false) settings.accent.source = 'custom';
-  if (legacy.storeAccentColor) settings.accent.custom = legacy.storeAccentColor;
+  if (legacy.storeAccentColor) {
+    try {
+      settings.accent.custom = toHex(legacy.storeAccentColor);
+    } catch {
+      // Unreadable: keep the default.
+    }
+  }
   if (legacy.storeUseCustomBackground) settings.wallpaper.source = 'library';
   if (legacy.storeDarkenImageOverlay) settings.wallpaper.dim = 0.5;
   if (legacy.storeBgSlowZoom) settings.wallpaper.motion = true;

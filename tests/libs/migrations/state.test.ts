@@ -40,6 +40,12 @@ describe('settingsFromLegacy', () => {
     });
   });
 
+  test('keeps a legacy accent in any format it can read', () => {
+    expect(settingsFromLegacy({ storeAccentColor: 'rgb(165, 69, 69)' }).accent.custom).toBe('#a54545');
+    expect(settingsFromLegacy({ storeAccentColor: '#f08' }).accent.custom).toBe('#ff0088');
+    expect(settingsFromLegacy({ storeAccentColor: 'teal' }).accent.custom).toBe(settingsFromLegacy().accent.custom);
+  });
+
   test('ignores unknown themes', () => {
     expect(settingsFromLegacy({ storeTheme: 'neon' }).theme).toBe('transparent');
   });
