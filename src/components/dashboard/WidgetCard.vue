@@ -149,6 +149,51 @@ const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · upd
   padding-right: 0.5rem;
 }
 
+/* Content fades out at an edge it continues past, rather than being cut off flat. Without scroll timelines the fades
+   would sit fixed, so those browsers keep the flat edge. */
+@supports (animation-timeline: scroll()) {
+  .card-body {
+    --fade-size: 1.5rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to bottom, black, transparent) 0 0 / 100% var(--fade-start) no-repeat no-clip,
+      linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;
+    /* Longhands: the build expands the shorthand with a 0s duration, which makes a scroll-driven fade jump. */
+    animation-name: reveal-fade-start, hide-fade-end;
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(self block);
+    animation-range:
+      0 var(--fade-size),
+      calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
 /* Whatever replaces the skeleton (or a state change after it) fades in rather than cutting. */
 .card-body > :not(.skeleton) {
   animation: fade-in var(--duration) var(--ease-out);
