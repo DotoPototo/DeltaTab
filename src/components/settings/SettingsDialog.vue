@@ -112,9 +112,10 @@ watch(active, async () => {
   color: var(--text);
 }
 
+/* A tint, with the icon carrying the accent: a solid slab outweighed the settings themselves. */
 .nav-item.active {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -130,8 +131,8 @@ watch(active, async () => {
 }
 
 .nav-item.active .nav-icon {
-  background: rgb(255 255 255 / 0.2);
-  color: inherit;
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .version {
