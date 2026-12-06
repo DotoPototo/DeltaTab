@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
+import { describe, test, expect, beforeEach, spyOn } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { migrateLegacyWallpapers } from '@/libs/migrations/wallpapers';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
@@ -35,5 +35,18 @@ describe('migrateLegacyWallpapers', () => {
     expect(stored['bg-data-a']).toBeUndefined();
     expect(stored.backgrounds).toBeUndefined();
     expect(stored.bingImage).toBeUndefined();
+  });
+
+  test('the other legacy keys are removed even without uploaded images', async () => {
+    await fakeBrowser.storage.local.set({ bingImage: 'x', shuffledIndices: [1], settings: 'kept' });
+    await migrateLegacyWallpapers(failing);
+    expect(await local()).toEqual({ settings: 'kept' });
+  });
+
+  test('nothing is written when there is nothing to migrate', async () => {
+    const remove = spyOn(fakeBrowser.storage.local, 'remove');
+    await migrateLegacyWallpapers(failing);
+    expect(remove).not.toHaveBeenCalled();
+    remove.mockRestore();
   });
 });

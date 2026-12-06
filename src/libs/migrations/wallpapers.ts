@@ -22,7 +22,13 @@ const MAX_ATTEMPTS = 3;
 export const migrateLegacyWallpapers = (process: typeof processImage = processImage) =>
   navigator.locks.request('legacy-wallpapers', async () => {
     const { backgrounds, [ATTEMPTS_KEY]: storedAttempts } = await browser.storage.local.get(['backgrounds', ATTEMPTS_KEY]);
-    if (!Array.isArray(backgrounds)) return;
+    if (!Array.isArray(backgrounds)) {
+      // A 1.x install without uploads still left its other keys behind.
+      const stored = await browser.storage.local.get([...LEGACY_KEYS, ATTEMPTS_KEY]);
+      const leftovers = Object.keys(stored).filter((key) => stored[key] !== undefined);
+      if (leftovers.length) await browser.storage.local.remove(leftovers);
+      return;
+    }
 
     const attempts = (storedAttempts ?? {}) as Record<string, number>;
     const display = await displayItem.getValue();
