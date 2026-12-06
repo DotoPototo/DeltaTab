@@ -8,7 +8,7 @@
       </div>
       <progress class="progress-bar" :value="upload.done" :max="upload.total" :aria-labelledby="`${uid}-label`" />
     </div>
-    <label v-else class="dropzone" :class="{ over: dragging }" @dragover.prevent="dragging = true" @dragleave="dragging = false" @drop.prevent="onDrop">
+    <label v-else class="dropzone" :class="{ over: dragging }" @dragover="onDragOver" @dragleave="onDragLeave" @drop.prevent="onDrop">
       <input ref="fileInput" type="file" accept="image/*" multiple class="visually-hidden" @change="onPick" />
       <Icon icon="material-symbols:upload-rounded" class="dropzone-icon" />
       <span class="dropzone-text">
@@ -43,6 +43,18 @@ watch(
     (busy ? cancelButton.value?.$el : fileInput.value)?.focus();
   }
 );
+
+// Only files are ours: dragged text and links keep the browser's behaviour.
+const onDragOver = (event: DragEvent) => {
+  if (!event.dataTransfer?.types.includes('Files')) return;
+  event.preventDefault();
+  dragging.value = true;
+};
+
+// Leaving the dropzone for one of its own children isn't leaving it.
+const onDragLeave = (event: DragEvent) => {
+  if (!(event.currentTarget as Node).contains(event.relatedTarget as Node | null)) dragging.value = false;
+};
 
 const onDrop = (event: DragEvent) => {
   dragging.value = false;
