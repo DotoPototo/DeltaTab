@@ -37,6 +37,15 @@ describe('migrateLegacyWallpapers', () => {
     expect(during).toEqual({ a: 1 });
   });
 
+  test('only fetches image data URLs', async () => {
+    await fakeBrowser.storage.local.set({ backgrounds: ['a'], 'bg-data-a': 'https://example.com/x.jpg' });
+    const fetchSpy = spyOn(globalThis, 'fetch');
+    await migrateLegacyWallpapers(failing);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+    expect((await local())['bg-data-a']).toBeUndefined();
+  });
+
   test('an image converted before an interruption is not imported again', async () => {
     await libraryItem.setValue([{ id: 'x', fingerprint: 'legacy:a' } as Wallpaper]);
     await fakeBrowser.storage.local.set({ backgrounds: ['a'], 'bg-data-a': PIXEL, bingImage: 'x' });

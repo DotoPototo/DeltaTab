@@ -39,7 +39,7 @@ export const migrateLegacyWallpapers = (process: typeof processImage = processIm
       const key = `bg-data-${id}`;
       const fingerprint = `legacy:${id}`;
       const data = (await browser.storage.local.get(key))[key];
-      if (!done.has(fingerprint) && typeof data === 'string') {
+      if (!done.has(fingerprint) && typeof data === 'string' && data.startsWith('data:image/')) {
         if ((attempts[id] ?? 0) >= MAX_ATTEMPTS) {
           remaining.push(id);
           continue;
