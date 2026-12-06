@@ -19,6 +19,7 @@ export const WELCOME = `# Scratchpad
 
 export const createPad = (content = ''): Pad => ({ id: crypto.randomUUID(), content, updatedAt: Date.now() });
 
+// Copied into each default (keeping its id): the state edits whatever object it's given.
 const welcome = createPad(WELCOME);
 
 const isPad = (value: unknown): value is Pad =>
@@ -30,7 +31,7 @@ const sanitiseScratchpad = (state: ScratchpadState): ScratchpadState => {
 };
 
 // A pad edited in two tabs at once keeps both texts: the one saved second becomes a copy.
-const store = persistent<ScratchpadState>('local:scratchpad', () => ({ pads: [welcome], active: welcome.id }), {
+const store = persistent<ScratchpadState>('local:scratchpad', () => ({ pads: [{ ...welcome }], active: welcome.id }), {
   debounce: 400,
   sanitise: sanitiseScratchpad,
   merge: { entityConflict: (merged, local, remote) => (local.content === remote.content ? [merged] : [merged, { ...remote, id: crypto.randomUUID() }]) },
