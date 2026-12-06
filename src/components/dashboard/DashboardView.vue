@@ -44,7 +44,6 @@
       </main>
     </div>
     <button
-      ref="handle"
       class="handle"
       :class="{ hovered, pressed, away }"
       :aria-label="open ? 'Close dashboard' : 'Open dashboard (Ctrl+Space)'"
@@ -115,13 +114,12 @@ watch(open, (value) => {
 
 // Closing hands focus to nothing: the inert sheet drops it. Edit and Done replace each other, so they pass it on.
 const sheetBody = useTemplateRef<HTMLElement>('sheetBody');
-const handle = useTemplateRef<HTMLElement>('handle');
 const editButton = useTemplateRef<{ $el: HTMLElement }>('editButton');
 const doneButton = useTemplateRef<{ $el: HTMLElement }>('doneButton');
 
 watch(open, async (value) => {
   const focused = document.activeElement;
-  if (!value || openModals.value.length || !(focused === handle.value || focused === document.body)) return;
+  if (!value || openModals.value.length || sheetBody.value?.contains(focused)) return;
   await nextTick();
   sheetBody.value?.focus({ preventScroll: true });
 });
