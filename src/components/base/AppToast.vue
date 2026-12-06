@@ -10,9 +10,9 @@
           class="toast"
           :class="`toast-${message.severity}`"
           @pointerenter="pause(message.id)"
-          @pointerleave="resume(message.id)"
+          @pointerleave="onPointerLeave($event, message.id)"
           @focusin="pause(message.id)"
-          @focusout="resume(message.id)"
+          @focusout="onFocusOut($event, message.id)"
         >
           <Icon :icon="SEVERITY_ICON[message.severity]" class="toast-icon" aria-hidden="true" />
           <div class="toast-text">
@@ -60,6 +60,16 @@ watch(
   },
   { flush: 'post' }
 );
+
+// The dismiss timer stays paused while either the pointer or focus is on the toast.
+const onPointerLeave = (event: PointerEvent, id: string) => {
+  if (!(event.currentTarget as HTMLElement).contains(document.activeElement)) resume(id);
+};
+
+const onFocusOut = (event: FocusEvent, id: string) => {
+  const element = event.currentTarget as HTMLElement;
+  if (!element.contains(event.relatedTarget as Node | null) && !element.matches(':hover')) resume(id);
+};
 
 // Hidden once the last toast has faded out, not before.
 const hideIfEmpty = () => {
