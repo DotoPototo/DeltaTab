@@ -82,6 +82,22 @@ describe('useResource lifecycle', () => {
     scope.stop();
   });
 
+  test('fetches once another tab holding the lock goes away without writing', async () => {
+    fakeBrowser.reset();
+    const otherTab = deferred<void>();
+    const held = navigator.locks.request('resource:closed', () => otherTab.promise);
+    const scope = effectScope();
+    const resource = scope.run(() => useResource({ key: 'closed', fetcher: async () => 7, ttl: MINUTE }))!;
+    await tick();
+    expect(resource.pending).toBe(true);
+    otherTab.resolve();
+    await held;
+    await tick();
+    await tick();
+    expect(resource.data).toBe(7);
+    scope.stop();
+  });
+
   test('a resource disposed while hydrating never starts watching', async () => {
     fakeBrowser.reset();
     const scope = effectScope();

@@ -60,8 +60,10 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
     const started = generation;
     const current = () => started === generation;
     if (!key || disposed) return;
-    await navigator.locks.request(`resource:${key}`, { ifAvailable: !force }, async (lock) => {
-      if (!lock || !current()) return;
+    // Waits rather than skips: a holder that closes mid-fetch never writes, and the re-read below
+    // stops waiters refetching what a holder did write.
+    await navigator.locks.request(`resource:${key}`, async () => {
+      if (!current()) return;
       const latest = (await storage.getItem<CacheEntry<T>>(storageKey(key))) ?? {};
       if (!current()) return;
       if (!force && !isStale(latest, ttl, retryAfter)) {
@@ -82,12 +84,11 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
       await storage.setItem(storageKey(key), next);
       if (current()) entry.value = next;
     });
-    // Abandoned work may have held the lock the newer generation's refresh needed.
-    if (!current() && !disposed) revalidate();
   };
 
   const revalidate = () => {
-    if (!disposed && !document.hidden && isStale(entry.value, ttl, retryAfter)) refresh();
+    if (!disposed && !document.hidden && isStale(entry.value, ttl, retryAfter))
+      refresh().catch((error) => console.warn(`[resource] ${currentKey} couldn't refresh:`, error));
   };
 
   watch(
