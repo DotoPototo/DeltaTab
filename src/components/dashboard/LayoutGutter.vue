@@ -31,6 +31,7 @@ const emit = defineEmits<{ dragStart: []; drag: [offset: number]; step: [steps: 
 const dragging = ref(false);
 
 const start = (event: PointerEvent) => {
+  if (!event.isPrimary || event.button !== 0) return;
   const el = event.currentTarget as HTMLElement;
   el.setPointerCapture(event.pointerId);
   dragging.value = true;
