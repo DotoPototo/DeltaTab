@@ -1,4 +1,4 @@
-import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
+import { fitWithin, processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import type { ImageJob, ImageJobResult } from '@/workers/image.worker';
 import ImageWorker from '@/workers/image.worker?worker';
 
@@ -64,8 +64,6 @@ export const processInWorker = (blob: Blob, options: ProcessOptions): Promise<Pr
 
 export const displayTarget = () => {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  return {
-    width: Math.min(3840, Math.round(screen.width * dpr)),
-    height: Math.min(3840, Math.round(screen.height * dpr)),
-  };
+  const [width, height] = fitWithin(Math.round(screen.width * dpr), Math.round(screen.height * dpr), 3840);
+  return { width, height };
 };
