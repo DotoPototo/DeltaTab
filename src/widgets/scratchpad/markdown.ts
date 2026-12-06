@@ -16,7 +16,7 @@ export type Block =
   | { type: 'rule' | 'blank' };
 
 const INLINE =
-  /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(~~[^~\n]+~~)|(\*[^*\s][^*\n]*\*|_[^_\s][^_\n]*_)|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]'"])/g;
+  /(`[^`\n]+`)|(\*\*[^*\n]+\*\*)|(~~[^~\n]+~~)|(\*[^*\s][^*\n]*\*|(?<!\w)_[^_\s][^_\n]*_(?!\w))|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]'"])/g;
 
 export const parseInline = (text: string): Inline[] => {
   const result: Inline[] = [];
@@ -98,7 +98,7 @@ export const titleOf = (source: string) =>
     .map((l) =>
       l
         .replace(/^(#{1,3} |[-*+] (\[[ xX]\] )?|\d+[.)] |> )/, '')
-        .replace(/[*_`~]/g, '')
+        .replace(/[*`~]|\b_|_\b/g, '')
         .trim()
     )
     .find(Boolean)

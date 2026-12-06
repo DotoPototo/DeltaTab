@@ -20,6 +20,11 @@ describe('parseInline', () => {
     ]);
   });
 
+  test('underscores inside words are not emphasis', () => {
+    expect(parseInline('foo_bar_baz')).toEqual([{ type: 'text', text: 'foo_bar_baz' }]);
+    expect(parseInline('an _em_ word')[1]).toEqual({ type: 'em', children: [{ type: 'text', text: 'em' }] });
+  });
+
   test('never produces javascript: links', () => {
     expect(parseInline('[x](javascript:alert(1))').every((n) => n.type !== 'link')).toBe(true);
   });
@@ -62,5 +67,6 @@ describe('titleOf', () => {
     expect(titleOf('\n# **Groceries**\n- milk')).toBe('Groceries');
     expect(titleOf('- [ ] call mum')).toBe('call mum');
     expect(titleOf('   ')).toBe('Untitled');
+    expect(titleOf('rename my_var to _x_')).toBe('rename my_var to x');
   });
 });
