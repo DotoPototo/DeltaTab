@@ -26,6 +26,18 @@ describe('wikimediaImageUrl', () => {
     expect(wikimediaImageUrl(image('https://upload.wikimedia.org/a/X.svg', 500), 1600)).toContain('/1920px-');
   });
 
+  test('rasterises formats browsers cannot show, keeping the page of multi-page files', () => {
+    const paged = (file: string, thumb: string) => ({
+      ...image(`https://upload.wikimedia.org/wikipedia/commons/a/ab/${file}`, 1000),
+      thumbnail: { source: `https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/${file}/${thumb}` },
+    });
+    expect(wikimediaImageUrl(paged('X.tif', 'lossy-page1-640px-X.tif.jpg'), 1600)).toBe(
+      'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/X.tif/lossy-page1-1920px-X.tif.jpg'
+    );
+    expect(wikimediaImageUrl(paged('X.pdf', 'page3-640px-X.pdf.jpg'), 1600)).toEndWith('/X.pdf/page3-1920px-X.pdf.jpg');
+    for (const file of ['X.tiff', 'X.djvu', 'X.xcf']) expect(wikimediaImageUrl(paged(file, `640px-${file}.png`), 1600)).toEndWith(`/1920px-${file}.png`);
+  });
+
   test('rejects images hosted anywhere but Wikimedia', () => {
     expect(() => wikimediaImageUrl(image('https://evil.example/X.jpg', 1800), 1600)).toThrow('Unexpected image URL');
     expect(() => wikimediaImageUrl(image('https://wikimedia.org.evil.example/X.jpg', 1800), 1600)).toThrow('Unexpected image URL');

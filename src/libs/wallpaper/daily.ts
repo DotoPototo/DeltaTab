@@ -41,12 +41,14 @@ const WIKIMEDIA_HOST = /(^|\.)wikimedia\.org$/;
 
 export const wikimediaImageUrl = (image: NonNullable<WikimediaResponse['image']>, targetWidth: number): string => {
   const original = new URL(image.image.source);
-  const isVector = /\.svg$/i.test(original.pathname);
+  // Vectors, documents and formats browsers can't decode only work as rendered thumbnails.
+  const thumbnailOnly = /\.(svg|tiff?|pdf|djvu|xcf)$/i.test(original.pathname);
   const width = WIKIMEDIA_WIDTHS.find((w) => w >= targetWidth) ?? WIKIMEDIA_WIDTHS.at(-1)!;
-  if (!isVector && image.image.width <= width) return onHost(original, WIKIMEDIA_HOST);
+  if (!thumbnailOnly && image.image.width <= width) return onHost(original, WIKIMEDIA_HOST);
   const thumb = new URL(image.thumbnail.source);
   thumb.search = '';
-  thumb.pathname = thumb.pathname.replace(/\/\d+px-([^/]+)$/, `/${width}px-$1`);
+  // Multi-page files name the page: `lossy-page1-640px-X.tif.jpg`.
+  thumb.pathname = thumb.pathname.replace(/\/((?:lossy-)?page\d+-)?\d+px-([^/]+)$/, `/$1${width}px-$2`);
   return onHost(thumb, WIKIMEDIA_HOST);
 };
 
