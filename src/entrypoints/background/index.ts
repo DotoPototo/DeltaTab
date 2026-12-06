@@ -26,8 +26,7 @@ const refreshAnalyses = (first?: string) => refreshStaleAnalysesOnce(first).catc
 
 const maintenance = async () => {
   await migrateLegacyWallpapers().catch((error) => console.error('[migrate] Wallpaper migration failed:', error));
-  await Promise.allSettled([sweepOrphans(), pruneCache(7 * DAY), stripPlaceholders(), refreshStaleAnalysesOnce()]);
-  await refreshActive();
+  await Promise.allSettled([sweepOrphans(), pruneCache(7 * DAY), stripPlaceholders(), refreshStaleAnalysesOnce(), refreshActive()]);
 };
 
 // Listeners register synchronously so a woken service worker sees the event that woke it.
