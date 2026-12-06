@@ -22,6 +22,18 @@
       <SettingsRow title="Show the date">
         <ToggleSwitch v-model="settings.start.date" aria-label="Show the date" />
       </SettingsRow>
+      <SettingsRow title="Contrast" description="How far the clock stands out from the wallpaper. Auto shades only the images that need it.">
+        <SegmentedControl
+          v-model="settings.start.contrast"
+          size="sm"
+          label="Clock contrast"
+          :options="[
+            { value: 'subtle', label: 'Subtle' },
+            { value: 'auto', label: 'Auto' },
+            { value: 'strong', label: 'Strong' },
+          ]"
+        />
+      </SettingsRow>
     </template>
   </SettingsGroup>
 

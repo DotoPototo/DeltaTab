@@ -43,8 +43,8 @@ describe('legibilityFor', () => {
   const plain = { dim: 0, blur: 0 };
 
   test('a dark wallpaper gets no shade and the usual glow', () => {
-    expect(legibilityFor({ mean: 0.04, high: 0.05 }, plain)).toEqual({ shade: 0, glow: 0.3 });
-    expect(legibilityFor({ mean: 0.15, high: 0.3 }, plain)).toEqual({ shade: 0, glow: 0.3 });
+    expect(legibilityFor({ mean: 0.04, high: 0.05 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
+    expect(legibilityFor({ mean: 0.15, high: 0.3 }, plain)).toEqual({ shade: 0, glow: 0.3, frost: false });
   });
 
   test('a busy, bright wallpaper is shaded behind the clock', () => {
@@ -67,5 +67,16 @@ describe('legibilityFor', () => {
     expect(legibilityFor(tone, { dim: 0.4, blur: 0 }).shade).toBeLessThan(shade);
     // Fully blurred, the bright patches smear into the mean: a flat image.
     expect(legibilityFor(tone, { dim: 0, blur: 30 }).shade).toBe(0);
+  });
+
+  test('subtle leaves every wallpaper alone', () => {
+    expect(legibilityFor({ mean: 0.39, high: 0.73 }, plain, 'subtle')).toEqual({ shade: 0, glow: 0.3, frost: false });
+  });
+
+  test('strong always backs the clock, frosted, and shades bright images further than auto', () => {
+    expect(legibilityFor({ mean: 0.04, high: 0.05 }, plain, 'strong')).toEqual({ shade: 0.15, glow: 0.6, frost: true });
+    const tone = { mean: 0.39, high: 0.73 };
+    expect(legibilityFor(tone, plain, 'strong').shade).toBeGreaterThan(legibilityFor(tone, plain).shade);
+    expect(legibilityFor({ mean: 1, high: 1 }, plain, 'strong').shade).toBe(0.54);
   });
 });

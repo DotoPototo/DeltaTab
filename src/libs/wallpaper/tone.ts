@@ -1,3 +1,5 @@
+import type { Contrast } from '@/libs/settings';
+
 // How bright the wallpaper is behind the clock, as relative luminance from 0 to 1.
 export interface Tone {
   mean: number;
@@ -49,14 +51,19 @@ export interface LegibilityContext {
 }
 
 export interface Legibility {
+  // Blur behind the clock as well, which removes a busy image's texture outright.
+  frost: boolean;
   // Opacity of black laid behind the clock. Lost in a busy image's texture, but a visible smudge on a flat one.
   shade: number;
   // Opacity of the glow around each letter, which suits a flat image instead.
   glow: number;
 }
 
-// White text on luminance L has contrast 1.05 / (L + 0.05): 0.3 is 3:1, the floor for large text.
+// White text on luminance L has contrast 1.05 / (L + 0.05): 0.3 is 3:1, the floor for large text,
+// and 0.18 is 4.5:1, the floor for body text.
 const TARGET = 0.3;
+const STRONG_TARGET = 0.18;
+const STRONG_MIN_SHADE = 0.15;
 // How far the brighter patches stand above the mean: below FLAT, the image counts as flat; by BUSY, fully busy.
 const FLAT = 0.06;
 const BUSY = 0.3;
@@ -71,14 +78,19 @@ const GAMMA = 2.2;
 
 const round = (value: number) => Math.round(value * 100) / 100;
 
-export const legibilityFor = ({ mean, high }: Tone, { dim, blur }: LegibilityContext): Legibility => {
+export const legibilityFor = ({ mean, high }: Tone, { dim, blur }: LegibilityContext, contrast: Contrast = 'auto'): Legibility => {
+  if (contrast === 'subtle') return { shade: 0, glow: BASE_GLOW, frost: false };
   const bright = high - (high - mean) * Math.min(1, blur / BLUR_SMOOTHS_AT);
   const dimmed = bright * (1 - dim * DIM_AT_CLOCK) ** GAMMA;
   // The black opacity that would bring the brighter patches down to the target.
-  const needed = dimmed > TARGET ? 1 - (TARGET / dimmed) ** (1 / GAMMA) : 0;
+  const needed = (target: number) => (dimmed > target ? 1 - (target / dimmed) ** (1 / GAMMA) : 0);
+  if (contrast === 'strong') {
+    return { shade: round(Math.max(STRONG_MIN_SHADE, needed(STRONG_TARGET))), glow: MAX_GLOW, frost: true };
+  }
   const busy = Math.min(1, Math.max(0, bright - mean - FLAT) / (BUSY - FLAT));
   return {
-    shade: round(Math.min(MAX_SHADE, needed * busy)),
-    glow: round(Math.min(MAX_GLOW, BASE_GLOW + needed * (1 - busy))),
+    shade: round(Math.min(MAX_SHADE, needed(TARGET) * busy)),
+    glow: round(Math.min(MAX_GLOW, BASE_GLOW + needed(TARGET) * (1 - busy))),
+    frost: false,
   };
 };

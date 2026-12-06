@@ -1,5 +1,11 @@
 <template>
-  <section class="start" :class="{ covered: open }" :style="{ '--shade': legibility.shade, '--glow': legibility.glow }" :inert="open" @wheel.passive="onWheel">
+  <section
+    class="start"
+    :class="{ covered: open, frost: legibility.frost }"
+    :style="{ '--shade': legibility.shade, '--glow': legibility.glow }"
+    :inert="open"
+    @wheel.passive="onWheel"
+  >
     <div class="start-centre">
       <StartClock
         v-if="settings.start.clock"
@@ -56,7 +62,7 @@ const legibility = computed(() => {
   const shown = current.value;
   // Until the background worker measures an older image, its average colour stands in.
   const flat = shown ? luminance(shown.average) : 0;
-  return legibilityFor(shown?.tone ?? { mean: flat, high: flat }, settings.value.wallpaper);
+  return legibilityFor(shown?.tone ?? { mean: flat, high: flat }, settings.value.wallpaper, settings.value.start.contrast);
 });
 
 const canSkip = computed(() => source.value === 'library' && library.value.length > 1);
@@ -94,9 +100,10 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
+  --entrance: 1.4s;
   /* `translate`, not `transform`, which is centring it. Not filling forwards: while an animation holds
-     opacity, backdrop-filter inside sees nothing behind this element, so glance chips wouldn't blur. */
-  animation: start-in 1.4s cubic-bezier(0.25, 0.5, 0.25, 1) backwards;
+     opacity, backdrop-filter inside sees nothing behind this element, so chips and frost wouldn't blur. */
+  animation: start-in var(--entrance) cubic-bezier(0.25, 0.5, 0.25, 1) backwards;
 }
 
 @keyframes start-in {
@@ -121,6 +128,21 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   mask-image: radial-gradient(closest-side, black 35%, rgb(0 0 0 / 0.8) 55%, rgb(0 0 0 / 0.45) 75%, rgb(0 0 0 / 0.15) 90%, transparent);
   transition: background-color var(--duration-slow);
   pointer-events: none;
+}
+
+.frost .start-clock::before {
+  backdrop-filter: blur(14px);
+  animation: frost-in var(--duration-slow) var(--entrance) backwards;
+}
+
+@keyframes frost-in {
+  from {
+    backdrop-filter: blur(0);
+  }
+}
+
+.frost {
+  --glance-shade: 0.45;
 }
 
 .start-glances {

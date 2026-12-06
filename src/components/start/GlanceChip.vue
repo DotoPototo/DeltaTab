@@ -22,7 +22,7 @@ defineProps<{ icon: IconName; label: string; detail?: string; href?: string; ale
   max-width: 22rem;
   padding: 0.45rem 0.9rem 0.45rem 0.75rem;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.3);
+  background: rgb(0 0 0 / var(--glance-shade, 0.3));
   border: 1px solid rgb(255 255 255 / 0.12);
   backdrop-filter: blur(14px) saturate(1.3);
   color: #fff;
@@ -32,7 +32,7 @@ defineProps<{ icon: IconName; label: string; detail?: string; href?: string; ale
 }
 
 a.glance:hover {
-  background: rgb(0 0 0 / 0.42);
+  background: rgb(0 0 0 / calc(var(--glance-shade, 0.3) + 0.12));
 }
 
 .glance-icon {

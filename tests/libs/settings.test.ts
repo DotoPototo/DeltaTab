@@ -16,7 +16,7 @@ describe('sanitiseSettings', () => {
       accent: { source: 'rainbow' },
       wallpaper: { source: 'unsplash', rotate: 'week', resolution: '16k' },
       clock: { format: '36' },
-      start: { clockSize: 'xl' },
+      start: { clockSize: 'xl', contrast: 'max' },
       units: 'furlongs',
     };
     expect(settingsFrom(damaged)).toEqual(defaultSettings());
