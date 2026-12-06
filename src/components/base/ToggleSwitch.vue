@@ -1,13 +1,23 @@
 <template>
   <label class="toggle">
-    <input v-model="model" type="checkbox" role="switch" class="toggle-input" :aria-label="ariaLabel" />
+    <input :checked="model" type="checkbox" role="switch" class="toggle-input" :aria-label="ariaLabel" @change="onChange" />
     <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb" /></span>
   </label>
 </template>
 
 <script setup lang="ts">
+import { nextTick } from 'vue';
+
 defineProps<{ ariaLabel?: string }>();
 const model = defineModel<boolean>({ required: true });
+
+// The parent may decline the change, which leaves the prop as it was and so never re-renders the box.
+const onChange = async (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  model.value = input.checked;
+  await nextTick();
+  input.checked = model.value;
+};
 </script>
 
 <style scoped>
