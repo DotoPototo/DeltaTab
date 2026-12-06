@@ -49,13 +49,7 @@ const points = computed(() => {
   return props.hours.map((h, i) => ({ x: i * step, y: TOP + (1 - (h.temp - min) / span) * (H - TOP - BOTTOM), hour: h }));
 });
 
-const line = computed(() =>
-  points.value.reduce((d, p, i, all) => {
-    if (i === 0) return `M${p.x},${p.y}`;
-    const prev = all[i - 1]!;
-    return `${d} Q${prev.x},${prev.y} ${(prev.x + p.x) / 2},${(prev.y + p.y) / 2} T${p.x},${p.y}`;
-  }, '')
-);
+const line = computed(() => points.value.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' '));
 
 const area = computed(() => `${line.value} L${W},${H} L0,${H} Z`);
 
