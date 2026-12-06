@@ -16,7 +16,6 @@ html {
   /* Steady from the first frame: the image's average colour flashed, and black felt heavy. */
   background: canvas;
   font-family: var(--font-sans);
-  font-size: 16px;
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
