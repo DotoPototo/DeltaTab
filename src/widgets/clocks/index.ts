@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { mergeDefaults } from '@/libs/persist';
+import { defineWidget, hasStrings, lazy } from '@/widgets/types';
 
 export interface ClockZone {
   tz: string;
@@ -15,15 +16,21 @@ export interface ClocksConfig {
 
 export const zoneCity = (tz: string) => tz.slice(tz.lastIndexOf('/') + 1).replaceAll('_', ' ');
 
+const defaults = (): ClocksConfig => ({
+  zones: ['America/Los_Angeles', 'America/New_York', 'Europe/London', 'Asia/Tokyo'].map((tz) => ({ tz, label: zoneCity(tz) })),
+  style: 'cards',
+});
+
 export default defineWidget<ClocksConfig>({
   type: 'clocks',
   name: 'World Clocks',
   description: 'Time across your team’s time zones, with day/night at a glance.',
   icon: 'material-symbols:public',
-  defaults: () => ({
-    zones: ['America/Los_Angeles', 'America/New_York', 'Europe/London', 'Asia/Tokyo'].map((tz) => ({ tz, label: zoneCity(tz) })),
-    style: 'cards',
-  }),
+  defaults,
+  sanitise: (config) => {
+    const c = mergeDefaults(defaults(), config);
+    return { ...c, zones: c.zones.filter(hasStrings<ClockZone>('tz', 'label')) };
+  },
   view: lazy(() => import('./ClocksWidget.vue')),
   settings: lazy(() => import('./ClocksSettings.vue')),
 });

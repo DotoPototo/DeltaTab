@@ -1,3 +1,4 @@
+import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, lazy } from '@/widgets/types';
 
 export interface CalendarConfig {
@@ -9,12 +10,22 @@ export interface CalendarConfig {
   weekNumbers: boolean;
 }
 
+const defaults = (): CalendarConfig => ({ country: 'auto', weekStart: 'auto', weekend: 'auto', weekNumbers: false });
+
+const isDay = (value: unknown) => Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 6;
+
 export default defineWidget<CalendarConfig>({
   type: 'calendar',
   name: 'Calendar',
   description: 'A month at a glance with public holidays, your weekend days and optional week numbers.',
   icon: 'material-symbols:calendar-month-outline-rounded',
-  defaults: () => ({ country: 'auto', weekStart: 'auto', weekend: 'auto', weekNumbers: false }),
+  defaults,
+  // The union fields, which mergeDefaults would reset whenever they're not 'auto'.
+  sanitise: ({ weekStart, weekend, ...config }) => ({
+    ...mergeDefaults(defaults(), config),
+    weekStart: weekStart === 'auto' || isDay(weekStart) ? weekStart : 'auto',
+    weekend: weekend === 'auto' || (Array.isArray(weekend) && weekend.every(isDay)) ? weekend : 'auto',
+  }),
   // Holidays need the country sent to date.nager.at; with holidays off, nothing leaves the device.
   permissions: (config) => (config.country ? { consent: 'calendar' } : {}),
   permissionReason:

@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { mergeDefaults } from '@/libs/persist';
+import { defineWidget, hasStrings, lazy } from '@/widgets/types';
 
 export const PROGRESS_SPANS = ['day', 'week', 'month', 'year'] as const;
 export type ProgressSpan = (typeof PROGRESS_SPANS)[number];
@@ -17,12 +18,22 @@ export interface CountdownConfig {
   events: Countdown[];
 }
 
+const defaults = (): CountdownConfig => ({ progress: ['day', 'week', 'year'], events: [] });
+
 export default defineWidget<CountdownConfig>({
   type: 'countdown',
   name: 'Countdowns',
   description: 'Day, week and year progress bars plus countdowns to launches, holidays and deadlines.',
   icon: 'material-symbols:timer-outline-rounded',
-  defaults: () => ({ progress: ['day', 'week', 'year'], events: [] }),
+  defaults,
+  sanitise: (config) => {
+    const c = mergeDefaults(defaults(), config);
+    return {
+      ...c,
+      progress: c.progress.filter((span) => PROGRESS_SPANS.includes(span)),
+      events: c.events.filter(hasStrings<Countdown>('id', 'label', 'date')),
+    };
+  },
   view: lazy(() => import('./CountdownWidget.vue')),
   settings: lazy(() => import('./CountdownSettings.vue')),
   glance: lazy(() => import('./CountdownGlance.vue')),

@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { mergeDefaults } from '@/libs/persist';
+import { defineWidget, hasStrings, isString, lazy } from '@/widgets/types';
 import type { StatusService } from './services';
 
 export interface StatusConfig {
@@ -6,12 +7,18 @@ export interface StatusConfig {
   custom: StatusService[];
 }
 
+const defaults = (): StatusConfig => ({ services: ['github', 'cloudflare', 'npm', 'vercel', 'anthropic', 'openai'], custom: [] });
+
 export default defineWidget<StatusConfig>({
   type: 'status',
   name: 'Service Status',
   description: 'Live health of the services you depend on. Stays quiet until something breaks.',
   icon: 'material-symbols:monitor-heart-outline-rounded',
-  defaults: () => ({ services: ['github', 'cloudflare', 'npm', 'vercel', 'anthropic', 'openai'], custom: [] }),
+  defaults,
+  sanitise: (config) => {
+    const c = mergeDefaults(defaults(), config);
+    return { ...c, services: c.services.filter(isString), custom: c.custom.filter(hasStrings<StatusService>('id', 'name', 'url')) };
+  },
   view: lazy(() => import('./StatusWidget.vue')),
   settings: lazy(() => import('./StatusSettings.vue')),
   glance: lazy(() => import('./StatusGlance.vue')),

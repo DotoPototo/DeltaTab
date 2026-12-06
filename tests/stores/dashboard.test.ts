@@ -200,6 +200,21 @@ describe('sanitiseDashboard', () => {
     expect(sanitiseDashboard(fine).instances.find((i) => i.type === 'feeds')!.config.sources).toEqual([first]);
   });
 
+  test('wrong-typed widget config values fall back to their defaults', () => {
+    const fine = defaultDashboard();
+    fine.instances.push({ id: 'clocks', type: 'clocks', glance: false, config: { zones: [null, { tz: 'Europe/Oslo', label: 'Oslo' }] } });
+    const config = (type: string) => fine.instances.find((i) => i.type === type)!.config;
+    Object.assign(config('shortcuts'), { pinned: 'bad', hidden: [1, 'kept'] });
+    Object.assign(config('calendar'), { weekend: 123, weekStart: 9, weekNumbers: 'yes' });
+    Object.assign(config('feeds'), { filters: 'x', limit: '5' });
+    const result = sanitiseDashboard(fine);
+    const sanitised = (type: string) => result.instances.find((i) => i.type === type)!.config;
+    expect(sanitised('shortcuts')).toMatchObject({ pinned: [], hidden: ['kept'] });
+    expect(sanitised('clocks').zones).toEqual([{ tz: 'Europe/Oslo', label: 'Oslo' }]);
+    expect(sanitised('calendar')).toMatchObject({ weekend: 'auto', weekStart: 'auto', weekNumbers: false });
+    expect(sanitised('feeds')).toMatchObject({ filters: [], limit: 30 });
+  });
+
   test('widget configs keep valid union values and gain missing fields', () => {
     const fine = defaultDashboard();
     const calendar = fine.instances.find((i) => i.type === 'calendar')!;

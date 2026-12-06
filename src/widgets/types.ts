@@ -30,6 +30,14 @@ export interface WidgetInstance<C extends object = Record<string, unknown>> {
 
 export const defineWidget = <C extends object>(definition: WidgetDefinition<C>) => definition;
 
+// Item checks for `sanitise` hooks.
+export const isString = (value: unknown): value is string => typeof value === 'string';
+
+export const hasStrings =
+  <T>(...keys: (keyof T & string)[]) =>
+  (value: unknown): value is T =>
+    typeof value === 'object' && value !== null && keys.every((key) => typeof (value as Record<string, unknown>)[key] === 'string');
+
 // `resolved` renders synchronously once loaded, skipping the async wrapper's empty frame.
 // `prefetch` failures are ignored; the real open retries.
 export type LazyComponent = Component & { preload: () => Promise<unknown>; prefetch: () => void; readonly resolved?: Component };

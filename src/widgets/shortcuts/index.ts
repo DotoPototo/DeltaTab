@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { mergeDefaults } from '@/libs/persist';
+import { defineWidget, hasStrings, isString, lazy } from '@/widgets/types';
 
 export interface Shortcut {
   url: string;
@@ -13,12 +14,18 @@ export interface ShortcutsConfig {
   style: 'tiles' | 'icons' | 'list';
 }
 
+const defaults = (): ShortcutsConfig => ({ topSites: true, pinned: [], hidden: [], max: 12, style: 'tiles' });
+
 export default defineWidget<ShortcutsConfig>({
   type: 'shortcuts',
   name: 'Shortcuts',
   description: 'Your pinned sites plus the ones you visit most, with icons from the browser’s own cache.',
   icon: 'material-symbols:bookmark-outline-rounded',
-  defaults: () => ({ topSites: true, pinned: [], hidden: [], max: 12, style: 'tiles' }),
+  defaults,
+  sanitise: (config) => {
+    const c = mergeDefaults(defaults(), config);
+    return { ...c, pinned: c.pinned.filter(hasStrings<Shortcut>('url', 'title')), hidden: c.hidden.filter(isString) };
+  },
   view: lazy(() => import('./ShortcutsWidget.vue')),
   settings: lazy(() => import('./ShortcutsSettings.vue')),
   permissions: (config) => ({ permissions: config.topSites ? ['topSites'] : [] }),

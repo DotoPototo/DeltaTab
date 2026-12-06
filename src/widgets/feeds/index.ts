@@ -1,5 +1,6 @@
 import { originsFor } from '@/composables/usePermissions';
-import { defineWidget, lazy } from '@/widgets/types';
+import { mergeDefaults } from '@/libs/persist';
+import { defineWidget, hasStrings, isString, lazy } from '@/widgets/types';
 
 export const LOBSTERS_ORIGIN = 'https://lobste.rs/*';
 
@@ -36,26 +37,28 @@ export const sourceKey = ({ kind, value }: Pick<FeedSource, 'kind' | 'value'>) =
 
 const KINDS: readonly string[] = ['hn', 'reddit', 'lobsters', 'rss'] satisfies FeedKind[];
 
-const isSource = (value: unknown): value is FeedSource => {
-  const s = value as Partial<FeedSource> | null;
-  return !!s && [s.id, s.kind, s.value, s.label].every((field) => typeof field === 'string') && KINDS.includes(s.kind!);
-};
+const isSource = (value: unknown): value is FeedSource => hasStrings<FeedSource>('id', 'kind', 'value', 'label')(value) && KINDS.includes(value.kind);
 
 export const source = (kind: FeedKind, value: string, label: string): FeedSource => ({ id: crypto.randomUUID(), kind, value, label });
+
+const defaults = (): FeedsConfig => ({
+  sources: [source('hn', 'front_page', 'Hacker News'), source('reddit', 'programming+technology', 'Reddit')],
+  filters: [],
+  limit: 30,
+  density: 'comfortable',
+});
 
 export default defineWidget<FeedsConfig>({
   type: 'feeds',
   name: 'Feeds',
   description: 'Hacker News, Reddit and any RSS or Atom feed, merged into one list.',
   icon: 'material-symbols:rss-feed-rounded',
-  defaults: () => ({
-    sources: [source('hn', 'front_page', 'Hacker News'), source('reddit', 'programming+technology', 'Reddit')],
-    filters: [],
-    limit: 30,
-    density: 'comfortable',
-  }),
+  defaults,
   // Site access is worked out from each source, so a malformed one would break the whole card.
-  sanitise: (config) => ({ ...config, sources: Array.isArray(config.sources) ? config.sources.filter(isSource) : [] }),
+  sanitise: ({ sources, ...config }) => {
+    const c = mergeDefaults(defaults(), config);
+    return { ...c, sources: Array.isArray(sources) ? sources.filter(isSource) : [], filters: c.filters.filter(isString) };
+  },
   view: lazy(() => import('./FeedsWidget.vue')),
   settings: lazy(() => import('./FeedsSettings.vue')),
   // HN allows cross-origin reads and Reddit is an install-time permission; other sites are asked for when added.
