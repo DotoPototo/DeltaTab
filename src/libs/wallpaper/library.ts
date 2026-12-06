@@ -4,7 +4,7 @@ import { ACCENT_VERSION } from '@/libs/accent';
 import { MINUTE, isSameDay } from '@/libs/time';
 import { idbDelete, idbGet, idbKeys, idbPut } from '@/libs/wallpaper/idb';
 import type { Analysis, ProcessedImage } from '@/libs/wallpaper/image';
-import type { Tone } from '@/libs/wallpaper/tone';
+import type { Tones } from '@/libs/wallpaper/tone';
 
 export type DailySource = 'bing' | 'wikimedia';
 export type WallpaperSource = 'library' | DailySource;
@@ -17,7 +17,7 @@ export interface Wallpaper {
   bytes: number;
   accent: string;
   average: string;
-  tone?: Tone;
+  tones?: Tones;
   addedAt: number;
   title?: string;
   credit?: string;
@@ -32,7 +32,7 @@ export interface Wallpaper {
 export const isAccentStale = (wallpaper: Wallpaper) => !wallpaper.accentPicked && (wallpaper.accentVersion ?? 0) < ACCENT_VERSION;
 
 // Images stored before tones were measured have none.
-export const needsAnalysis = (wallpaper: Wallpaper) => isAccentStale(wallpaper) || !wallpaper.tone;
+export const needsAnalysis = (wallpaper: Wallpaper) => isAccentStale(wallpaper) || !wallpaper.tones;
 
 export const REFRESH_ANALYSIS_MESSAGE = 'refresh-analysis';
 // New tabs never analyse images themselves; the background worker serialises refreshes.
@@ -78,7 +78,7 @@ export const toWallpaper = (id: string, processed: ProcessedImage, origin: Wallp
   bytes: processed.image.size + processed.thumb.size,
   accent: processed.accent,
   average: processed.average,
-  tone: processed.tone,
+  tones: processed.tones,
   addedAt: Date.now(),
   accentVersion: ACCENT_VERSION,
   ...extra,
@@ -200,8 +200,8 @@ export const updateAccents = (accents: Map<string, string>, picked: boolean) =>
 // Re-reads under the lock, so an accent picked by hand meanwhile is kept.
 export const updateAnalyses = (analyses: Map<string, Analysis>) =>
   updateRecords(analyses, (w) => {
-    const { accent, tone } = analyses.get(w.id)!;
-    return isAccentStale(w) ? { ...w, accent, accentVersion: ACCENT_VERSION, tone } : { ...w, tone };
+    const { accent, tones } = analyses.get(w.id)!;
+    return isAccentStale(w) ? { ...w, accent, accentVersion: ACCENT_VERSION, tones } : { ...w, tones };
   });
 
 export const liveWallpaperIds = async () => {

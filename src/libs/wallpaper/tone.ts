@@ -1,11 +1,15 @@
-import type { Contrast } from '@/libs/settings';
+import type { ClockPlacement, Contrast } from '@/libs/settings';
 
-// How bright the wallpaper is behind the clock, as relative luminance from 0 to 1.
+// How the wallpaper looks where the clock sits, as relative luminance from 0 to 1.
 export interface Tone {
   mean: number;
   // The brighter patches, which white text vanishes into on a busy image.
   high: number;
+  // The mean step between neighbouring pixels: fine detail that competes with the clock's strokes.
+  texture: number;
 }
+
+export type Tones = Record<ClockPlacement, Tone>;
 
 export interface TonePixels {
   data: Uint8ClampedArray;
@@ -13,9 +17,24 @@ export interface TonePixels {
   height: number;
 }
 
-// Where the clock and glances sit, as fractions of the image. Cover-cropping trims edges evenly, so this holds.
-const BOX = { left: 0.25, right: 0.75, top: 0.3, bottom: 0.72 };
-const HIGH_PERCENTILE = 0.85;
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+// Where the clock, date and glances sit, as fractions of the image. Cover-cropping trims edges evenly, so these hold
+// near enough.
+const BOXES: Record<ClockPlacement, Box> = {
+  centre: { left: 0.25, right: 0.75, top: 0.3, bottom: 0.72 },
+  'top-left': { left: 0.02, right: 0.3, top: 0.05, bottom: 0.35 },
+  'top-right': { left: 0.7, right: 0.98, top: 0.05, bottom: 0.35 },
+};
+
+// Long edge of the image tones are measured on: fine enough to resolve detail the size of the clock's strokes.
+export const TONE_SAMPLE_SIZE = 640;
+const HIGH_PERCENTILE = 0.9;
 const ALPHA_MIN = 128;
 
 const LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
@@ -23,25 +42,51 @@ const LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 });
 
-const round3 = (value: number) => Math.round(value * 1000) / 1000;
+const round = (value: number, places: number) => Math.round(value * 10 ** places) / 10 ** places;
 
-export const measureTone = ({ data, width, height }: TonePixels): Tone => {
+// NaN where a pixel is transparent.
+const luminances = ({ data, width, height }: TonePixels) =>
+  Float32Array.from({ length: width * height }, (_, p) => {
+    const i = p * 4;
+    return data[i + 3]! < ALPHA_MIN ? NaN : 0.2126 * LINEAR[data[i]!]! + 0.7152 * LINEAR[data[i + 1]!]! + 0.0722 * LINEAR[data[i + 2]!]!;
+  });
+
+const measureBox = (lum: Float32Array, width: number, height: number, box: Box): Tone => {
   const values: number[] = [];
-  const top = Math.floor(height * BOX.top);
-  const bottom = Math.ceil(height * BOX.bottom);
-  const left = Math.floor(width * BOX.left);
-  const right = Math.ceil(width * BOX.right);
+  let steps = 0;
+  let pairs = 0;
+  const step = (a: number, b: number | undefined) => {
+    if (b === undefined || Number.isNaN(b)) return;
+    steps += Math.abs(a - b);
+    pairs++;
+  };
+  const top = Math.floor(height * box.top);
+  const bottom = Math.ceil(height * box.bottom);
+  const left = Math.floor(width * box.left);
+  const right = Math.ceil(width * box.right);
   for (let y = top; y < bottom; y++) {
     for (let x = left; x < right; x++) {
-      const i = (y * width + x) * 4;
-      if (data[i + 3]! < ALPHA_MIN) continue;
-      values.push(0.2126 * LINEAR[data[i]!]! + 0.7152 * LINEAR[data[i + 1]!]! + 0.0722 * LINEAR[data[i + 2]!]!);
+      const i = y * width + x;
+      const v = lum[i]!;
+      if (Number.isNaN(v)) continue;
+      values.push(v);
+      if (x + 1 < right) step(v, lum[i + 1]);
+      if (y + 1 < bottom) step(v, lum[i + width]);
     }
   }
-  if (!values.length) return { mean: 0, high: 0 };
+  if (!values.length) return { mean: 0, high: 0, texture: 0 };
   values.sort((a, b) => a - b);
   const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
-  return { mean: round3(mean), high: round3(values[Math.floor((values.length - 1) * HIGH_PERCENTILE)]!) };
+  return {
+    mean: round(mean, 3),
+    high: round(values[Math.floor((values.length - 1) * HIGH_PERCENTILE)]!, 3),
+    texture: round(pairs ? steps / pairs : 0, 4),
+  };
+};
+
+export const measureTones = (pixels: TonePixels): Tones => {
+  const lum = luminances(pixels);
+  return Object.fromEntries(Object.entries(BOXES).map(([placement, box]) => [placement, measureBox(lum, pixels.width, pixels.height, box)])) as Tones;
 };
 
 export interface LegibilityContext {
@@ -76,8 +121,6 @@ const DIM_AT_CLOCK = 0.725;
 // Black over a colour scales its sRGB values; luminance follows roughly to the power 2.2.
 const GAMMA = 2.2;
 
-const round = (value: number) => Math.round(value * 100) / 100;
-
 export const legibilityFor = ({ mean, high }: Tone, { dim, blur }: LegibilityContext, contrast: Contrast = 'auto'): Legibility => {
   if (contrast === 'subtle') return { shade: 0, glow: BASE_GLOW, frost: false };
   const bright = high - (high - mean) * Math.min(1, blur / BLUR_SMOOTHS_AT);
@@ -85,12 +128,12 @@ export const legibilityFor = ({ mean, high }: Tone, { dim, blur }: LegibilityCon
   // The black opacity that would bring the brighter patches down to the target.
   const needed = (target: number) => (dimmed > target ? 1 - (target / dimmed) ** (1 / GAMMA) : 0);
   if (contrast === 'strong') {
-    return { shade: round(Math.max(STRONG_MIN_SHADE, needed(STRONG_TARGET))), glow: MAX_GLOW, frost: true };
+    return { shade: round(Math.max(STRONG_MIN_SHADE, needed(STRONG_TARGET)), 2), glow: MAX_GLOW, frost: true };
   }
   const busy = Math.min(1, Math.max(0, bright - mean - FLAT) / (BUSY - FLAT));
   return {
-    shade: round(Math.min(MAX_SHADE, needed(TARGET) * busy)),
-    glow: round(Math.min(MAX_GLOW, BASE_GLOW + needed(TARGET) * (1 - busy))),
+    shade: round(Math.min(MAX_SHADE, needed(TARGET) * busy), 2),
+    glow: round(Math.min(MAX_GLOW, BASE_GLOW + needed(TARGET) * (1 - busy)), 2),
     frost: false,
   };
 };

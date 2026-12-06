@@ -4,11 +4,12 @@ import { ACCENT_VERSION } from '@/libs/accent';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 import { refreshStaleAnalyses } from '@/libs/wallpaper/refresh';
 
-const TONE = { mean: 0.2, high: 0.6 };
+const TONE = { mean: 0.2, high: 0.6, texture: 0.01 };
+const TONES = { centre: TONE, 'top-left': TONE, 'top-right': TONE };
 const stale = (id: string, extra: Partial<Wallpaper> = {}) => ({ id, accent: '#111111', accentVersion: ACCENT_VERSION - 1, ...extra }) as Wallpaper;
 const stored = async () => Object.fromEntries((await libraryItem.getValue()).map((w) => [w.id, w]));
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const result = (accent: string) => ({ accent, tone: TONE });
+const result = (accent: string) => ({ accent, tones: TONES });
 
 describe('refreshStaleAnalyses', () => {
   beforeEach(() => fakeBrowser.reset());
@@ -21,10 +22,10 @@ describe('refreshStaleAnalyses', () => {
     };
     expect(await refreshStaleAnalyses(undefined, { analyse, saveAfterMs: 1000 })).toBe(2);
     const after = await stored();
-    expect(after.a).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tone: TONE });
-    expect(after.c).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tone: TONE });
+    expect(after.a).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tones: TONES });
+    expect(after.c).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tones: TONES });
     expect(after.broken!.accentVersion).toBe(ACCENT_VERSION - 1);
-    expect(after.broken!.tone).toBeUndefined();
+    expect(after.broken!.tones).toBeUndefined();
   });
 
   test('finished work is saved while a slow decode is still running', async () => {
@@ -54,13 +55,13 @@ describe('refreshStaleAnalyses', () => {
     };
     await refreshStaleAnalyses('shown', { analyse, saveAfterMs: 1000 });
     expect(order).toEqual(['shown', 'a', 'picked']);
-    expect((await stored()).picked).toMatchObject({ accent: '#111111', accentPicked: true, tone: TONE });
+    expect((await stored()).picked).toMatchObject({ accent: '#111111', accentPicked: true, tones: TONES });
   });
 
   test('an image stored before tones were measured gets one, and keeps its current accent', async () => {
     await libraryItem.setValue([
       { id: 'old', accent: '#111111', accentVersion: ACCENT_VERSION } as Wallpaper,
-      { id: 'done', accent: '#222222', accentVersion: ACCENT_VERSION, tone: TONE } as Wallpaper,
+      { id: 'done', accent: '#222222', accentVersion: ACCENT_VERSION, tones: TONES } as Wallpaper,
     ]);
     const order: string[] = [];
     const analyse = async (id: string) => {
@@ -69,6 +70,6 @@ describe('refreshStaleAnalyses', () => {
     };
     await refreshStaleAnalyses(undefined, { analyse, saveAfterMs: 1000 });
     expect(order).toEqual(['old']);
-    expect((await stored()).old).toMatchObject({ accent: '#111111', tone: TONE });
+    expect((await stored()).old).toMatchObject({ accent: '#111111', tones: TONES });
   });
 });

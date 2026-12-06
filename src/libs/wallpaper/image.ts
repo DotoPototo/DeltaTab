@@ -1,6 +1,6 @@
 import { ACCENT_SAMPLE_SIZE, accentCandidates, displayColour, extractAccent } from '@/libs/accent';
 import { toHex } from '@/libs/colour';
-import { measureTone, type Tone } from '@/libs/wallpaper/tone';
+import { measureTones, TONE_SAMPLE_SIZE, type Tones } from '@/libs/wallpaper/tone';
 
 // Runs once at upload or download, so a new tab never decodes, resizes or analyses anything.
 
@@ -32,7 +32,7 @@ export const storageOptions = (resolution: ImageResolution, quality: number, dis
 
 export interface Analysis {
   accent: string;
-  tone: Tone;
+  tones: Tones;
 }
 
 export interface ProcessedImage extends Analysis {
@@ -95,9 +95,12 @@ const accentOf = (sample: ReturnType<typeof accentSample>) => toHex(displayColou
 
 export const accentOfBitmap = (source: ImageBitmap) => accentOf(accentSample(source));
 
-const analyse = (sample: ReturnType<typeof accentSample>): Analysis => ({ accent: accentOf(sample), tone: measureTone(sample) });
+const tonesOf = (source: ImageBitmap) => {
+  const [width, height] = fitWithin(source.width, source.height, TONE_SAMPLE_SIZE);
+  return measureTones({ data: canvasFor(source, width, height).ctx.getImageData(0, 0, width, height).data, width, height });
+};
 
-export const analyseBitmap = (source: ImageBitmap) => analyse(accentSample(source));
+export const analyseBitmap = (source: ImageBitmap): Analysis => ({ accent: accentOfBitmap(source), tones: tonesOf(source) });
 
 export const accentCandidatesOfBitmap = (source: ImageBitmap) => [...new Set(accentCandidates(accentSample(source)).map((c) => toHex(displayColour(c))))];
 
@@ -137,7 +140,7 @@ export const processImage = async (
     const image = keepOriginal ? source : await encode(sized, width, height, quality);
     const thumb = await encode(sized, ...fitWithin(width, height, THUMB_SIZE), 0.8);
     const sample = accentSample(sized);
-    return { image, thumb, width, height, ...analyse(sample), average: averageColour(sample.data) };
+    return { image, thumb, width, height, accent: accentOf(sample), tones: tonesOf(sized), average: averageColour(sample.data) };
   } finally {
     original.close();
     if (sized !== original) sized.close();
