@@ -4,6 +4,7 @@
       <select v-model="config.country" class="input select" aria-label="Country">
         <option value="auto">Automatic{{ detected ? ` (${detected})` : '' }}</option>
         <option value="">None</option>
+        <option v-if="unlisted" :value="config.country">{{ config.country }}</option>
         <option v-for="country in countries" :key="country.code" :value="country.code">{{ country.name }}</option>
       </select>
     </SettingsRow>
@@ -54,6 +55,8 @@ const config = useWidgetConfig<CalendarConfig>();
 const weekend = computed(() => weekendDays(config.value.weekend));
 const countriesResource = useResource({ key: 'holiday-countries', fetcher: fetchCountries, ttl: 30 * DAY });
 const countries = computed(() => countriesResource.data ?? []);
+// Keeps the stored choice showing while the list is loading or unavailable.
+const unlisted = computed(() => !['auto', ''].includes(config.value.country) && !countries.value.some((c) => c.code === config.value.country));
 const detected = computed(() => countries.value.find((c) => c.code === localeCountry())?.name);
 
 const toggleWeekend = (day: number) => {
