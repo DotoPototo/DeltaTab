@@ -85,6 +85,18 @@ describe('dashboard store', () => {
     expect(store.state.slots[2]![0]).toBe(id);
   });
 
+  test('undo is a no-op once the dashboard was replaced without the widget', async () => {
+    const store = useDashboardStore();
+    await store.ready;
+    const undo = store.clear({ column: 0, row: 0 });
+    const replacement = defaultDashboard();
+    replacement.slots[0]![0] = null;
+    await fakeBrowser.storage.local.set({ dashboard: replacement });
+    await new Promise((r) => setTimeout(r, 0));
+    undo();
+    expect(store.state.slots[0]![0]).toBeNull();
+  });
+
   test('swap exchanges two slots', async () => {
     const store = useDashboardStore();
     await store.ready;

@@ -290,7 +290,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     return () => {
       const current = layout.value;
       const column = columnOf(slot);
-      if (!previous || current.preset !== preset || column?.[slot.row] !== null || locate(previous)) return;
+      if (!previous || !find(previous) || current.preset !== preset || column?.[slot.row] !== null || locate(previous)) return;
       column[slot.row] = previous;
       current.overflow = current.overflow.filter((id) => id !== previous);
     };
