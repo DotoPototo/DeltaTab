@@ -36,6 +36,19 @@ const fetchYear = async (country: string, year: number): Promise<Holiday[]> => {
 export const fetchHolidays = async (country: string, years: number[]): Promise<Holiday[]> =>
   (await Promise.all(years.map((year) => fetchYear(country, year)))).flat();
 
+// Regional entries can repeat a holiday under the same name; it's national if any copy is.
+export const holidaysByDate = (holidays: Holiday[]) => {
+  const byDate = new Map<string, Holiday[]>();
+  for (const holiday of holidays) {
+    const day = byDate.get(holiday.date) ?? [];
+    byDate.set(holiday.date, day);
+    const same = day.find((h) => h.name === holiday.name);
+    if (same) same.national ||= holiday.national;
+    else day.push({ ...holiday });
+  }
+  return byDate;
+};
+
 // This year and next (for "Next holiday"), plus every year the on-screen six-week grid touches.
 export const holidayYears = (now: Date, viewed: Date) => {
   const year = viewed.getFullYear();

@@ -4,7 +4,7 @@ import { useResource } from '@/composables/useResource';
 import { hasConsent } from '@/libs/dataConsent';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
-import { fetchHolidays, holidayYears, localeCountry, localeFirstDay, localeWeekend, type Holiday } from './holidays';
+import { fetchHolidays, holidayYears, holidaysByDate, localeCountry, localeFirstDay, localeWeekend } from './holidays';
 import type { CalendarConfig } from './index';
 
 export const useCalendar = () => {
@@ -27,11 +27,7 @@ export const useCalendar = () => {
     ttl: 7 * DAY,
   });
 
-  const holidays = computed(() => {
-    const byDate = new Map<string, Holiday[]>();
-    for (const holiday of resource.data ?? []) byDate.set(holiday.date, [...(byDate.get(holiday.date) ?? []), holiday]);
-    return byDate;
-  });
+  const holidays = computed(() => holidaysByDate(resource.data ?? []));
 
   return { config, country, firstDay, weekend, holidays, resource, now, offset };
 };

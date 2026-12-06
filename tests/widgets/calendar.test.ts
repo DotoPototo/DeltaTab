@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { dateKey, fetchHolidays, holidayYears, isoWeek } from '@/widgets/calendar/holidays';
+import { dateKey, fetchHolidays, holidayYears, holidaysByDate, isoWeek } from '@/widgets/calendar/holidays';
 
 describe('calendar helpers', () => {
   test('dateKey pads and uses local dates', () => {
@@ -37,5 +37,21 @@ describe('fetchHolidays', () => {
     } finally {
       globalThis.fetch = original;
     }
+  });
+});
+
+describe('holidaysByDate', () => {
+  test('merges same-name holidays on a date, national if any copy is', () => {
+    const byDate = holidaysByDate([
+      { date: '2026-04-06', name: 'Easter Monday', national: false },
+      { date: '2026-04-06', name: 'Easter Monday', national: true },
+      { date: '2026-04-06', name: 'Other', national: false },
+      { date: '2026-12-25', name: 'Christmas Day', national: true },
+    ]);
+    expect(byDate.get('2026-04-06')).toEqual([
+      { date: '2026-04-06', name: 'Easter Monday', national: true },
+      { date: '2026-04-06', name: 'Other', national: false },
+    ]);
+    expect(byDate.get('2026-12-25')).toHaveLength(1);
   });
 });
