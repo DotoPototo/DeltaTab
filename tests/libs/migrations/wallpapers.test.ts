@@ -27,6 +27,16 @@ describe('migrateLegacyWallpapers', () => {
     expect(stored['legacy-wallpaper-attempts']).toEqual({ a: 3 });
   });
 
+  test('an attempt is counted before converting, in case the conversion kills the worker', async () => {
+    await fakeBrowser.storage.local.set({ backgrounds: ['a'], 'bg-data-a': PIXEL });
+    let during: unknown;
+    await migrateLegacyWallpapers(async () => {
+      during = (await local())['legacy-wallpaper-attempts'];
+      throw new Error('out of memory');
+    });
+    expect(during).toEqual({ a: 1 });
+  });
+
   test('an image converted before an interruption is not imported again', async () => {
     await libraryItem.setValue([{ id: 'x', fingerprint: 'legacy:a' } as Wallpaper]);
     await fakeBrowser.storage.local.set({ backgrounds: ['a'], 'bg-data-a': PIXEL, bingImage: 'x' });

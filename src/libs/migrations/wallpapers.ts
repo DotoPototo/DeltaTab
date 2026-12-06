@@ -44,12 +44,14 @@ export const migrateLegacyWallpapers = (process: typeof processImage = processIm
           remaining.push(id);
           continue;
         }
+        // Counted up front: an image that kills the worker never reaches the catch.
+        attempts[id] = (attempts[id] ?? 0) + 1;
+        await browser.storage.local.set({ [ATTEMPTS_KEY]: attempts });
         try {
           const blob = await (await fetch(data)).blob();
           await addToLibrary(await process(blob, storageOptions('auto', DEFAULT_QUALITY, display)), { fingerprint });
         } catch (error) {
           console.error(`[migrate] Wallpaper ${id} could not be converted; keeping it to retry:`, error);
-          attempts[id] = (attempts[id] ?? 0) + 1;
           remaining.push(id);
           continue;
         }
