@@ -43,11 +43,11 @@ withDefaults(
     transform var(--duration-fast);
 }
 
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled='true']) {
   transform: translateY(1px);
 }
 
-.btn:disabled {
+.btn:is(:disabled, [aria-disabled='true']) {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -69,7 +69,7 @@ withDefaults(
   color: var(--accent-text);
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--accent-strong);
 }
 
@@ -78,7 +78,7 @@ withDefaults(
   border-color: var(--border);
 }
 
-.btn-secondary:hover:not(:disabled) {
+.btn-secondary:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--surface-hover);
   border-color: var(--border-strong);
 }
@@ -87,7 +87,7 @@ withDefaults(
   color: var(--text-muted);
 }
 
-.btn-ghost:hover:not(:disabled) {
+.btn-ghost:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--surface-hover);
   color: var(--text);
 }
@@ -98,7 +98,7 @@ withDefaults(
   border-color: color-mix(in oklab, var(--danger) 30%, transparent);
 }
 
-.btn-danger:hover:not(:disabled) {
+.btn-danger:hover:not(:disabled, [aria-disabled='true']) {
   background: color-mix(in oklab, var(--danger) 26%, transparent);
 }
 

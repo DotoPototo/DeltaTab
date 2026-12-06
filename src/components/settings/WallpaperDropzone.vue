@@ -4,7 +4,7 @@
     <div v-if="upload.busy" class="progress">
       <div class="progress-head">
         <span :id="`${uid}-label`">{{ upload.cancelled ? 'Finishing up…' : `Adding ${upload.done} of ${upload.total}` }}</span>
-        <AppButton ref="cancelButton" size="sm" variant="ghost" label="Cancel" :disabled="upload.cancelled" @click="cancel" />
+        <AppButton ref="cancelButton" size="sm" variant="ghost" label="Cancel" :aria-disabled="upload.cancelled" @click="cancel" />
       </div>
       <progress class="progress-bar" :value="upload.done" :max="upload.total" :aria-labelledby="`${uid}-label`" />
     </div>
