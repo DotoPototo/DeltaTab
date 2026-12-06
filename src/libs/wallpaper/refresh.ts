@@ -13,9 +13,9 @@ export interface RefreshDeps {
 let priority: string | undefined;
 
 const analyseStored = async (id: string) => {
-  const image = await getImage(id);
+  const [image, display] = await Promise.all([getImage(id), displayItem.getValue()]);
   if (!image) return undefined;
-  const [bitmap, display] = await Promise.all([createImageBitmap(image), displayItem.getValue()]);
+  const bitmap = await createImageBitmap(image);
   try {
     return analyseBitmap(bitmap, display.width / display.height);
   } finally {
