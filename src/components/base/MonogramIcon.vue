@@ -1,5 +1,5 @@
 <template>
-  <span class="monogram" :style="{ width: `${size}px`, height: `${size}px`, '--hue': hue }" aria-hidden="true">{{ letter }}</span>
+  <span class="monogram" :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.55}px`, '--hue': hue }" aria-hidden="true">{{ letter }}</span>
 </template>
 
 <script setup lang="ts">
@@ -21,6 +21,5 @@ const hue = computed(() => [...props.text].reduce((h, c) => (h * 31 + c.charCode
   background: hsl(var(--hue) 45% 38%);
   color: #fff;
   font-weight: 700;
-  font-size: 0.55em;
 }
 </style>
