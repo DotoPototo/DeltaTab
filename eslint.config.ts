@@ -33,18 +33,10 @@ export default defineConfigWithVueTs(
       'no-duplicate-imports': 'error',
       'no-useless-assignment': 'off',
 
-      semi: ['error', 'always'],
-      quotes: ['error', 'single', { avoidEscape: true }],
       camelcase: ['error', { properties: 'never' }],
       'func-style': ['error', 'declaration', { allowArrowFunctions: true }],
       'prefer-destructuring': ['error', { array: true, object: true }, { enforceForRenamedProperties: false }],
-      'no-multiple-empty-lines': ['error', { max: 1, maxEOF: 0 }],
-      'object-curly-spacing': ['error', 'always'],
-      'array-bracket-spacing': ['error', 'never'],
-      'arrow-parens': ['error', 'always'],
-      'max-len': ['error', 160, 2],
 
-      'vue/max-len': ['error', 160, 2],
       'vue/component-name-in-template-casing': ['error', 'PascalCase'],
       'vue/require-default-prop': 'error',
       'vue/v-on-event-hyphenation': ['error', 'always', { autofix: true }],
@@ -77,7 +69,6 @@ export default defineConfigWithVueTs(
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-expressions': 'off',
       'prefer-destructuring': 'off',
-      'max-len': 'off',
     },
   },
 
