@@ -49,6 +49,7 @@ export default defineBackground(() => {
     if (name !== REFRESH_ALARM) return;
     refreshActive();
     refreshAnalyses();
+    sweepOrphans().catch((error) => console.warn('[wallpaper] Sweep failed:', error));
   });
 
   storage.watch(SETTINGS_KEY, (next, previous) => {
