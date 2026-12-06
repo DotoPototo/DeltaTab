@@ -1,4 +1,4 @@
-import { fetchJson, request } from '@/libs/http';
+import { HttpError, fetchJson, request } from '@/libs/http';
 import { DAY, dateFormat } from '@/libs/time';
 
 export interface Holiday {
@@ -23,9 +23,12 @@ interface NagerHoliday {
 const API = 'https://date.nager.at/api/v3';
 
 const fetchYear = async (country: string, year: number): Promise<Holiday[]> => {
-  const response = await request(`${API}/PublicHolidays/${year}/${country}`);
-  // 204 = country not covered.
-  if (response.status === 204) return [];
+  // 204 or 404 = country not covered.
+  const response = await request(`${API}/PublicHolidays/${year}/${encodeURIComponent(country)}`).catch((error: unknown) => {
+    if (error instanceof HttpError && error.status === 404) return null;
+    throw error;
+  });
+  if (!response || response.status === 204) return [];
   const holidays = (await response.json()) as NagerHoliday[];
   return holidays.map((h) => ({ date: h.date, name: h.name || h.localName, national: h.global }));
 };

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { dateKey, holidayYears, isoWeek } from '@/widgets/calendar/holidays';
+import { dateKey, fetchHolidays, holidayYears, isoWeek } from '@/widgets/calendar/holidays';
 
 describe('calendar helpers', () => {
   test('dateKey pads and uses local dates', () => {
@@ -20,5 +20,22 @@ describe('holidayYears', () => {
     expect(holidayYears(now, new Date(2026, 0, 1))).toEqual([2025, 2026, 2027]); // January shows late December
     expect(holidayYears(now, new Date(2028, 11, 1))).toEqual([2026, 2027, 2028, 2029]); // December shows early January
     expect(holidayYears(now, new Date(2024, 5, 1))).toEqual([2024, 2026, 2027]);
+  });
+});
+
+describe('fetchHolidays', () => {
+  test('a country the service does not cover has no holidays', async () => {
+    const original = globalThis.fetch;
+    const sent: string[] = [];
+    globalThis.fetch = (async (url: string) => {
+      sent.push(url);
+      return new Response(null, { status: url.endsWith('/2026/X%2FY') ? 404 : 204 });
+    }) as unknown as typeof fetch;
+    try {
+      expect(await fetchHolidays('X/Y', [2026, 2027])).toEqual([]);
+      expect(sent).toEqual(['https://date.nager.at/api/v3/PublicHolidays/2026/X%2FY', 'https://date.nager.at/api/v3/PublicHolidays/2027/X%2FY']);
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 });
