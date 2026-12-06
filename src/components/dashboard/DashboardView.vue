@@ -168,6 +168,7 @@ const onHandleClick = () => {
 };
 
 const startDrag = (event: PointerEvent) => {
+  if (!event.isPrimary || event.button !== 0) return;
   mounted.value = true;
   // A previous drag may have ended without a click (released off-screen).
   suppressClick = false;
