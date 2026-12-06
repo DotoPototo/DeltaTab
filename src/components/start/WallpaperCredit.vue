@@ -34,11 +34,18 @@ const text = computed(() => {
   text-align: center;
   text-wrap: balance;
   text-shadow: 0 2px 4px rgb(0 0 0 / 0.5);
-  opacity: 0.5;
-  transition: opacity 0.4s var(--ease-in-out);
+  opacity: calc(var(--credit-lit) * var(--start-shown, 1));
+  transition: --credit-lit 0.4s var(--ease-in-out);
 }
 
 .credit:hover {
-  opacity: 1;
+  --credit-lit: 1;
+}
+
+/* Not transitioning opacity itself, which would trail the start screen's fade. */
+@property --credit-lit {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
 }
 </style>

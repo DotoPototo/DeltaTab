@@ -1,7 +1,7 @@
 <template>
-  <TransitionGroup v-if="glances.length" tag="div" name="glance" class="glances" appear>
+  <div v-if="glances.length" class="glances">
     <WidgetGlance v-for="instance in glances" :key="instance.id" :instance="instance" />
-  </TransitionGroup>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -22,16 +22,5 @@ const glances = computed(() => placed.value.filter((w) => w.glance && widgetDefi
   justify-content: center;
   gap: 0.6rem;
   max-width: min(90vw, 1000px);
-}
-
-.glance-enter-active {
-  transition:
-    opacity var(--duration-slow) var(--ease-out),
-    transform var(--duration-slow) var(--ease-out);
-}
-
-.glance-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
 }
 </style>

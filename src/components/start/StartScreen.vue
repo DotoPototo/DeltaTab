@@ -78,16 +78,44 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
 </script>
 
 <style scoped>
+/* Faded piece by piece, never as a whole: opacity on an ancestor hides the wallpaper from backdrop-filter
+   inside it, so blur would snap on as the fade ends. */
+@property --start-shown {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
 .start {
   position: fixed;
   inset: 0;
   z-index: 1;
-  transition: opacity 0.6s var(--ease-out);
+  transition: --start-shown 0.6s var(--ease-out);
 }
 
 /* Behind an open dashboard the big clock would show through translucent cards. */
 .start.covered {
-  opacity: 0;
+  --start-shown: 0;
+}
+
+.start-clock > :deep(*),
+.start-clock::before,
+.start-glances :deep(.glance),
+.start-accent {
+  opacity: var(--start-shown);
+}
+
+/* Glances arriving late fade in the same way. */
+.start-clock > :deep(*),
+.start-clock::before,
+.start-glances :deep(.glance) {
+  animation: start-fade var(--entrance) var(--entrance-ease) backwards;
+}
+
+@keyframes start-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .start-centre {
@@ -101,14 +129,13 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   align-items: center;
   gap: 1.5rem;
   --entrance: 1.4s;
-  /* `translate`, not `transform`, which is centring it. Not filling forwards: while an animation holds
-     opacity, backdrop-filter inside sees nothing behind this element, so chips and frost wouldn't blur. */
-  animation: start-in var(--entrance) cubic-bezier(0.25, 0.5, 0.25, 1) backwards;
+  --entrance-ease: cubic-bezier(0.25, 0.5, 0.25, 1);
+  /* `translate`, not `transform`, which is centring it. */
+  animation: start-rise var(--entrance) var(--entrance-ease) backwards;
 }
 
-@keyframes start-in {
+@keyframes start-rise {
   from {
-    opacity: 0;
     translate: 0 18px;
   }
 }
@@ -132,13 +159,6 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
 
 .frost .start-clock::before {
   backdrop-filter: blur(14px);
-  animation: frost-in var(--duration-slow) var(--entrance) backwards;
-}
-
-@keyframes frost-in {
-  from {
-    backdrop-filter: blur(0);
-  }
 }
 
 .frost {
@@ -187,7 +207,7 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   background: rgb(0 0 0 / 0.33);
   color: var(--text);
   font-size: 0.72rem;
-  opacity: 0.7;
+  opacity: calc(0.7 * var(--start-shown));
 }
 
 .start-actions {
@@ -195,12 +215,18 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   justify-self: end;
   display: flex;
   gap: 0.4rem;
-  opacity: 0.5;
-  transition: opacity 0.4s var(--ease-in-out);
+  opacity: calc(var(--actions-lit) * var(--start-shown));
+  transition: --actions-lit 0.4s var(--ease-in-out);
 }
 
 .start-actions:hover,
 .start-actions:focus-within {
-  opacity: 1;
+  --actions-lit: 1;
+}
+
+@property --actions-lit {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0.5;
 }
 </style>
