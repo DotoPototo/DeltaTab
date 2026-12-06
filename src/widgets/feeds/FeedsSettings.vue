@@ -152,6 +152,7 @@ const add = async () => {
         .replace(/^\/?r\//i, '')
         .split(/[\s+,]+/)
         .filter(Boolean);
+      if (!subs.length) throw new Error('Enter a subreddit');
       addSource(source('reddit', subs.join('+'), subs.length === 1 ? `r/${subs[0]}` : 'Reddit'));
     } else {
       // Lobsters blocks cross-origin reads: ask for the site now, inside the submit gesture.
