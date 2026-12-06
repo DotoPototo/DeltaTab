@@ -34,6 +34,13 @@ describe('mergeDefaults', () => {
   test('keeps unknown stored keys for forward compatibility', () => {
     expect(mergeDefaults(defaults(), { extra: true })).toMatchObject({ extra: true });
   });
+
+  test('stored keys never reach the prototype', () => {
+    const merged = mergeDefaults({ a: 1 }, JSON.parse('{"__proto__":{"x":1},"toString":"x"}'));
+    expect(Object.getPrototypeOf(merged)).toBe(Object.prototype);
+    expect(merged).toEqual({ a: 1, toString: 'x' } as never);
+    expect(() => structuredClone(merged)).not.toThrow();
+  });
 });
 
 describe('persistent', () => {

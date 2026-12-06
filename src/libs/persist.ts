@@ -39,7 +39,8 @@ export const mergeDefaults = <T>(defaults: T, stored: unknown): T => {
   if (!isPlainObject(defaults)) return stored as T;
   const result: Record<string, unknown> = { ...defaults };
   for (const [key, value] of Object.entries(stored)) {
-    result[key] = key in defaults ? mergeDefaults((defaults as Record<string, unknown>)[key], value) : value;
+    if (key === '__proto__') continue;
+    result[key] = Object.hasOwn(defaults, key) ? mergeDefaults((defaults as Record<string, unknown>)[key], value) : value;
   }
   return result as T;
 };
