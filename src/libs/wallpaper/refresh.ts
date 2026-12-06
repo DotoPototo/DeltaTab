@@ -9,6 +9,9 @@ export interface RefreshDeps {
   saveAfterMs: number;
 }
 
+// The wallpaper a new tab is showing: the running pass does it next, even if asked after it started.
+let priority: string | undefined;
+
 const analyseStored = async (id: string) => {
   const image = await getImage(id);
   if (!image) return undefined;
@@ -22,13 +25,10 @@ const analyseStored = async (id: string) => {
 
 // Uses the full stored image, never the 360px thumbnail, where small vivid subjects smudge and the pick flips.
 // Saves as it goes: the browser may stop the worker mid-library, and the next run resumes.
-export const refreshStaleAnalyses = async (
-  first?: string,
-  { analyse, saveAfterMs }: RefreshDeps = { analyse: analyseStored, saveAfterMs: SAVE_AFTER_MS }
-): Promise<number> => {
+const refreshStaleAnalyses = async ({ analyse, saveAfterMs }: RefreshDeps): Promise<number> => {
   const [library, daily] = await Promise.all([libraryItem.getValue(), dailyItem.getValue()]);
   const stale = [...library, ...Object.values(daily)].filter((w): w is Wallpaper => !!w && needsAnalysis(w));
-  stale.sort((a, b) => Number(b.id === first) - Number(a.id === first));
+  const queue = stale.map((w) => w.id);
   const analyses = new Map<string, Analysis>();
   let updated = 0;
   // Saves are chained; the timer also saves during a slow decode in case the worker is stopped mid-decode.
@@ -48,15 +48,18 @@ export const refreshStaleAnalyses = async (
     }));
   const timer = setInterval(flush, saveAfterMs);
   try {
-    for (const w of stale) {
+    while (queue.length) {
+      const index = priority ? queue.indexOf(priority) : -1;
+      priority = undefined;
+      const [id] = queue.splice(Math.max(index, 0), 1) as [string];
       // A broken image mustn't stop the rest; it's retried next run.
       try {
-        const analysis = await analyse(w.id);
-        if (analysis) analyses.set(w.id, analysis);
+        const analysis = await analyse(id);
+        if (analysis) analyses.set(id, analysis);
       } catch (error) {
-        console.warn(`[wallpaper] Couldn't analyse ${w.id}:`, error);
+        console.warn(`[wallpaper] Couldn't analyse ${id}:`, error);
       }
-      if (analyses.size >= SAVE_EVERY || w.id === first) await flush();
+      if (analyses.size >= SAVE_EVERY || index !== -1) await flush();
     }
   } finally {
     clearInterval(timer);
@@ -67,5 +70,7 @@ export const refreshStaleAnalyses = async (
 };
 
 // Skipped if a refresh is running in any context: that run covers everything stale.
-export const refreshStaleAnalysesOnce = (first?: string) =>
-  navigator.locks.request('wallpaper-analysis', { ifAvailable: true }, (lock) => (lock ? refreshStaleAnalyses(first) : 0)) as Promise<number>;
+export const refreshStaleAnalysesOnce = (first?: string, deps: RefreshDeps = { analyse: analyseStored, saveAfterMs: SAVE_AFTER_MS }) => {
+  if (first) priority = first;
+  return navigator.locks.request('wallpaper-analysis', { ifAvailable: true }, (lock) => (lock ? refreshStaleAnalyses(deps) : 0)) as Promise<number>;
+};

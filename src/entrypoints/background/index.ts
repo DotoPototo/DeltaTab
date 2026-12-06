@@ -38,8 +38,6 @@ export default defineBackground(() => {
   });
   browser.runtime.onStartup.addListener(maintenance);
 
-  // An extension update can stale analyses while the browser stays open; cheap when nothing is stale.
-  refreshAnalyses();
   browser.runtime.onMessage.addListener((message: { type?: string; first?: string }) => {
     if (message?.type === REFRESH_ANALYSIS_MESSAGE) refreshAnalyses(message.first);
   });

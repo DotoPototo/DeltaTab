@@ -2,7 +2,7 @@ import { describe, test, expect, beforeEach } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { ACCENT_VERSION } from '@/libs/accent';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
-import { refreshStaleAnalyses } from '@/libs/wallpaper/refresh';
+import { refreshStaleAnalysesOnce } from '@/libs/wallpaper/refresh';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
 
 const TONE = { mean: 0.2, high: 0.6, texture: 0.01 };
@@ -12,7 +12,7 @@ const stored = async () => Object.fromEntries((await libraryItem.getValue()).map
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const result = (accent: string) => ({ accent, tones: TONES });
 
-describe('refreshStaleAnalyses', () => {
+describe('refreshStaleAnalysesOnce', () => {
   beforeEach(() => fakeBrowser.reset());
 
   test('an image that fails to decode is skipped; the others are saved', async () => {
@@ -21,7 +21,7 @@ describe('refreshStaleAnalyses', () => {
       if (id === 'broken') throw new Error('decode failed');
       return result('#ff0000');
     };
-    expect(await refreshStaleAnalyses(undefined, { analyse, saveAfterMs: 1000 })).toBe(2);
+    expect(await refreshStaleAnalysesOnce(undefined, { analyse, saveAfterMs: 1000 })).toBe(2);
     const after = await stored();
     expect(after.a).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tones: TONES, toneVersion: TONE_VERSION });
     expect(after.c).toMatchObject({ accent: '#ff0000', accentVersion: ACCENT_VERSION, tones: TONES });
@@ -38,7 +38,7 @@ describe('refreshStaleAnalyses', () => {
       if (id === 'slow') await slowDone;
       return result('#00ff00');
     };
-    const run = refreshStaleAnalyses(undefined, { analyse, saveAfterMs: 20 });
+    const run = refreshStaleAnalysesOnce(undefined, { analyse, saveAfterMs: 20 });
     await sleep(80);
     // the worker could be stopped here: 'fast' must already be stored
     expect((await stored()).fast!.accentVersion).toBe(ACCENT_VERSION);
@@ -55,9 +55,26 @@ describe('refreshStaleAnalyses', () => {
       order.push(id);
       return result('#0000ff');
     };
-    await refreshStaleAnalyses('shown', { analyse, saveAfterMs: 1000 });
+    await refreshStaleAnalysesOnce('shown', { analyse, saveAfterMs: 1000 });
     expect(order).toEqual(['shown', 'a', 'picked']);
     expect((await stored()).picked).toMatchObject({ accent: '#111111', accentPicked: true, tones: TONES });
+  });
+
+  test('a wallpaper shown while a pass is running is done next and saved straight away', async () => {
+    await libraryItem.setValue([stale('a'), stale('b'), stale('c'), stale('shown')]);
+    const order: string[] = [];
+    let asked: Promise<number> | undefined;
+    let savedBeforeNext: boolean | undefined;
+    const analyse = async (id: string) => {
+      order.push(id);
+      if (id === 'a') asked = refreshStaleAnalysesOnce('shown', { analyse, saveAfterMs: 1000 });
+      if (id === 'b') savedBeforeNext = (await stored()).shown!.accentVersion === ACCENT_VERSION;
+      return result('#0000ff');
+    };
+    expect(await refreshStaleAnalysesOnce(undefined, { analyse, saveAfterMs: 1000 })).toBe(4);
+    expect(await asked).toBe(0);
+    expect(order).toEqual(['a', 'shown', 'b', 'c']);
+    expect(savedBeforeNext).toBe(true);
   });
 
   test('an image whose tones are missing or out of date is measured again, and keeps its current accent', async () => {
@@ -71,7 +88,7 @@ describe('refreshStaleAnalyses', () => {
       order.push(id);
       return result('#0000ff');
     };
-    await refreshStaleAnalyses(undefined, { analyse, saveAfterMs: 1000 });
+    await refreshStaleAnalysesOnce(undefined, { analyse, saveAfterMs: 1000 });
     expect(order).toEqual(['old', 'outdated']);
     expect((await stored()).old).toMatchObject({ accent: '#111111', tones: TONES, toneVersion: TONE_VERSION });
   });
