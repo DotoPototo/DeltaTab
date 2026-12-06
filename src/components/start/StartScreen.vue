@@ -7,14 +7,7 @@
     @wheel.passive="onWheel"
   >
     <div class="start-panel" :class="`at-${placement}`">
-      <StartClock
-        v-if="settings.start.clock"
-        :key="String(settings.clock.seconds)"
-        :size="clockSize"
-        :weight="settings.start.clockWeight"
-        :show-date="settings.start.date"
-        class="start-clock"
-      />
+      <StartClock v-if="settings.start.clock" :size="clockSize" :weight="settings.start.clockWeight" :show-date="settings.start.date" class="start-clock" />
       <div v-if="settings.start.glances" class="start-glances">
         <GlanceBar :align="GLANCE_ALIGN[placement]" />
       </div>

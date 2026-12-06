@@ -1,4 +1,4 @@
-import { onScopeDispose, readonly, ref, type Ref } from 'vue';
+import { computed, ref, toValue, watch, type MaybeRefOrGetter, type Ref } from 'vue';
 import { MINUTE, SECOND } from '@/libs/time';
 
 type Granularity = 'second' | 'minute';
@@ -34,11 +34,16 @@ if (typeof document !== 'undefined') {
   });
 }
 
-export const useNow = (unit: Granularity = 'minute'): Readonly<Ref<number>> => {
+const subscribe = (unit: Granularity) => {
   const ticker = tickers[unit];
   if (ticker.subscribers++ === 0) schedule(unit);
-  onScopeDispose(() => {
+  return () => {
     if (--ticker.subscribers === 0) clearTimeout(ticker.timer);
-  });
-  return readonly(ticker.now);
+  };
+};
+
+export const useNow = (unit: MaybeRefOrGetter<Granularity> = 'minute'): Readonly<Ref<number>> => {
+  const granularity = computed(() => toValue(unit));
+  watch(granularity, (value, _, onCleanup) => onCleanup(subscribe(value)), { immediate: true });
+  return computed(() => tickers[granularity.value].now.value);
 };

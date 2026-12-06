@@ -21,7 +21,7 @@ import { useSettingsStore } from '@/stores/settings';
 withDefaults(defineProps<{ size?: ClockSize | 'xs'; weight?: ClockWeight; showDate?: boolean }>(), { size: 'lg', weight: 'bold', showDate: true });
 
 const { settings, hour12 } = storeToRefs(useSettingsStore());
-const now = useNow(settings.value.clock.seconds ? 'second' : 'minute');
+const now = useNow(() => (settings.value.clock.seconds ? 'second' : 'minute'));
 
 const time = computed(() => timeSegments(now.value, hour12.value, { seconds: settings.value.clock.seconds }));
 const date = computed(() => dateFormat({ weekday: 'long', month: 'long', day: 'numeric' }).format(now.value));
