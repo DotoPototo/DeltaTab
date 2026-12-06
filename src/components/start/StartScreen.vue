@@ -2,7 +2,7 @@
   <section
     class="start"
     :class="{ covered: open, frost: legibility.frost }"
-    :style="{ '--shade': legibility.shade, '--glow': legibility.glow }"
+    :style="{ '--shade': legibility.shade, '--glow': legibility.glow, '--wallpaper-average': current?.average }"
     :inert="open"
     @wheel.passive="onWheel"
   >

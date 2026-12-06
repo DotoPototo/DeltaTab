@@ -30,10 +30,14 @@ const iso = computed(() => new Date(now.value).toISOString());
 
 <style scoped>
 .clock {
+  /* The wallpaper's own colour, deepened: on a pale sky a black glow reads as grey smoke, a deeper blue as sky. */
+  --halo-tint: color-mix(in oklab, var(--wallpaper-average, black) 35%, black);
   /* A tight edge parts glyphs from equally bright patches of a busy photo. A custom property, so em
      resolves on each line rather than here. */
   --halo:
-    0 0 max(1px, 0.012em) rgb(0 0 0 / 0.45), 0 max(1px, 0.01em) max(2px, 0.04em) rgb(0 0 0 / 0.35), 0 0.03em max(6px, 0.25em) rgb(0 0 0 / var(--glow, 0.3));
+    0 0 max(1px, 0.012em) color-mix(in oklab, var(--halo-tint) 45%, transparent),
+    0 max(1px, 0.01em) max(2px, 0.04em) color-mix(in oklab, var(--halo-tint) 35%, transparent),
+    0 0.03em max(6px, 0.25em) color-mix(in oklab, var(--halo-tint) calc(var(--glow, 0.3) * 100%), transparent);
   text-align: center;
   color: white;
   user-select: none;
