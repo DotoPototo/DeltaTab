@@ -28,7 +28,8 @@ const iso = computed(() => new Date(now.value).toISOString());
 .clock {
   /* A tight edge parts glyphs from equally bright patches of a busy photo. A custom property, so em
      resolves on each line rather than here. */
-  --halo: 0 0 max(1px, 0.012em) rgb(0 0 0 / 0.45), 0 max(1px, 0.01em) max(2px, 0.04em) rgb(0 0 0 / 0.35), 0 0.03em max(6px, 0.25em) rgb(0 0 0 / 0.3);
+  --halo:
+    0 0 max(1px, 0.012em) rgb(0 0 0 / 0.45), 0 max(1px, 0.01em) max(2px, 0.04em) rgb(0 0 0 / 0.35), 0 0.03em max(6px, 0.25em) rgb(0 0 0 / var(--glow, 0.3));
   text-align: center;
   color: white;
   user-select: none;
@@ -37,6 +38,7 @@ const iso = computed(() => new Date(now.value).toISOString());
 .clock-time,
 .clock-date {
   text-shadow: var(--halo);
+  transition: text-shadow var(--duration-slow);
 }
 
 .clock-time {

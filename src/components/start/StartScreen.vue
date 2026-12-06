@@ -1,7 +1,13 @@
 <template>
-  <section class="start" :class="{ covered: open }" :inert="open" @wheel.passive="onWheel">
+  <section class="start" :class="{ covered: open }" :style="{ '--shade': legibility.shade, '--glow': legibility.glow }" :inert="open" @wheel.passive="onWheel">
     <div class="start-centre">
-      <StartClock v-if="settings.start.clock" :key="String(settings.clock.seconds)" :size="settings.start.clockSize" :show-date="settings.start.date" />
+      <StartClock
+        v-if="settings.start.clock"
+        :key="String(settings.clock.seconds)"
+        :size="settings.start.clockSize"
+        :show-date="settings.start.date"
+        class="start-clock"
+      />
       <!-- Hung below the clock rather than centred with it: glances arrive after first paint and would push it up. -->
       <div v-if="settings.start.glances" class="start-glances" :class="{ 'below-clock': settings.start.clock }">
         <GlanceBar />
@@ -30,7 +36,9 @@ import StartClock from '@/components/start/StartClock.vue';
 import WallpaperCredit from '@/components/start/WallpaperCredit.vue';
 import { useShell } from '@/composables/useShell';
 import { useToast } from '@/composables/useToast';
+import { luminance } from '@/libs/colour';
 import { isDaily } from '@/libs/wallpaper/library';
+import { legibilityFor } from '@/libs/wallpaper/tone';
 import { useSettingsStore } from '@/stores/settings';
 import { useWallpaperStore } from '@/stores/wallpaper';
 
@@ -43,6 +51,13 @@ const toast = useToast();
 const onWheel = (event: WheelEvent) => {
   if (event.deltaY > 30) open.value = true;
 };
+
+const legibility = computed(() => {
+  const shown = current.value;
+  // Until the background worker measures an older image, its average colour stands in.
+  const flat = shown ? luminance(shown.average) : 0;
+  return legibilityFor(shown?.tone ?? { mean: flat, high: flat }, settings.value.wallpaper);
+});
 
 const canSkip = computed(() => source.value === 'library' && library.value.length > 1);
 const canSave = computed(() => {
@@ -88,6 +103,23 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
     opacity: 0;
     translate: 0 18px;
   }
+}
+
+/* Only as dark as the wallpaper needs: none on a dark or flat image. */
+.start-clock {
+  position: relative;
+  isolation: isolate;
+}
+
+.start-clock::before {
+  content: '';
+  position: absolute;
+  inset: -50% -35%;
+  z-index: -1;
+  background-color: rgb(0 0 0 / var(--shade));
+  mask-image: radial-gradient(closest-side, black 35%, rgb(0 0 0 / 0.8) 55%, rgb(0 0 0 / 0.45) 75%, rgb(0 0 0 / 0.15) 90%, transparent);
+  transition: background-color var(--duration-slow);
+  pointer-events: none;
 }
 
 .start-glances {

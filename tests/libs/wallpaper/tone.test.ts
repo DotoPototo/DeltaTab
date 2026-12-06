@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { measureTone } from '@/libs/wallpaper/tone';
+import { legibilityFor, measureTone } from '@/libs/wallpaper/tone';
 
 const SIZE = 20;
 
@@ -36,5 +36,36 @@ describe('measureTone', () => {
 
   test('transparent pixels are ignored', () => {
     expect(measureTone(image(() => 255, 0))).toEqual({ mean: 0, high: 0 });
+  });
+});
+
+describe('legibilityFor', () => {
+  const plain = { dim: 0, blur: 0 };
+
+  test('a dark wallpaper gets no shade and the usual glow', () => {
+    expect(legibilityFor({ mean: 0.04, high: 0.05 }, plain)).toEqual({ shade: 0, glow: 0.3 });
+    expect(legibilityFor({ mean: 0.15, high: 0.3 }, plain)).toEqual({ shade: 0, glow: 0.3 });
+  });
+
+  test('a busy, bright wallpaper is shaded behind the clock', () => {
+    const { shade, glow } = legibilityFor({ mean: 0.39, high: 0.73 }, plain);
+    expect(shade).toBeGreaterThan(0.25);
+    expect(shade).toBeLessThanOrEqual(0.45);
+    expect(glow).toBe(0.3);
+  });
+
+  test('a flat, bright wallpaper gets a stronger glow instead of a visible smudge', () => {
+    const { shade, glow } = legibilityFor({ mean: 0.7, high: 0.75 }, plain);
+    expect(shade).toBe(0);
+    expect(glow).toBeGreaterThan(0.5);
+    expect(glow).toBeLessThanOrEqual(0.6);
+  });
+
+  test('dim and blur already do part of the work', () => {
+    const tone = { mean: 0.39, high: 0.73 };
+    const { shade } = legibilityFor(tone, plain);
+    expect(legibilityFor(tone, { dim: 0.4, blur: 0 }).shade).toBeLessThan(shade);
+    // Fully blurred, the bright patches smear into the mean: a flat image.
+    expect(legibilityFor(tone, { dim: 0, blur: 30 }).shade).toBe(0);
   });
 });

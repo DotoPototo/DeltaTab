@@ -30,7 +30,7 @@ export const toHex = (colour: string) => {
   return `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
 };
 
-const luminance = (colour: string) => {
+export const luminance = (colour: string) => {
   const { r, g, b } = parseRgb(colour);
   const linear = (channel: number) => {
     const c = channel / 255;
