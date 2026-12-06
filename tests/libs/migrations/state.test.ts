@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test';
-import { dashboardFromLegacy, readLegacyState, scratchpadFromLegacy, settingsFromLegacy } from '@/libs/migrations/state';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { dashboardFromLegacy, migrateLegacyState, readLegacyState, scratchpadFromLegacy, settingsFromLegacy } from '@/libs/migrations/state';
 
 const storage = (entries: Record<string, unknown>) => ({
   getItem: (key: string) => (key in entries ? JSON.stringify(entries[key]) : null),
@@ -92,5 +93,17 @@ describe('dashboardFromLegacy', () => {
 
     const recent = dashboard.instances.find((i) => i.type === 'recent')!.config as { custom: { pattern: string }[] };
     expect(recent.custom.map((c) => c.pattern)).toEqual(['gitlab.example.com/*']);
+  });
+});
+
+describe('migrateLegacyState', () => {
+  test('imports notes over a stored scratchpad that has no pads', async () => {
+    fakeBrowser.reset();
+    await fakeBrowser.storage.local.set({ scratchpad: { active: 'x' } });
+    localStorage.setItem('userdata', JSON.stringify({ notes: [{ id: 'n1', title: 'Ideas', content: 'Build things' }] }));
+    await migrateLegacyState();
+    const { scratchpad } = (await fakeBrowser.storage.local.get('scratchpad')) as { scratchpad: { pads: { content: string }[] } };
+    expect(scratchpad.pads.map((p) => p.content)).toEqual(['# Ideas\nBuild things']);
+    expect(localStorage.getItem('userdata')).toBeNull();
   });
 });

@@ -148,7 +148,7 @@ const migrate = async () => {
   const existing = await browser.storage.local.get(['settings', 'dashboard', 'scratchpad']);
   // An unknown theme or a welcome-only scratchpad means a pre-release build: legacy state wins.
   const hasSettings = THEME_IDS.has((existing.settings as Partial<Settings> | undefined)?.theme ?? '');
-  const hasNotes = (existing.scratchpad as ScratchpadState | undefined)?.pads.some((p) => p.content.trim() && p.content !== WELCOME);
+  const hasNotes = (existing.scratchpad as ScratchpadState | undefined)?.pads?.some((p) => p.content.trim() && p.content !== WELCOME);
   const scratchpad = scratchpadFromLegacy(legacy.userdata);
   await browser.storage.local.set({
     ...(hasSettings ? {} : { settings: settingsFromLegacy(legacy.settings) }),
