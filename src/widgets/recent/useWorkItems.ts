@@ -61,8 +61,9 @@ export const useWorkItems = (config: Ref<RecentConfig>) => {
     disposed = true;
     generation++;
     clearTimeout(timer);
-    browser.history.onVisited.removeListener(scheduleLoad);
-    browser.history.onVisitRemoved.removeListener(scheduleLoad);
+    // Revoking the permission removes the API, so it may be gone by now.
+    browser.history?.onVisited.removeListener(scheduleLoad);
+    browser.history?.onVisitRemoved.removeListener(scheduleLoad);
   });
 
   const sorted = computed(() => items.value.toSorted((a, b) => (config.value.sort === 'frequent' ? b.score - a.score : b.lastVisit - a.lastVisit)));
