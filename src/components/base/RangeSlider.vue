@@ -48,6 +48,13 @@ input[type='range'] {
   cursor: pointer;
 }
 
+@media (forced-colors: active) {
+  input[type='range'] {
+    appearance: auto;
+    background: none;
+  }
+}
+
 input[type='range']::-webkit-slider-thumb {
   appearance: none;
   width: 16px;

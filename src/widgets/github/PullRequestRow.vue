@@ -69,6 +69,7 @@ const badge = computed(() => {
   height: 8px;
   border-radius: 50%;
   background: var(--border-strong);
+  forced-color-adjust: none;
 }
 
 .pr-checks.ok {

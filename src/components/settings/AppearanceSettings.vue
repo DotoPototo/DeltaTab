@@ -70,18 +70,32 @@ const useWallpaper = computed({
   transform: scale(1.1);
 }
 
-/* The colour input is invisible over its rainbow well: the well shows where keyboard focus is. */
-.swatch:focus-visible,
-.custom:has(input:focus-visible) {
-  outline: 2px solid var(--text);
-  outline-offset: 3px;
-}
-
 .swatch.active,
 .custom.active {
   box-shadow:
     0 0 0 2px var(--surface-solid),
     0 0 0 4px var(--text);
+}
+
+/* The colour is the content, so forced colours mustn't blank it; the active ring becomes an outline. */
+@media (forced-colors: active) {
+  .swatch,
+  .custom {
+    forced-color-adjust: none;
+  }
+
+  .swatch.active,
+  .custom.active {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
+
+/* The colour input is invisible over its rainbow well: the well shows where keyboard focus is. */
+.swatch:focus-visible,
+.custom:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
 }
 
 .custom {

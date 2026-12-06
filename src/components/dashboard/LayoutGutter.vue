@@ -76,6 +76,12 @@ const onKeydown = (event: KeyboardEvent) => {
   transition: opacity var(--duration-fast);
 }
 
+@media (forced-colors: active) {
+  .gutter::after {
+    background: CanvasText;
+  }
+}
+
 .gutter:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;

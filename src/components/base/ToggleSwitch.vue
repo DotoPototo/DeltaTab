@@ -57,6 +57,21 @@ const model = defineModel<boolean>({ required: true });
   background: var(--accent-text);
 }
 
+@media (forced-colors: active) {
+  .toggle-thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .toggle-input:checked + .toggle-track {
+    background: Highlight;
+  }
+
+  .toggle-input:checked + .toggle-track .toggle-thumb {
+    background: HighlightText;
+  }
+}
+
 .toggle-input:focus-visible + .toggle-track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

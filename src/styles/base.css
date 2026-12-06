@@ -101,7 +101,7 @@ html {
 }
 
 .input:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent);
   background: color-mix(in oklab, var(--surface-sunken) 70%, var(--accent-soft));
 }

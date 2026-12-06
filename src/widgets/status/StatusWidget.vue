@@ -94,6 +94,7 @@ const describe = (service: ServiceStatus) => {
   height: 8px;
   border-radius: 50%;
   background: var(--success);
+  forced-color-adjust: none;
 }
 
 .minor .dot {
