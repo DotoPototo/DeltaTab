@@ -1,3 +1,5 @@
+import { clamp01 } from '@/libs/accent/colour';
+import { srgbToLinear } from '@/libs/colour';
 import type { ClockPlacement, Contrast } from '@/libs/settings';
 
 // How the wallpaper looks where the clock sits, as relative luminance from 0 to 1.
@@ -38,10 +40,7 @@ export const TONE_SAMPLE_SIZE = 640;
 const HIGH_PERCENTILE = 0.9;
 const ALPHA_MIN = 128;
 
-const LINEAR = Float64Array.from({ length: 256 }, (_, i) => {
-  const c = i / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-});
+const LINEAR = Float64Array.from({ length: 256 }, (_, i) => srgbToLinear(i));
 
 const round = (value: number, places: number) => Math.round(value * 10 ** places) / 10 ** places;
 
@@ -140,8 +139,6 @@ const BLUR_SMOOTHS_AT = 24;
 const DIM_TOP = 0.45;
 // Black over a colour scales its sRGB values; luminance follows roughly to the power 2.2.
 const GAMMA = 2.2;
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 const dimAt = (placement: ClockPlacement) => {
   const { top, bottom } = BOXES[placement];
