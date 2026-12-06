@@ -40,7 +40,8 @@ const text = computed(() => {
   transition: --credit-lit 0.4s var(--ease-in-out);
 }
 
-.credit:hover {
+.credit:hover,
+.credit:focus-visible {
   --credit-lit: 1;
 }
 
