@@ -134,7 +134,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const fractionsFit = (values: unknown, count: number): values is number[] =>
   Array.isArray(values) &&
   values.length === count &&
-  values.every((v) => typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1) &&
+  values.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= MIN_FRACTION - 1e-9 && v <= 1) &&
   Math.abs(values.reduce((sum, v) => sum + v, 0) - 1) < 0.01;
 
 export const MAX_TITLE = 40;
@@ -143,7 +143,7 @@ export const MAX_TITLE = 40;
 export const sanitiseDashboard = (dashboard: DashboardState): DashboardState => {
   const ids = new Set<string>();
   const instances = (Array.isArray(dashboard.instances) ? (dashboard.instances as unknown[]) : []).flatMap((raw): WidgetInstance[] => {
-    if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.type !== 'string' || ids.has(raw.id)) return [];
+    if (!isRecord(raw) || typeof raw.id !== 'string' || !raw.id || typeof raw.type !== 'string' || ids.has(raw.id)) return [];
     ids.add(raw.id);
     const config = isRecord(raw.config) ? raw.config : {};
     const definition = widgetDefinition(raw.type);

@@ -189,6 +189,12 @@ describe('sanitiseDashboard', () => {
     ).toBe(true);
   });
 
+  test('an instance with an empty id is dropped', () => {
+    const fine = defaultDashboard();
+    const result = sanitiseDashboard({ ...fine, instances: [{ ...fine.instances[0]!, id: '' }, ...fine.instances.slice(1)] });
+    expect(result.instances.map((i) => i.id)).toEqual(fine.instances.slice(1).map((i) => i.id));
+  });
+
   test('a slot grid that does not fit the preset is redone, keeping each widget once', () => {
     const fine = defaultDashboard();
     const [a, b] = fine.instances.map((i) => i.id) as [string, string];
@@ -202,6 +208,11 @@ describe('sanitiseDashboard', () => {
     const result = sanitiseDashboard(broken({ columns: [0.9, 0.9, 0.9], rows: [['x'], [0.5, 0.5], null] }));
     expect(result.columns).toEqual([0.35, 0.3, 0.35]);
     expect(result.rows[0]).toEqual([0.68, 0.32]);
+  });
+
+  test('sizes below the minimum are reset to the preset', () => {
+    expect(sanitiseDashboard(broken({ columns: [0.05, 0.6, 0.35] })).columns).toEqual([0.35, 0.3, 0.35]);
+    expect(sanitiseDashboard(broken({ columns: [MIN_FRACTION, 0.53, 0.35] })).columns).toEqual([MIN_FRACTION, 0.53, 0.35]);
   });
 
   test('malformed feed sources are dropped', () => {
