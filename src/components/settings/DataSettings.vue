@@ -98,9 +98,11 @@ const onImport = async (event: Event) => {
   if (!file) return;
   try {
     const backup = parseBackup(await file.text());
+    const exportedAt = Date.parse(backup.exportedAt);
+    const from = Number.isNaN(exportedAt) ? '' : ` from ${new Date(exportedAt).toLocaleString()}`;
     const ok = await confirm({
       title: 'Import this backup?',
-      message: `Your current ${joinList(backupSections(backup))} will be replaced with the ones in the backup from ${new Date(backup.exportedAt).toLocaleString()}.`,
+      message: `Your current ${joinList(backupSections(backup))} will be replaced with the ones in the backup${from}.`,
       confirmLabel: 'Import',
     });
     if (!ok) return;
