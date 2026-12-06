@@ -61,9 +61,12 @@ interface RawPr {
 }
 
 interface QueryResponse {
-  data?: { viewer: { login: string; pullRequests: { nodes: RawPr[] } }; reviews: { issueCount: number; nodes: RawPr[] } };
+  data?: { viewer?: { login: string; pullRequests: { nodes: (RawPr | null)[] } }; reviews: { issueCount: number; nodes: (RawPr | null)[] } };
   errors?: { message: string }[];
 }
+
+// Pull requests in orgs that need SAML SSO come back as null nodes.
+const isPr = (node: RawPr | null): node is RawPr => !!node?.url;
 
 const toPr = (raw: RawPr): PullRequest => ({
   title: raw.title,
@@ -90,7 +93,7 @@ export const fetchSummary = async (token: string, allowed: () => boolean): Promi
     headers: { ...githubHeaders(token), 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: QUERY }),
   });
-  if (!response.data) throw new Error(response.errors?.[0]?.message ?? 'GitHub returned no data');
+  if (!response.data?.viewer) throw new Error(response.errors?.[0]?.message ?? 'GitHub returned no data');
   if (!allowed()) throw new Error(SHARING_OFF);
 
   const notifications = await fetchJson<unknown[]>(`https://api.github.com/notifications?per_page=${NOTIFICATION_PAGE}`, { headers: githubHeaders(token) })
@@ -101,9 +104,9 @@ export const fetchSummary = async (token: string, allowed: () => boolean): Promi
   const { viewer, reviews } = response.data;
   return {
     login: viewer.login,
-    reviewRequests: reviews.nodes.filter((n) => n.url).map(toPr),
+    reviewRequests: reviews.nodes.filter(isPr).map(toPr),
     reviewCount: reviews.issueCount,
-    mine: viewer.pullRequests.nodes.map(toPr),
+    mine: viewer.pullRequests.nodes.filter(isPr).map(toPr),
     mineMore: viewer.pullRequests.nodes.length >= PR_PAGE,
     notifications,
   };
