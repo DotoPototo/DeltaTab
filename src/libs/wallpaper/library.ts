@@ -208,7 +208,7 @@ export const updateAnalyses = (analyses: Map<string, Analysis>) =>
 
 export const liveWallpaperIds = async () => {
   const [library, daily] = await Promise.all([libraryItem.getValue(), dailyItem.getValue()]);
-  return new Set([...library.map((w) => w.id), ...Object.values(daily).map((w) => w!.id)]);
+  return new Set([...library, ...Object.values(daily)].filter((w): w is Wallpaper => !!w).map((w) => w.id));
 };
 
 export const sweepOrphans = () =>
