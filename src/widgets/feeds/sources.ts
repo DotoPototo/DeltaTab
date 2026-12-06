@@ -69,6 +69,7 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
     const subs = value
       .split(/[\s+,]+/)
       .filter(Boolean)
+      .map(encodeURIComponent)
       .join('+');
     try {
       // A few extra make up for the stickied posts that are dropped.
