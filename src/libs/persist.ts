@@ -17,6 +17,7 @@ export type SaveStatus = 'saved' | 'saving' | 'error';
 export interface Persistent<T> {
   state: Ref<T>;
   ready: Promise<void>;
+  loaded: Readonly<Ref<boolean>>;
   status: Readonly<Ref<SaveStatus>>;
   flush: () => Promise<void>;
 }
@@ -129,6 +130,7 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
   const item = storage.defineItem<T | null>(key, { fallback: null });
   const state = ref(defaults()) as Ref<T>;
   const status = ref<SaveStatus>('saved');
+  const loaded = ref(false);
   // What storage is known to hold; used to ignore this context's own change echoes.
   let committed = JSON.stringify(state.value);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -225,6 +227,7 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
     flushers.add(flush);
     liveValues.set(storageKey(key), () => JSON.parse(JSON.stringify(state.value)));
     adopters.set(storageKey(key), (value, next) => adopt((value ?? null) as T | null, next));
+    loaded.value = true;
   });
   pending.add(ready);
   // A failed read stays, so `allReady` reports it however late it's asked.
@@ -233,7 +236,7 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
     () => undefined
   );
 
-  return { state, ready, status, flush };
+  return { state, ready, loaded, status, flush };
 };
 
 // `undefined` means the key didn't exist. `baseline` is the live state right after (defaults filled

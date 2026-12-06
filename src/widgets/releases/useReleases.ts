@@ -23,8 +23,11 @@ export const useReleases = () => {
 
   const resource = useResource({
     // A different token can see different (private) repos, so it gets its own, hashed, cache key.
+    // Nothing until the token is read, or the first fetch would be an unauthenticated burst.
     key: () =>
-      config.value.repos.length ? `releases:${hashKey([config.value.repos, config.value.showPrereleases, token.value && hashKey(token.value)])}` : null,
+      secrets.loaded.value && config.value.repos.length
+        ? `releases:${hashKey([config.value.repos, config.value.showPrereleases, token.value && hashKey(token.value)])}`
+        : null,
     fetcher: async (previous): Promise<RepoReleases[]> => {
       const results = await settleAll(config.value.repos.map((repo) => fetchReleases(repo, token.value, config.value.showPrereleases)));
       return results.map((result, i) => {

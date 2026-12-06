@@ -51,6 +51,13 @@ describe('persistent', () => {
     expect(p.state.value).toEqual({ ...defaults(), theme: 'oled' });
   });
 
+  test('loaded turns true once the stored value is read', async () => {
+    const p = persistent('local:s0', defaults);
+    expect(p.loaded.value).toBe(false);
+    await p.ready;
+    expect(p.loaded.value).toBe(true);
+  });
+
   test('flush writes changes', async () => {
     const p = persistent('local:s2', defaults);
     await p.ready;
