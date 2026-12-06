@@ -186,7 +186,7 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
         const base = JSON.parse(committed) as T;
         // Nothing stored isn't a remote change: fresh defaults (new random ids) would read as one.
         const stored = await item.getValue();
-        const merged = merge3(base, local, stored === null ? base : load(stored), merge) as T;
+        const merged = sanitise(merge3(base, local, stored === null ? base : load(stored), merge) as T);
         await item.setValue(merged);
         committed = JSON.stringify(merged);
         // Keep anything typed while this write was in flight.
@@ -217,10 +217,10 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
     item.watch(apply);
     generationsItem.watch(async (generations) => {
       const next = generations?.[storageKey(key)] ?? 0;
-      if (next === generation) return;
+      if (next <= generation) return;
       const value = await item.getValue();
       // replaceStored may have adopted it directly meanwhile; adopting twice would regenerate random default ids.
-      if (next !== generation) adopt(value, next);
+      if (next > generation) adopt(value, next);
     });
     flushers.add(flush);
     liveValues.set(storageKey(key), () => JSON.parse(JSON.stringify(state.value)));
