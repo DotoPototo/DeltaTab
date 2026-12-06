@@ -11,6 +11,7 @@
         v-if="settings.start.clock"
         :key="String(settings.clock.seconds)"
         :size="settings.start.clockSize"
+        :weight="settings.start.clockWeight"
         :show-date="settings.start.date"
         class="start-clock"
       />

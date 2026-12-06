@@ -16,6 +16,17 @@
           ]"
         />
       </SettingsRow>
+      <SettingsRow title="Weight">
+        <SegmentedControl
+          v-model="settings.start.clockWeight"
+          size="sm"
+          label="Clock weight"
+          :options="[
+            { value: 'bold', label: 'Bold' },
+            { value: 'light', label: 'Light' },
+          ]"
+        />
+      </SettingsRow>
       <SettingsRow title="Show seconds">
         <ToggleSwitch v-model="settings.clock.seconds" aria-label="Show seconds" />
       </SettingsRow>

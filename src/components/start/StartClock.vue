@@ -1,5 +1,5 @@
 <template>
-  <div class="clock" :class="`clock-${size}`">
+  <div class="clock" :class="[`clock-${size}`, `clock-${weight}`]">
     <time class="clock-time tabular" :datetime="iso">
       <template v-for="(segment, i) in time" :key="i">
         <span v-if="segment.period" class="clock-period">{{ segment.text }}</span>
@@ -14,10 +14,11 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useNow } from '@/composables/useNow';
+import type { ClockWeight } from '@/libs/settings';
 import { dateFormat, timeSegments } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 
-withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; showDate?: boolean }>(), { size: 'lg', showDate: true });
+withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; weight?: ClockWeight; showDate?: boolean }>(), { size: 'lg', weight: 'bold', showDate: true });
 
 const { settings, hour12 } = storeToRefs(useSettingsStore());
 const now = useNow(settings.value.clock.seconds ? 'second' : 'minute');
@@ -63,6 +64,15 @@ const iso = computed(() => new Date(now.value).toISOString());
 .clock-date {
   font-size: clamp(1.1rem, 3.4vw, 2rem);
   font-weight: 500;
+}
+
+.clock-light .clock-time {
+  font-weight: 300;
+}
+
+.clock-light .clock-period,
+.clock-light .clock-date {
+  font-weight: 400;
 }
 
 .clock-md .clock-time {
