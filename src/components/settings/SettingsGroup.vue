@@ -7,7 +7,7 @@
       </div>
       <slot name="aside" />
     </header>
-    <div class="group-body">
+    <div v-if="$slots.default" class="group-body">
       <slot />
     </div>
   </section>
