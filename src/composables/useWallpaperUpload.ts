@@ -14,6 +14,10 @@ const BATCH_SIZE = 8;
 
 const fileFingerprint = (file: File) => `${file.name}:${file.size}:${file.lastModified}`;
 
+// Some systems report no type for newer formats.
+const IMAGE_EXTENSION = /\.(avif|jxl|webp|png|jpe?g|gif|bmp)$/i;
+const isImage = (file: File) => file.type.startsWith('image/') || (!file.type && IMAGE_EXTENSION.test(file.name));
+
 const state = reactive({ busy: false, total: 0, done: 0, cancelled: false });
 
 const confirmLeave = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -22,7 +26,7 @@ const importFiles = async (files: File[]) => {
   const toast = useToast();
   const settingsStore = useSettingsStore();
 
-  const images = files.filter((f) => f.type.startsWith('image/'));
+  const images = files.filter(isImage);
   const known = new Set((await libraryItem.getValue()).map((w) => w.fingerprint));
   const queue = images.filter((file) => {
     const fingerprint = fileFingerprint(file);
