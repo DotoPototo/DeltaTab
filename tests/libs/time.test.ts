@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { DAY, HOUR, MINUTE, addDays, formatAge, formatDayLabel, formatRelative, formatTime, isSameDay, startOfDay } from '@/libs/time';
+import { DAY, HOUR, MINUTE, addDays, formatAge, formatDayLabel, formatRelative, formatTime, isSameDay, startOfDay, timeSegments } from '@/libs/time';
 
 const NOW = new Date(2026, 9, 29, 12, 0, 0).getTime();
 
@@ -65,5 +65,27 @@ describe('formatTime in another time zone', () => {
     const instant = Date.UTC(2026, 9, 29, 10, 48); // 10:48 UTC
     expect(formatTime(instant, false, { timeZone: 'Asia/Tokyo' })).toBe('19:48');
     expect(formatTime(instant, false, { timeZone: 'Europe/London' })).toBe('10:48');
+  });
+
+  test('a 24-hour clock keeps the leading zero; a 12-hour one drops it', () => {
+    const morning = Date.UTC(2026, 9, 29, 7, 5);
+    expect(formatTime(morning, false, { timeZone: 'UTC' })).toBe('07:05');
+    expect(formatTime(morning, true, { timeZone: 'UTC' })).toMatch(/^7:05/);
+  });
+});
+
+describe('timeSegments', () => {
+  const evening = Date.UTC(2026, 9, 29, 18, 36);
+  const opts = { timeZone: 'UTC' };
+
+  test('sets the day period and its space apart from the digits', () => {
+    const segments = timeSegments(evening, true, opts);
+    expect(segments.filter((s) => !s.period).map((s) => s.text)).toEqual(['6:36']);
+    expect(segments.filter((s) => s.period).map((s) => s.text.trim())).toEqual(['PM']);
+    expect(segments.map((s) => s.text).join('')).toBe(formatTime(evening, true, opts));
+  });
+
+  test('a 24-hour clock is all digits', () => {
+    expect(timeSegments(evening, false, opts)).toEqual([{ text: '18:36', period: false }]);
   });
 });

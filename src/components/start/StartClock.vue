@@ -1,6 +1,11 @@
 <template>
   <div class="clock" :class="`clock-${size}`">
-    <time class="clock-time" :datetime="iso">{{ time }}</time>
+    <time class="clock-time tabular" :datetime="iso">
+      <template v-for="(segment, i) in time" :key="i">
+        <span v-if="segment.period" class="clock-period">{{ segment.text }}</span>
+        <template v-else>{{ segment.text }}</template>
+      </template>
+    </time>
     <div v-if="showDate" class="clock-date">{{ date }}</div>
   </div>
 </template>
@@ -9,7 +14,7 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useNow } from '@/composables/useNow';
-import { dateFormat } from '@/libs/time';
+import { dateFormat, timeSegments } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 
 withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; showDate?: boolean }>(), { size: 'lg', showDate: true });
@@ -17,9 +22,7 @@ withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; showDate?: boolean }>(), {
 const { settings, hour12 } = storeToRefs(useSettingsStore());
 const now = useNow(settings.value.clock.seconds ? 'second' : 'minute');
 
-const time = computed(() =>
-  dateFormat({ hour: '2-digit', minute: '2-digit', second: settings.value.clock.seconds ? '2-digit' : undefined, hour12: hour12.value }).format(now.value)
-);
+const time = computed(() => timeSegments(now.value, hour12.value, { seconds: settings.value.clock.seconds }));
 const date = computed(() => dateFormat({ weekday: 'long', month: 'long', day: 'numeric' }).format(now.value));
 const iso = computed(() => new Date(now.value).toISOString());
 </script>
@@ -47,11 +50,19 @@ const iso = computed(() => new Date(now.value).toISOString());
   font-size: clamp(4rem, 17vw, 10rem);
   font-weight: 500;
   line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.clock-period {
+  font-size: 0.3em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
 /* Solid, not faded: translucent text lets the photo through the letters. */
 .clock-date {
   font-size: clamp(1.1rem, 3.4vw, 2rem);
+  font-weight: 500;
 }
 
 .clock-md .clock-time {

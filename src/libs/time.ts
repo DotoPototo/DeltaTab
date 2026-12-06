@@ -78,8 +78,35 @@ export const dateFormat = (options: Intl.DateTimeFormatOptions): Intl.DateTimeFo
   return format;
 };
 
-export const formatTime = (date: Date | number, hour12: boolean, { seconds = false, timeZone }: { seconds?: boolean; timeZone?: string } = {}): string =>
-  dateFormat({ hour: 'numeric', minute: '2-digit', second: seconds ? '2-digit' : undefined, hour12, timeZone }).format(date);
+export interface TimeOptions {
+  seconds?: boolean;
+  timeZone?: string;
+}
+
+const timeFormat = (hour12: boolean, { seconds = false, timeZone }: TimeOptions) =>
+  dateFormat({ hour: hour12 ? 'numeric' : '2-digit', minute: '2-digit', second: seconds ? '2-digit' : undefined, hour12, timeZone });
+
+export const formatTime = (date: Date | number, hour12: boolean, options: TimeOptions = {}): string => timeFormat(hour12, options).format(date);
+
+export interface TimeSegment {
+  text: string;
+  // The day period, such as "PM", with the space that parts it from the digits.
+  period: boolean;
+}
+
+// So a clock can set the day period smaller. Locales differ on which side of the digits it goes.
+export const timeSegments = (date: Date | number, hour12: boolean, options: TimeOptions = {}): TimeSegment[] => {
+  const parts = timeFormat(hour12, options).formatToParts(date);
+  const isPeriod = (i: number) => parts[i]?.type === 'dayPeriod';
+  const segments: TimeSegment[] = [];
+  parts.forEach(({ type, value }, i) => {
+    const period = isPeriod(i) || (type === 'literal' && !value.trim() && (isPeriod(i - 1) || isPeriod(i + 1)));
+    const last = segments.at(-1);
+    if (last?.period === period) last.text += value;
+    else segments.push({ text: value, period });
+  });
+  return segments;
+};
 
 export const formatDayLabel = (date: Date | number, now = Date.now()): string => {
   const days = daysBetween(now, date);
