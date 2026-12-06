@@ -76,6 +76,11 @@ const formatOffset = (minutes: number) => {
   return `${sign}${Math.floor(abs / 60)}${abs % 60 ? `:${String(abs % 60).padStart(2, '0')}` : ''}h`;
 };
 
+const formatDayShift = (days: number) => {
+  if (Math.abs(days) === 1) return days > 0 ? 'tomorrow' : 'yesterday';
+  return `${days > 0 ? '+' : '−'}${Math.abs(days)} days`;
+};
+
 const rows = computed(() => {
   const date = new Date(now.value);
   return config.value.zones.flatMap(({ tz, label }) => {
@@ -88,7 +93,7 @@ const rows = computed(() => {
           label,
           time: formatTime(date, hour12.value, { timeZone: tz }),
           offset: formatOffset(Math.round((offset - deviceOffset) / MINUTE)),
-          dayShift: dayDiff ? ` · ${dayDiff > 0 ? 'tomorrow' : 'yesterday'}` : '',
+          dayShift: dayDiff ? ` · ${formatDayShift(dayDiff)}` : '',
           night: hour < DAY_START || hour >= NIGHT_START,
           working: hour >= WORK_START && hour < WORK_END && !weekend,
           dayFraction: (hour * 60 + minute) / 1440,
