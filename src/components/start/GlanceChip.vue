@@ -57,4 +57,8 @@ a.glance:hover {
   background: color-mix(in oklab, var(--danger) 35%, rgb(0 0 0 / 0.3));
   border-color: color-mix(in oklab, var(--danger) 60%, transparent);
 }
+
+a.glance.alert:hover {
+  background: color-mix(in oklab, var(--danger) 35%, rgb(0 0 0 / 0.42));
+}
 </style>
