@@ -1,13 +1,13 @@
 <template>
   <div class="segmented" :class="`segmented-${size}`" role="radiogroup" :aria-label="label" @keydown="onRadioKeydown">
     <button
-      v-for="option in options"
+      v-for="(option, i) in options"
       :key="String(option.value)"
       type="button"
       role="radio"
       class="segment"
       :aria-checked="model === option.value"
-      :tabindex="model === option.value ? 0 : -1"
+      :tabindex="model === option.value || (i === 0 && !matched) ? 0 : -1"
       :class="{ active: model === option.value }"
       @click="model = option.value"
     >
@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends string | number | boolean">
+import { computed } from 'vue';
 import { onRadioKeydown } from '@/libs/radioGroup';
 import Icon from '@/components/base/AppIcon.vue';
 import type { IconName } from '@/libs/icons';
@@ -30,8 +31,9 @@ export interface SegmentOption<V> {
   badge?: string | number;
 }
 
-withDefaults(defineProps<{ options: SegmentOption<T>[]; label?: string; size?: 'sm' | 'md' }>(), { label: undefined, size: 'md' });
+const props = withDefaults(defineProps<{ options: SegmentOption<T>[]; label?: string; size?: 'sm' | 'md' }>(), { label: undefined, size: 'md' });
 const model = defineModel<T>({ required: true });
+const matched = computed(() => props.options.some((option) => option.value === model.value));
 </script>
 
 <style scoped>
