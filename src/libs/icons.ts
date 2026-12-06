@@ -5,8 +5,6 @@ import FaOldChevronDown from '~icons/fa-solid/chevron-down';
 import FaOldChevronUp from '~icons/fa-solid/chevron-up';
 import FaOldCog from '~icons/fa-solid/cog';
 import FaOldPaintBrush from '~icons/fa-solid/paint-brush';
-import FaOldPaintRoller from '~icons/fa-solid/paint-roller';
-import FaOldQuestionCircle from '~icons/fa-solid/question-circle';
 import FabFigma from '~icons/fa6-brands/figma';
 import FabGithub from '~icons/fa6-brands/github';
 import FabGitlab from '~icons/fa6-brands/gitlab';
@@ -28,13 +26,10 @@ import FaCloudRain from '~icons/fa6-solid/cloud-rain';
 import FaCloudShowersHeavy from '~icons/fa6-solid/cloud-showers-heavy';
 import FaCloudSun from '~icons/fa6-solid/cloud-sun';
 import FaCloudSunRain from '~icons/fa6-solid/cloud-sun-rain';
-import FaCode from '~icons/fa6-solid/code';
 import FaComment from '~icons/fa6-solid/comment';
 import FaDroplet from '~icons/fa6-solid/droplet';
-import FaFilter from '~icons/fa6-solid/filter';
 import FaMoon from '~icons/fa6-solid/moon';
 import FaPlus from '~icons/fa6-solid/plus';
-import FaRotateLeft from '~icons/fa6-solid/rotate-left';
 import FaSmog from '~icons/fa6-solid/smog';
 import FaSnowflake from '~icons/fa6-solid/snowflake';
 import FaStar from '~icons/fa6-solid/star';
@@ -42,8 +37,6 @@ import FaSun from '~icons/fa6-solid/sun';
 import FaTemperatureHalf from '~icons/fa6-solid/temperature-half';
 import FaUmbrella from '~icons/fa6-solid/umbrella';
 import FaWind from '~icons/fa6-solid/wind';
-import FaWindowMaximize from '~icons/fa6-solid/window-maximize';
-import FaXmark from '~icons/fa6-solid/xmark';
 import LmLoadingTwotoneLoop from '~icons/line-md/loading-twotone-loop';
 import MsAddRounded from '~icons/material-symbols/add-rounded';
 import MsBookmarkAddOutlineRounded from '~icons/material-symbols/bookmark-add-outline-rounded';
@@ -98,8 +91,6 @@ export const ICONS = {
   'fa-solid:chevron-up': FaOldChevronUp,
   'fa-solid:cog': FaOldCog,
   'fa-solid:paint-brush': FaOldPaintBrush,
-  'fa-solid:paint-roller': FaOldPaintRoller,
-  'fa-solid:question-circle': FaOldQuestionCircle,
   'fa6-brands:figma': FabFigma,
   'fa6-brands:github': FabGithub,
   'fa6-brands:gitlab': FabGitlab,
@@ -121,13 +112,10 @@ export const ICONS = {
   'fa6-solid:cloud-showers-heavy': FaCloudShowersHeavy,
   'fa6-solid:cloud-sun': FaCloudSun,
   'fa6-solid:cloud-sun-rain': FaCloudSunRain,
-  'fa6-solid:code': FaCode,
   'fa6-solid:comment': FaComment,
   'fa6-solid:droplet': FaDroplet,
-  'fa6-solid:filter': FaFilter,
   'fa6-solid:moon': FaMoon,
   'fa6-solid:plus': FaPlus,
-  'fa6-solid:rotate-left': FaRotateLeft,
   'fa6-solid:smog': FaSmog,
   'fa6-solid:snowflake': FaSnowflake,
   'fa6-solid:star': FaStar,
@@ -135,8 +123,6 @@ export const ICONS = {
   'fa6-solid:temperature-half': FaTemperatureHalf,
   'fa6-solid:umbrella': FaUmbrella,
   'fa6-solid:wind': FaWind,
-  'fa6-solid:window-maximize': FaWindowMaximize,
-  'fa6-solid:xmark': FaXmark,
   'line-md:loading-twotone-loop': LmLoadingTwotoneLoop,
   'material-symbols:add-rounded': MsAddRounded,
   'material-symbols:bookmark-add-outline-rounded': MsBookmarkAddOutlineRounded,
