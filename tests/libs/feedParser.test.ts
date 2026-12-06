@@ -72,6 +72,26 @@ describe('parseFeed', () => {
     expect(feed.items.map((i) => i.url)).toEqual(['https://rdf.example/a']);
   });
 
+  test('strips tags but keeps a bare less-than sign', () => {
+    const xml = `<rss><channel><title>5 &lt; 10 and 20 &gt; 15</title><item><title>&lt;p&gt;Hello&lt;/p&gt;</title><link>https://ok.dev/</link></item></channel></rss>`;
+    const feed = parseFeed(xml);
+    expect(feed.title).toBe('5 < 10 and 20 > 15');
+    expect(feed.items[0]!.title).toBe('Hello');
+  });
+
+  test('stays fast on a run of unclosed angle brackets', () => {
+    const start = performance.now();
+    parseFeed(`<rss><channel><title>${'&lt;'.repeat(1e5)}</title></channel></rss>`);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  test('falls back when a title is empty once tags are stripped', () => {
+    const xml = `<rss><channel><title>&lt;img/&gt;</title><item><title>&lt;img/&gt;</title><description>The description</description><link>https://ok.dev/</link></item></channel></rss>`;
+    const feed = parseFeed(xml);
+    expect(feed.title).toBe('Untitled feed');
+    expect(feed.items[0]!.title).toBe('The description');
+  });
+
   test('rejects non-feeds', () => {
     expect(() => parseFeed('<html><body>nope</body></html>')).toThrow();
     expect(() => parseFeed('not xml at all <')).toThrow();

@@ -6,7 +6,6 @@ export interface ParsedFeedItem {
   url: string;
   time?: number;
   commentsUrl?: string;
-  summary?: string;
 }
 
 export interface ParsedFeed {
@@ -33,12 +32,10 @@ const parseTime = (value?: string) => {
 
 const decodeEntities = (value: string) => new DOMParser().parseFromString(`<!doctype html><body>${value}`, 'text/html').body.textContent ?? value;
 
-const plain = (value?: string) =>
-  value
-    ? decodeEntities(value.replace(/<[^>]*>/g, ' '))
-        .replace(/\s+/g, ' ')
-        .trim()
-    : undefined;
+// Only tag-shaped runs: a bare "<" ("5 < 10") stays, and the scan stays linear on unclosed ones.
+const TAG = /<\/?[a-z!][^<>]*>/gi;
+
+const plain = (value?: string) => (value && decodeEntities(value.replace(TAG, ' ')).replace(/\s+/g, ' ').trim()) || undefined;
 
 const atomLink = (entry: Element) => {
   const links = children(entry, 'link');
@@ -73,9 +70,7 @@ export const parseFeed = (xml: string, baseUrl?: string): ParsedFeed => {
         const url = resolve(atomLink(entry), link ?? baseUrl);
         const title = plain(text(entry, 'title'));
         if (!url || !title) return [];
-        return [
-          { id: text(entry, 'id') ?? url, title, url, time: parseTime(text(entry, 'published', 'updated')), summary: plain(text(entry, 'summary', 'content')) },
-        ];
+        return [{ id: text(entry, 'id') ?? url, title, url, time: parseTime(text(entry, 'published', 'updated')) }];
       }),
     };
   }
@@ -99,7 +94,6 @@ export const parseFeed = (xml: string, baseUrl?: string): ParsedFeed => {
           url,
           time: parseTime(text(item, 'pubDate', 'date', 'published', 'updated')),
           commentsUrl: resolve(text(item, 'comments'), url),
-          summary: plain(text(item, 'description')),
         },
       ];
     }),
