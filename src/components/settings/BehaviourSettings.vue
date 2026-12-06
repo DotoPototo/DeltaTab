@@ -3,7 +3,7 @@
     <SettingsRow title="Open the dashboard straight away" description="Skip the home screen and land on your widgets.">
       <ToggleSwitch v-model="settings.openDashboard" aria-label="Open the dashboard straight away" />
     </SettingsRow>
-    <SettingsRow title="Open links in a new tab" description="When off, links replace this page, the same as Chrome’s own new tab.">
+    <SettingsRow title="Open links in a new tab" description="When off, links replace this page, the same as the browser’s own new tab.">
       <ToggleSwitch v-model="settings.openLinksInNewTab" aria-label="Open links in a new tab" />
     </SettingsRow>
   </SettingsGroup>
