@@ -262,8 +262,11 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   justify-self: end;
   display: flex;
   gap: 0.4rem;
-  opacity: calc(var(--actions-lit) * var(--start-shown));
   transition: --actions-lit 0.4s var(--ease-in-out);
+}
+
+.start-actions > * {
+  opacity: calc(var(--actions-lit) * var(--start-shown));
 }
 
 .start-actions:hover,
@@ -273,7 +276,7 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
 
 @property --actions-lit {
   syntax: '<number>';
-  inherits: false;
+  inherits: true;
   initial-value: 0.5;
 }
 </style>
