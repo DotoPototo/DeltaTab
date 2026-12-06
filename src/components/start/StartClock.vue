@@ -14,11 +14,11 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useNow } from '@/composables/useNow';
-import type { ClockWeight } from '@/libs/settings';
+import type { ClockSize, ClockWeight } from '@/libs/settings';
 import { dateFormat, timeSegments } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 
-withDefaults(defineProps<{ size?: 'sm' | 'md' | 'lg'; weight?: ClockWeight; showDate?: boolean }>(), { size: 'lg', weight: 'bold', showDate: true });
+withDefaults(defineProps<{ size?: ClockSize | 'xs'; weight?: ClockWeight; showDate?: boolean }>(), { size: 'lg', weight: 'bold', showDate: true });
 
 const { settings, hour12 } = storeToRefs(useSettingsStore());
 const now = useNow(settings.value.clock.seconds ? 'second' : 'minute');
@@ -89,5 +89,13 @@ const iso = computed(() => new Date(now.value).toISOString());
 
 .clock-sm .clock-date {
   font-size: 1.15rem;
+}
+
+.clock-xs .clock-time {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+}
+
+.clock-xs .clock-date {
+  font-size: 1rem;
 }
 </style>

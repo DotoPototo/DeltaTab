@@ -24,7 +24,9 @@ export type ThemeId = (typeof THEMES)[number]['id'];
 
 // How far the clock is set apart from the wallpaper.
 export type Contrast = 'subtle' | 'auto' | 'strong';
+export type ClockSize = 'sm' | 'md' | 'lg';
 export type ClockWeight = 'bold' | 'light';
+export type ClockPlacement = 'centre' | 'top-left' | 'top-right';
 
 export interface Settings {
   theme: ThemeId;
@@ -43,8 +45,9 @@ export interface Settings {
   clock: { format: 'auto' | '12' | '24'; seconds: boolean };
   start: {
     clock: boolean;
-    clockSize: 'sm' | 'md' | 'lg';
+    clockSize: ClockSize;
     clockWeight: ClockWeight;
+    clockPlacement: ClockPlacement;
     date: boolean;
     contrast: Contrast;
     glances: boolean;
@@ -60,7 +63,7 @@ export const defaultSettings = (): Settings => ({
   accent: { source: 'wallpaper', custom: DEFAULT_ACCENT },
   wallpaper: { source: 'wikimedia', dim: 0, blur: 0, motion: false, rotate: 'tab', resolution: DEFAULT_RESOLUTION, quality: DEFAULT_QUALITY },
   clock: { format: 'auto', seconds: false },
-  start: { clock: true, clockSize: 'lg', clockWeight: 'bold', date: true, contrast: 'auto', glances: true, credit: true },
+  start: { clock: true, clockSize: 'lg', clockWeight: 'bold', clockPlacement: 'centre', date: true, contrast: 'auto', glances: true, credit: true },
   units: 'auto',
   openDashboard: false,
   openLinksInNewTab: false,
@@ -97,6 +100,7 @@ export const sanitiseSettings = (settings: Settings): Settings => {
       ...start,
       clockSize: oneOf(start.clockSize, ['sm', 'md', 'lg'], d.start.clockSize),
       clockWeight: oneOf(start.clockWeight, ['bold', 'light'], d.start.clockWeight),
+      clockPlacement: oneOf(start.clockPlacement, ['centre', 'top-left', 'top-right'], d.start.clockPlacement),
       contrast: oneOf(start.contrast, ['subtle', 'auto', 'strong'], d.start.contrast),
     },
     units: oneOf(settings.units, ['auto', 'metric', 'imperial'], d.units),

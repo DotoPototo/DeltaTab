@@ -3,6 +3,18 @@
     <SettingsRow title="Show the clock">
       <ToggleSwitch v-model="settings.start.clock" aria-label="Show the clock" />
     </SettingsRow>
+    <SettingsRow title="Position" description="Where the clock and widget summaries sit.">
+      <SegmentedControl
+        v-model="settings.start.clockPlacement"
+        size="sm"
+        label="Clock position"
+        :options="[
+          { value: 'centre', label: 'Centre' },
+          { value: 'top-left', label: 'Top left' },
+          { value: 'top-right', label: 'Top right' },
+        ]"
+      />
+    </SettingsRow>
     <template v-if="settings.start.clock">
       <SettingsRow title="Size">
         <SegmentedControl

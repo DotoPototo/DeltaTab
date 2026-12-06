@@ -233,7 +233,6 @@ const pick = (slot: SlotRef) => {
 
 <style scoped>
 .dashboard {
-  --handle: 24px;
   position: fixed;
   inset: 0;
   z-index: 2;
@@ -241,13 +240,13 @@ const pick = (slot: SlotRef) => {
   flex-direction: column;
   background: var(--scrim);
   backdrop-filter: blur(var(--blur));
-  transform: translateY(calc(-100% + var(--handle)));
+  transform: translateY(calc(-100% + var(--dashboard-handle)));
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
 .dashboard.peek {
-  transform: translateY(calc(-100% + var(--handle) + 14px));
+  transform: translateY(calc(-100% + var(--dashboard-handle) + 14px));
 }
 
 .dashboard.visible {
@@ -292,7 +291,7 @@ const pick = (slot: SlotRef) => {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  height: var(--handle);
+  height: var(--dashboard-handle);
   border-bottom: 2px solid var(--accent);
   color: var(--accent);
   font-size: 1.1rem;

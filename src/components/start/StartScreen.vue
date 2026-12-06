@@ -6,18 +6,17 @@
     :inert="open"
     @wheel.passive="onWheel"
   >
-    <div class="start-centre">
+    <div class="start-panel" :class="`at-${placement}`">
       <StartClock
         v-if="settings.start.clock"
         :key="String(settings.clock.seconds)"
-        :size="settings.start.clockSize"
+        :size="clockSize"
         :weight="settings.start.clockWeight"
         :show-date="settings.start.date"
         class="start-clock"
       />
-      <!-- Hung below the clock rather than centred with it: glances arrive after first paint and would push it up. -->
-      <div v-if="settings.start.glances" class="start-glances" :class="{ 'below-clock': settings.start.clock }">
-        <GlanceBar />
+      <div v-if="settings.start.glances" class="start-glances">
+        <GlanceBar :align="GLANCE_ALIGN[placement]" />
       </div>
     </div>
 
@@ -54,6 +53,13 @@ const wallpaper = useWallpaperStore();
 const { current, library, source, error } = storeToRefs(wallpaper);
 const { open } = useShell();
 const toast = useToast();
+
+const GLANCE_ALIGN = { centre: 'center', 'top-left': 'start', 'top-right': 'end' } as const;
+// A step smaller in a corner, where it reads alongside the photo rather than over it.
+const CORNER_SIZE = { lg: 'md', md: 'sm', sm: 'xs' } as const;
+
+const placement = computed(() => settings.value.start.clockPlacement);
+const clockSize = computed(() => (placement.value === 'centre' ? settings.value.start.clockSize : CORNER_SIZE[settings.value.start.clockSize]));
 
 const onWheel = (event: WheelEvent) => {
   if (event.deltaY > 30) open.value = true;
@@ -119,20 +125,55 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   }
 }
 
-.start-centre {
-  /* Spans the full width: centring from left: 50% leaves the clock half the window, so it wraps. */
+.start-panel {
+  --entrance: 1.4s;
+  --entrance-ease: cubic-bezier(0.25, 0.5, 0.25, 1);
   position: fixed;
-  top: 50%;
-  inset-inline: 0;
-  transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  --entrance: 1.4s;
-  --entrance-ease: cubic-bezier(0.25, 0.5, 0.25, 1);
-  /* `translate`, not `transform`, which is centring it. */
+  /* `translate`, not `transform`, which centres it. */
   animation: start-rise var(--entrance) var(--entrance-ease) backwards;
+}
+
+/* Spans the full width: centring from left: 50% leaves the clock half the window, so it wraps. */
+.at-centre {
+  top: 50%;
+  inset-inline: 0;
+  transform: translateY(-50%);
+}
+
+/* Reaches down to the footer, so glances that run out of room wrap into another column. */
+.at-top-left,
+.at-top-right {
+  --corner: clamp(20px, 3vw, 48px);
+  top: calc(var(--dashboard-handle) + var(--corner));
+  bottom: calc(var(--corner) + 3rem);
+  gap: 1rem;
+}
+
+.at-top-left .start-glances,
+.at-top-right .start-glances {
+  flex: 1;
+  min-height: 0;
+}
+
+.at-top-left {
+  left: var(--corner);
+  align-items: flex-start;
+  text-align: start;
+}
+
+.at-top-right {
+  right: var(--corner);
+  align-items: flex-end;
+  text-align: end;
+}
+
+.at-top-left .start-clock,
+.at-top-right .start-clock {
+  text-align: inherit;
 }
 
 @keyframes start-rise {
@@ -171,7 +212,8 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   justify-content: center;
 }
 
-.start-glances.below-clock {
+/* Hung below a centred clock rather than centred with it: glances arrive after first paint and would push it up. */
+.at-centre .start-clock + .start-glances {
   position: absolute;
   top: calc(100% + 1.5rem);
   inset-inline: 0;

@@ -29,6 +29,9 @@
   --duration: 250ms;
   --duration-slow: 600ms;
 
+  /* The strip along the top that pulls the dashboard down. */
+  --dashboard-handle: 24px;
+
   --accent: #718c4d;
   --accent-text: #fff;
   --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
