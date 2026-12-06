@@ -39,6 +39,10 @@ describe('toHex', () => {
   test('pads single-digit channels with leading zero', () => {
     expect(toHex('rgb(1, 2, 3)')).toBe('#010203');
   });
+
+  test('clamps out-of-range channels', () => {
+    expect(toHex('rgba(256,0,0,1)')).toBe('#ff0000');
+  });
 });
 
 describe('textColourOn', () => {

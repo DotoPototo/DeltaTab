@@ -27,7 +27,7 @@ export const parseRgb = (colour: string) => {
 
 export const toHex = (colour: string) => {
   const { r, g, b } = parseRgb(colour);
-  return `#${[r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('')}`;
+  return `#${[r, g, b].map((x) => Math.min(255, Math.max(0, x)).toString(16).padStart(2, '0')).join('')}`;
 };
 
 export const luminance = (colour: string) => {
