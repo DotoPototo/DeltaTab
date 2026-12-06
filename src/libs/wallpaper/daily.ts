@@ -29,17 +29,25 @@ interface WikimediaResponse {
   };
 }
 
+// Image URLs come from the API response, so a bad one mustn't send the download elsewhere.
+const onHost = (url: URL, host: RegExp) => {
+  if (url.protocol !== 'https:' || !host.test(url.host)) throw new Error(`Unexpected image URL: ${url.href}`);
+  return url.href;
+};
+
 // Wikimedia only serves thumbnails at standard widths; anything else is a 400.
 const WIKIMEDIA_WIDTHS = [1280, 1920, 3840];
+const WIKIMEDIA_HOST = /(^|\.)wikimedia\.org$/;
 
 export const wikimediaImageUrl = (image: NonNullable<WikimediaResponse['image']>, targetWidth: number): string => {
-  const isVector = /\.svg$/i.test(new URL(image.image.source).pathname);
+  const original = new URL(image.image.source);
+  const isVector = /\.svg$/i.test(original.pathname);
   const width = WIKIMEDIA_WIDTHS.find((w) => w >= targetWidth) ?? WIKIMEDIA_WIDTHS.at(-1)!;
-  if (!isVector && image.image.width <= width) return image.image.source;
+  if (!isVector && image.image.width <= width) return onHost(original, WIKIMEDIA_HOST);
   const thumb = new URL(image.thumbnail.source);
   thumb.search = '';
   thumb.pathname = thumb.pathname.replace(/\/\d+px-([^/]+)$/, `/${width}px-$1`);
-  return thumb.toString();
+  return onHost(thumb, WIKIMEDIA_HOST);
 };
 
 const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -60,7 +68,7 @@ const PROVIDERS: Record<DailySource, (targetWidth: number) => Promise<DailyImage
     if (!image) throw new Error('Bing returned no image');
     return {
       day: image.startdate,
-      url: `https://www.bing.com${image.urlbase}_UHD.jpg`,
+      url: onHost(new URL(`${image.urlbase}_UHD.jpg`, 'https://www.bing.com'), /^www\.bing\.com$/),
       title: image.title,
       credit: image.copyright,
       link: image.copyrightlink,

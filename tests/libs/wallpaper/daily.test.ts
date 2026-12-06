@@ -25,6 +25,12 @@ describe('wikimediaImageUrl', () => {
   test('always rasterises vectors', () => {
     expect(wikimediaImageUrl(image('https://upload.wikimedia.org/a/X.svg', 500), 1600)).toContain('/1920px-');
   });
+
+  test('rejects images hosted anywhere but Wikimedia', () => {
+    expect(() => wikimediaImageUrl(image('https://evil.example/X.jpg', 1800), 1600)).toThrow('Unexpected image URL');
+    expect(() => wikimediaImageUrl(image('https://wikimedia.org.evil.example/X.jpg', 1800), 1600)).toThrow('Unexpected image URL');
+    expect(() => wikimediaImageUrl(image('http://upload.wikimedia.org/X.jpg', 1800), 1600)).toThrow('Unexpected image URL');
+  });
 });
 
 describe('refreshDaily', () => {
@@ -43,6 +49,28 @@ describe('refreshDaily', () => {
       expect(await refreshDaily('bing')).toEqual(yesterday);
       expect(await refreshDaily('bing')).toEqual(yesterday);
       expect(calls).toBe(1);
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  test('never downloads a Bing image from another host', async () => {
+    const realFetch = globalThis.fetch;
+    const hosts = new Set<string>();
+    let urlbase = '';
+    globalThis.fetch = (async (url: string) => {
+      hosts.add(new URL(url).host);
+      return Response.json({ images: [{ startdate: '20000101', urlbase, title: '', copyright: '', copyrightlink: '' }] });
+    }) as unknown as typeof fetch;
+    const process = async () => {
+      throw new Error('downloaded');
+    };
+    try {
+      for (urlbase of ['.evil.example/x', '@evil.example/x', '//evil.example/x']) {
+        fakeBrowser.reset();
+        await refreshDaily('bing', process).catch(() => undefined);
+      }
+      expect([...hosts]).toEqual(['www.bing.com']);
     } finally {
       globalThis.fetch = realFetch;
     }
