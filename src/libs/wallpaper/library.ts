@@ -236,7 +236,7 @@ export const takeFromQueue = (ids: string[], previous?: string): Promise<string 
   locked('wallpaper-queue', async () => {
     if (!ids.length) return undefined;
     const valid = new Set(ids);
-    let queue = (await queueItem.getValue()).filter((id) => valid.has(id));
+    let queue = (await queueItem.getValue()).filter((id) => valid.has(id) && id !== previous);
     if (!queue.length) queue = shuffled(ids, previous);
     const [next, ...rest] = queue;
     await queueItem.setValue(rest);

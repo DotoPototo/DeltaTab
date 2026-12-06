@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { storage } from 'wxt/utils/storage';
 import { ACCENT_VERSION } from '@/libs/accent';
 import {
   findRecord,
@@ -8,6 +9,7 @@ import {
   libraryItem,
   needsAnalysis,
   shuffled,
+  takeFromQueue,
   updateAccents,
   updateAnalyses,
   type Wallpaper,
@@ -25,6 +27,16 @@ describe('shuffled', () => {
     const result = shuffled(['a', 'b', 'c'], 'c', seq([0.99, 0.99]));
     expect(result[0]).not.toBe('c');
     expect(result.sort()).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('takeFromQueue', () => {
+  test('never hands back the wallpaper being replaced', async () => {
+    fakeBrowser.reset();
+    await storage.setItem('local:wallpaper-queue', ['b', 'c']);
+    expect(await takeFromQueue(['a', 'b', 'c'], 'b')).toBe('c');
+    await storage.setItem('local:wallpaper-queue', ['b']);
+    expect(await takeFromQueue(['a', 'b'], 'b')).toBe('a');
   });
 });
 
