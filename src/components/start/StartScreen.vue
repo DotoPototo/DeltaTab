@@ -201,8 +201,10 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   pointer-events: none;
 }
 
+/* Hugs the text closer than the shade alone: frost wipes out whatever it covers. */
 .frost .start-clock::before {
-  backdrop-filter: blur(14px);
+  inset: -30% -15%;
+  backdrop-filter: blur(8px);
 }
 
 .frost {
