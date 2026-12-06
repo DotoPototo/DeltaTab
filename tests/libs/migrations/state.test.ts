@@ -94,6 +94,12 @@ describe('dashboardFromLegacy', () => {
     const recent = dashboard.instances.find((i) => i.type === 'recent')!.config as { custom: { pattern: string }[] };
     expect(recent.custom.map((c) => c.pattern)).toEqual(['gitlab.example.com/*']);
   });
+
+  test('no favourite subreddits adds no empty Reddit feed', () => {
+    const dashboard = dashboardFromLegacy({ settings: { storeSubreddits: [] }, sections: { a: 'reddit' } });
+    const feeds = dashboard.instances.find((i) => i.type === 'feeds')!.config as { sources: { value: string }[] };
+    expect(feeds.sources.map((s) => s.value)).toEqual(['all', 'front_page']);
+  });
 });
 
 describe('migrateLegacyState', () => {

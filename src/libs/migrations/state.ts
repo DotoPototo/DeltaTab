@@ -114,7 +114,7 @@ export const dashboardFromLegacy = (legacy: LegacyState): DashboardState => {
     if (instance.type === 'feeds' && settings.storeSubreddits) {
       const config = instance.config as unknown as FeedsConfig;
       config.sources = [
-        source('reddit', settings.storeSubreddits.join('+'), 'Favourites'),
+        ...(settings.storeSubreddits.length ? [source('reddit', settings.storeSubreddits.join('+'), 'Favourites')] : []),
         source('reddit', 'all', 'r/all'),
         source('hn', 'front_page', 'Hacker News'),
       ];
