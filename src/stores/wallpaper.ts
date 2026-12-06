@@ -40,6 +40,19 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
   // Only the newest display() commits, so a slow decode can't overwrite a later choice.
   let displayRequest = 0;
 
+  // The outgoing image is still fading out, so its URL has to outlive the swap.
+  const swap = (next: string | undefined, record: Wallpaper | null) => {
+    const previous = url.value;
+    url.value = next;
+    current.value = record;
+    if (previous) setTimeout(() => URL.revokeObjectURL(previous), OLD_URL_GRACE);
+  };
+
+  const clear = () => {
+    displayRequest++;
+    swap(undefined, null);
+  };
+
   const display = async (wallpaper: Wallpaper): Promise<'gone' | void> => {
     const request = ++displayRequest;
     if (current.value?.id === wallpaper.id && url.value) return;
@@ -60,11 +73,8 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
       URL.revokeObjectURL(next);
       return request === displayRequest ? 'gone' : undefined;
     }
-    const previous = url.value;
-    url.value = next;
-    current.value = record;
-    // The outgoing image is still fading out, so its URL has to outlive the swap.
-    if (previous) setTimeout(() => URL.revokeObjectURL(previous), OLD_URL_GRACE);
+    error.value = undefined;
+    swap(next, record);
     if (needsAnalysis(record)) requestAnalysis(record.id);
   };
 
@@ -115,8 +125,9 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
       wallpaper = own ?? storedDaily();
     }
     try {
+      if (!wallpaper) clear();
       // Deleted while decoding: it's no longer in the library, so this recursion ends.
-      if (wallpaper && (await display(wallpaper)) === 'gone') return show(undefined, forceNew);
+      else if ((await display(wallpaper)) === 'gone') return show(undefined, forceNew);
     } catch (e) {
       console.error('[wallpaper] Failed to display:', e);
       error.value = 'This wallpaper could not be opened';
