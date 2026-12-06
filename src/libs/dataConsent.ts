@@ -68,7 +68,7 @@ export const ready = (async () => {
     browser.permissions.onAdded.addListener(refresh);
     browser.permissions.onRemoved.addListener(refresh);
   }
-})();
+})().catch((error) => console.error('[consent] Stored consent could not be read:', error));
 
 export const hasConsent = (feature?: DataFeature) =>
   !feature || (allowedFeatures.value.has(feature) && (!native || DATA_FEATURES[feature].categories.every((c) => grantedCategories.value.has(c))));

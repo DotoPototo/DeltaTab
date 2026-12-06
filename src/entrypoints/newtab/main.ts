@@ -7,6 +7,7 @@ import '@/styles/theme.css';
 import '@/styles/base.css';
 import '@/styles/tippy.css';
 import { applyBoot } from '@/libs/boot';
+import { ready as consentReady } from '@/libs/dataConsent';
 import { migrateLegacyState } from '@/libs/migrations/state';
 import { allReady } from '@/libs/persist';
 import { useDashboardStore } from '@/stores/dashboard';
@@ -29,7 +30,7 @@ app.use(VueTippy, {
 await migrateLegacyState().catch((error) => console.error('[migrate] Legacy settings import failed:', error));
 useSettingsStore();
 useDashboardStore();
-const readable = await allReady().then(
+const readable = await Promise.all([allReady(), consentReady]).then(
   () => true,
   (error) => {
     console.error('[boot] Stored state could not be read:', error);
