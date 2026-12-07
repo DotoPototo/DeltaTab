@@ -52,7 +52,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, watch } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
@@ -60,101 +59,21 @@ import ExternalLink from '@/components/base/ExternalLink.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
-import { useResource } from '@/composables/useResource';
-import { useShell } from '@/composables/useShell';
-import { hashKey } from '@/libs/cache';
-import { errorMessage, settleAll } from '@/libs/http';
 import { hostname } from '@/libs/text';
-import { MINUTE, formatAge, formatCompact } from '@/libs/time';
-import { useWidget, useWidgetConfig } from '@/widgets/context';
-import { sourceKey, type FeedKind, type FeedsConfig } from './index';
-import { mergeFeeds } from './merge';
-import { markRead, markSeen, readIds, readStateReady, seenIds } from './readState';
-import { fetchSource, type FeedItem } from './sources';
+import { formatAge, formatCompact } from '@/libs/time';
+import { useWidget } from '@/widgets/context';
+import type { FeedKind } from './index';
+import { markRead, readIds } from './readState';
+import { ALL, useFeeds } from './useFeeds';
 
-interface FeedData {
-  lists: Record<string, FeedItem[]>;
-  errors: Record<string, string>;
-}
-
-const ALL = '__all__';
-const MARK_SEEN_DELAY = 3000;
 const KIND_COLOURS: Record<FeedKind, string> = { hn: '#ff6600', reddit: 'var(--accent)', lobsters: '#c0392b', rss: 'var(--accent)' };
 
-const config = useWidgetConfig<FeedsConfig>();
+const { config, sources, resource, tab, tabs, items, partialErrors, fresh } = useFeeds();
 const { openSettings } = useWidget();
-const { open: dashboardOpen } = useShell();
 const now = useNow();
-const tab = ref(ALL);
 
-const fetchAll = async (previous: FeedData | undefined): Promise<FeedData> => {
-  const { sources, limit } = config.value;
-  const results = await settleAll(sources.map((source) => fetchSource(source, limit)));
-  const data: FeedData = { lists: {}, errors: {} };
-  results.forEach((result, i) => {
-    const key = sourceKey(sources[i]!);
-    if (result.status === 'fulfilled') data.lists[key] = result.value;
-    else {
-      data.lists[key] = previous?.lists[key] ?? [];
-      data.errors[key] = errorMessage(result.reason);
-    }
-  });
-  return data;
-};
-
-const resource = useResource<FeedData>({
-  key: () => {
-    const { sources, limit } = config.value;
-    return sources.length
-      ? `feeds:v2:${hashKey([sources.map(({ kind, value, sendCookies }) => (sendCookies ? [kind, value, true] : [kind, value])), limit])}`
-      : null;
-  },
-  fetcher: fetchAll,
-  ttl: 15 * MINUTE,
-});
-
-const sourceByKey = computed(() => new Map(config.value.sources.map((s) => [sourceKey(s), s])));
-const sourceLabel = (id: string) => sourceByKey.value.get(id)?.label ?? '';
-const sourceColour = (id: string) => KIND_COLOURS[sourceByKey.value.get(id)?.kind ?? 'rss'];
-
-const tabs = computed(() => [{ value: ALL, label: 'All' }, ...config.value.sources.map((s) => ({ value: sourceKey(s), label: s.label }))]);
-watch(tabs, (options) => {
-  if (!options.some((o) => o.value === tab.value)) tab.value = ALL;
-});
-
-const items = computed(() => {
-  const lists = resource.data?.lists ?? {};
-  const selected = tab.value === ALL ? config.value.sources : config.value.sources.filter((s) => sourceKey(s) === tab.value);
-  return mergeFeeds(
-    selected.map((s) => lists[sourceKey(s)] ?? []),
-    config.value.filters
-  );
-});
-
-const partialErrors = computed(() =>
-  Object.entries(resource.data?.errors ?? {})
-    .filter(([id]) => sourceByKey.value.has(id))
-    .map(([id, message]) => `${sourceLabel(id)}: ${message}`)
-    .join(' · ')
-);
-
-const fresh = ref(new Set<string>());
-let seenTimer: ReturnType<typeof setTimeout> | undefined;
-watch(
-  [items, dashboardOpen],
-  async ([list, visible]) => {
-    await readStateReady;
-    const unseen = list.filter((item) => !seenIds.value.has(item.id)).map((item) => item.id);
-    if (!unseen.length) return;
-    // A first-ever load would mark everything new, which is noise rather than signal.
-    if (seenIds.value.size) fresh.value = new Set([...fresh.value, ...unseen]);
-    clearTimeout(seenTimer);
-    // The card stays mounted behind a closed dashboard, where nothing has been seen.
-    if (visible) seenTimer = setTimeout(() => markSeen(unseen), MARK_SEEN_DELAY);
-  },
-  { immediate: true }
-);
-onScopeDispose(() => clearTimeout(seenTimer));
+const sourceLabel = (key: string) => sources.value.get(key)?.label ?? '';
+const sourceColour = (key: string) => KIND_COLOURS[sources.value.get(key)?.kind ?? 'rss'];
 </script>
 
 <style scoped>

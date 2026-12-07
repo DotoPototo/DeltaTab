@@ -150,6 +150,7 @@ export const useResources = <T>(items: MaybeRefOrGetter<string[]>, options: (ite
   return reactive({
     list,
     loading: computed(() => resources.value.some((r) => r.loading)),
+    hydrated: computed(() => resources.value.every((r) => r.hydrated)),
     pending: computed(() => resources.value.length > 0 && resources.value.every((r) => r.pending)),
     error: computed(() => (resources.value.length && resources.value.every((r) => r.error) ? resources.value[0]!.error : undefined)),
     updatedAt: computed(() => {
