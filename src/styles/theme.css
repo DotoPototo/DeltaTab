@@ -29,6 +29,8 @@
   --duration: 250ms;
   --duration-slow: 600ms;
 
+  --shadow-overlay: 0 30px 80px rgb(0 0 0 / 0.45);
+
   /* The strip along the top that pulls the dashboard down. */
   --dashboard-handle: 24px;
 

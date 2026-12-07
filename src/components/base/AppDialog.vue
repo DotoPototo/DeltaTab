@@ -135,7 +135,7 @@ const onBackdropClick = (event: MouseEvent) => {
   border-radius: var(--radius-lg);
   background: var(--surface-solid);
   color: var(--text);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+  box-shadow: var(--shadow-overlay);
   backdrop-filter: blur(var(--blur));
   /* clip, not hidden: focus can still scroll a hidden box, sliding content up and leaving a gap. */
   overflow: clip;

@@ -49,7 +49,7 @@ useEventListener(document, 'keydown', (event: KeyboardEvent) => event.key === 'E
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--surface-solid);
-  box-shadow: 0 30px 80px rgb(0 0 0 / 0.45);
+  box-shadow: var(--shadow-overlay);
   overflow: hidden;
 }
 
