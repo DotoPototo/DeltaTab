@@ -1,19 +1,45 @@
 import { describeError } from '@/libs/text';
+import { HOUR } from '@/libs/time';
+
+interface HttpErrorDetails {
+  // A 429, or a 403 with an exhausted quota header.
+  rateLimited?: boolean;
+  // When a rate limit lifts, if the response said.
+  retryAt?: number;
+  // Unread, for a caller that needs the error body.
+  response?: Response;
+}
 
 export class HttpError extends Error {
   readonly status: number;
   readonly url: string;
-  // A 429, or a 403 with an exhausted quota header.
   readonly rateLimited: boolean;
+  readonly retryAt?: number;
+  readonly response?: Response;
 
-  constructor(status: number, url: string, rateLimited = status === 429) {
+  constructor(status: number, url: string, { rateLimited = status === 429, retryAt, response }: HttpErrorDetails = {}) {
     super(`HTTP ${status} for ${new URL(url).host}`);
     this.name = 'HttpError';
     this.status = status;
     this.url = url;
     this.rateLimited = rateLimited;
+    this.retryAt = retryAt;
+    this.response = response;
   }
 }
+
+// Capped, so a bogus header can't lock a widget out.
+const MAX_BACKOFF = HOUR;
+
+// Retry-After is seconds or an HTTP date; x-ratelimit-reset is seconds from now (Reddit) or an epoch time in seconds (GitHub).
+export const retryTime = (headers: Headers, now = Date.now()): number | undefined => {
+  const value = (headers.get('retry-after') ?? headers.get('x-ratelimit-reset'))?.trim();
+  if (!value) return undefined;
+  const seconds = Number(value);
+  let at = Date.parse(value);
+  if (Number.isFinite(seconds)) at = seconds > 1e9 ? seconds * 1000 : now + seconds * 1000;
+  return Number.isFinite(at) && at > now ? Math.min(at, now + MAX_BACKOFF) : undefined;
+};
 
 // fetch() itself failed: offline, DNS, or a blocked request.
 export class NetworkError extends Error {
@@ -41,7 +67,10 @@ export const request = async (url: string, { timeout = DEFAULT_TIMEOUT, ...init 
   });
   if (response.url && !response.url.startsWith('https://')) throw new Error(INSECURE);
   const { status, headers } = response;
-  if (!response.ok) throw new HttpError(status, url, status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0'));
+  if (!response.ok) {
+    const rateLimited = status === 429 || (status === 403 && headers.get('x-ratelimit-remaining') === '0');
+    throw new HttpError(status, url, { rateLimited, retryAt: rateLimited ? retryTime(headers) : undefined, response });
+  }
   return response;
 };
 
@@ -58,6 +87,10 @@ export const settleAll = async <T>(requests: Promise<T>[]): Promise<PromiseSettl
   if (failure && results.every((r) => r.status === 'rejected')) throw failure.reason;
   return results;
 };
+
+// Set by errors the UI acts on beyond showing their message.
+export const errorCode = (error: unknown): string | undefined =>
+  error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
 
 export const errorMessage = (error: unknown): string => {
   if (error instanceof HttpError) {

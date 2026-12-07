@@ -1,10 +1,11 @@
 import { describe, test, expect } from 'bun:test';
-import { HttpError, INSECURE, NetworkError, errorMessage, fetchText } from '@/libs/http';
+import { HttpError, INSECURE, NetworkError, errorMessage, fetchText, retryTime } from '@/libs/http';
+import { HOUR } from '@/libs/time';
 import { stubFetch } from '../helpers';
 
 describe('errorMessage', () => {
   test('distinguishes rate limits from access denied', () => {
-    expect(errorMessage(new HttpError(403, 'https://api.github.com/x', true))).toContain('Rate limited');
+    expect(errorMessage(new HttpError(403, 'https://api.github.com/x', { rateLimited: true }))).toContain('Rate limited');
     expect(errorMessage(new HttpError(403, 'https://api.github.com/x'))).toBe('Access denied by api.github.com');
     expect(errorMessage(new HttpError(429, 'https://a.dev/'))).toContain('Rate limited');
     expect(errorMessage(new HttpError(404, 'https://a.dev/'))).toBe('Not found');
@@ -52,5 +53,34 @@ describe('request', () => {
   test('a failed fetch becomes a NetworkError', async () => {
     stubFetch(() => Promise.reject(new TypeError('Failed to fetch')));
     await expect(fetchText('https://a.dev/')).rejects.toBeInstanceOf(NetworkError);
+  });
+});
+
+describe('retryTime', () => {
+  const now = 1_800_000_000_000;
+  const at = (headers: Record<string, string>) => retryTime(new Headers(headers), now);
+
+  test('reads seconds from now, an epoch time, or an HTTP date', () => {
+    expect(at({ 'x-ratelimit-reset': '240' })).toBe(now + 240_000);
+    expect(at({ 'x-ratelimit-reset': String(now / 1000 + 600) })).toBe(now + 600_000);
+    expect(at({ 'retry-after': new Date(now + 90_000).toUTCString() })).toBe(now + 90_000);
+  });
+
+  test('prefers Retry-After', () => {
+    expect(at({ 'retry-after': '30', 'x-ratelimit-reset': '600' })).toBe(now + 30_000);
+  });
+
+  test('caps the wait and ignores junk or a time already past', () => {
+    expect(at({ 'retry-after': '999999' })).toBe(now + HOUR);
+    expect(at({ 'retry-after': 'soon' })).toBeUndefined();
+    expect(at({ 'retry-after': '0' })).toBeUndefined();
+    expect(at({})).toBeUndefined();
+  });
+
+  test('a rate-limited response carries when to retry', async () => {
+    stubFetch(() => new Response('', { status: 429, headers: { 'retry-after': '60' } }));
+    const error = await fetchText('https://a.dev/').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).retryAt).toBeGreaterThan(Date.now());
   });
 });
