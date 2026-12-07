@@ -4,7 +4,7 @@
       <div class="option current">
         <span class="option-icon"><Icon :icon="current.definition.icon" /></span>
         <span class="option-text">
-          <span class="option-name">{{ current.definition.name }}</span>
+          <span class="option-name">{{ widgetName(current.instance) }}</span>
           <span class="option-desc">{{ current.definition.description }}</span>
         </span>
         <AppButton size="sm" variant="ghost" icon="material-symbols:delete-outline-rounded" label="Remove" @click="removeCurrent" />
@@ -42,14 +42,14 @@ import Icon from '@/components/base/AppIcon.vue';
 import AppDialog from '@/components/base/AppDialog.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import { requestPermissions } from '@/composables/usePermissions';
-import { useToast } from '@/composables/useToast';
+import { useRemoveWidget } from '@/composables/useRemoveWidget';
 import { useDashboardStore, type SlotRef } from '@/stores/dashboard';
-import { WIDGETS, widgetDefinition } from '@/widgets';
+import { WIDGETS, widgetDefinition, widgetName } from '@/widgets';
 
 const props = defineProps<{ target?: SlotRef }>();
 const open = defineModel<boolean>('open', { required: true });
 const dashboard = useDashboardStore();
-const toast = useToast();
+const removeWidget = useRemoveWidget();
 
 const withDefinition = <T extends { type: string }>(instance: T) => ({ instance, definition: widgetDefinition(instance.type)! });
 
@@ -70,7 +70,7 @@ const current = computed(() => {
 });
 
 const elsewhere = computed(() =>
-  dashboard.placed.filter((i) => i.id !== current.value?.instance.id).map((i) => ({ ...withDefinition(i), title: i.title || widgetDefinition(i.type)!.name }))
+  dashboard.placed.filter((i) => i.id !== current.value?.instance.id).map((i) => ({ ...withDefinition(i), title: widgetName(i) }))
 );
 
 const available = computed(() => {
@@ -95,8 +95,7 @@ const move = (id: string) => {
 
 const removeCurrent = () => {
   if (!target.value || !current.value) return;
-  const { name } = current.value.definition;
-  toast.add({ summary: `${name} removed`, action: { label: 'Undo', run: dashboard.clear(target.value) } });
+  removeWidget(target.value, current.value.instance);
   open.value = false;
 };
 </script>

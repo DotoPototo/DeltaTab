@@ -23,7 +23,7 @@ import { useGrantedPermissions, type Grant } from '@/composables/usePermissions'
 import { useToast } from '@/composables/useToast';
 import { joinList } from '@/libs/text';
 import { useDashboardStore } from '@/stores/dashboard';
-import { widgetDefinition } from '@/widgets';
+import { widgetDefinition, widgetName } from '@/widgets';
 
 const PERMISSION_TITLES: Record<string, string> = { history: 'Browsing history', topSites: 'Most visited sites' };
 
@@ -37,7 +37,7 @@ const usedBy = ({ kind, value }: Grant) => {
   const names = dashboard.placed.flatMap((instance) => {
     const definition = widgetDefinition(instance.type);
     if (!definition?.permissions?.(instance.config)[kind]?.includes(value)) return [];
-    return [instance.title?.trim() || definition.name];
+    return [widgetName(instance)];
   });
   return names.length ? `Used by ${joinList(names)}` : 'Not used by any widget';
 };

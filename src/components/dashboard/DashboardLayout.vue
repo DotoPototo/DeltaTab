@@ -21,7 +21,7 @@
               @drag-end="dragging = dropTarget = undefined"
               @settings="emit('settings', cell.widget.instance.id)"
               @change="emit('pick', cell.slot)"
-              @remove="remove(cell.slot, cell.widget.definition.name)"
+              @remove="removeWidget(cell.slot, cell.widget.instance)"
             />
             <button v-else class="empty-slot" :class="{ visible: editing }" @click="emit('pick', cell.slot)">
               <Icon icon="material-symbols:add-rounded" />
@@ -69,7 +69,7 @@ import { useMediaQuery } from '@/composables/useMediaQuery';
 import Icon from '@/components/base/AppIcon.vue';
 import LayoutGutter from '@/components/dashboard/LayoutGutter.vue';
 import WidgetFrame from '@/components/dashboard/WidgetFrame.vue';
-import { useToast } from '@/composables/useToast';
+import { useRemoveWidget } from '@/composables/useRemoveWidget';
 import { MIN_FRACTION, useDashboardStore, type SlotRef } from '@/stores/dashboard';
 import { widgetDefinition } from '@/widgets';
 import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';
@@ -81,7 +81,7 @@ const emit = defineEmits<{ settings: [id: string]; pick: [slot: SlotRef] }>();
 
 const dashboard = useDashboardStore();
 const { layout } = storeToRefs(dashboard);
-const toast = useToast();
+const removeWidget = useRemoveWidget();
 const root = useTemplateRef('root');
 const columnEls: HTMLElement[] = [];
 const dragging = ref<SlotRef>();
@@ -149,10 +149,6 @@ const drop = (event: DragEvent, target: SlotRef) => {
   event.preventDefault();
   dashboard.swap(dragging.value, target);
   dragging.value = dropTarget.value = undefined;
-};
-
-const remove = (slot: SlotRef, name: string) => {
-  toast.add({ summary: `${name} removed`, action: { label: 'Undo', run: dashboard.clear(slot) } });
 };
 </script>
 

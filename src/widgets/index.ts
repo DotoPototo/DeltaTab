@@ -1,4 +1,4 @@
-import type { AnyWidgetDefinition } from '@/widgets/types';
+import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';
 import calendar from '@/widgets/calendar';
 import clocks from '@/widgets/clocks';
 import countdown from '@/widgets/countdown';
@@ -16,3 +16,5 @@ export const WIDGETS: AnyWidgetDefinition[] = [feeds, weather, recent, github, s
 const byType = new Map(WIDGETS.map((w) => [w.type, w]));
 
 export const widgetDefinition = (type: string): AnyWidgetDefinition | undefined => byType.get(type);
+
+export const widgetName = (instance: WidgetInstance) => instance.title?.trim() || widgetDefinition(instance.type)?.name || instance.type;

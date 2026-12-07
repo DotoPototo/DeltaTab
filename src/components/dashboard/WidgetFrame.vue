@@ -42,6 +42,7 @@ import IconButton from '@/components/base/IconButton.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { usePermissions } from '@/composables/usePermissions';
 import { describeError } from '@/libs/text';
+import { widgetName } from '@/widgets';
 import { provideWidget } from '@/widgets/context';
 import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';
 
@@ -55,7 +56,7 @@ provideWidget(
 );
 
 // Every frame's buttons are on screen at once in edit mode, so each names its widget.
-const name = computed(() => props.instance.title?.trim() || props.definition.name);
+const name = computed(() => widgetName(props.instance));
 
 const spec = computed(() => props.definition.permissions?.(props.instance.config) ?? {});
 const { granted, request } = usePermissions(spec);

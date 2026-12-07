@@ -80,7 +80,7 @@ import { joinList } from '@/libs/text';
 import { dateFormat, formatTime } from '@/libs/time';
 import { PRESETS, useDashboardStore, type SlotRef } from '@/stores/dashboard';
 import { useSettingsStore } from '@/stores/settings';
-import { widgetDefinition } from '@/widgets';
+import { widgetDefinition, widgetName } from '@/widgets';
 
 const { open, toggle, openSettings } = useShell();
 const dashboard = useDashboardStore();
@@ -93,8 +93,7 @@ const mounted = ref(open.value);
 
 const hiddenWidgets = computed(() => layout.value.overflow.map((id) => dashboard.find(id)).filter((i) => !!i));
 const hiddenHint = computed(
-  () =>
-    `Not in this layout: ${joinList(hiddenWidgets.value.map((i) => i.title?.trim() || widgetDefinition(i.type)?.name || i.type))}. Add one to an empty slot to bring it back with its settings.`
+  () => `Not in this layout: ${joinList(hiddenWidgets.value.map(widgetName))}. Add one to an empty slot to bring it back with its settings.`
 );
 // Widget code is fetched while the tab is idle, so the first open finds it ready.
 requestIdleCallback(() => {
