@@ -57,8 +57,8 @@
       <Icon icon="fa-solid:chevron-down" class="handle-icon" />
     </button>
 
-    <WidgetPicker v-model:open="pickerOpen" :target="pickTarget" />
-    <WidgetSettingsDialog v-model:open="widgetSettingsOpen" :instance-id="configuringId" />
+    <WidgetPicker v-if="pickerLoaded" v-model:open="pickerOpen" :target="pickTarget" />
+    <WidgetSettingsDialog v-if="widgetSettingsLoaded" v-model:open="widgetSettingsOpen" :instance-id="configuringId" />
   </section>
 </template>
 
@@ -70,8 +70,6 @@ import Icon from '@/components/base/AppIcon.vue';
 import IconButton from '@/components/base/IconButton.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import DashboardLayout from '@/components/dashboard/DashboardLayout.vue';
-import WidgetPicker from '@/components/dashboard/WidgetPicker.vue';
-import WidgetSettingsDialog from '@/components/dashboard/WidgetSettingsDialog.vue';
 import { openModals } from '@/composables/useModals';
 import { useShell } from '@/composables/useShell';
 import { useNow } from '@/composables/useNow';
@@ -81,6 +79,7 @@ import { dateFormat, formatTime } from '@/libs/time';
 import { PRESETS, useDashboardStore, type SlotRef } from '@/stores/dashboard';
 import { useSettingsStore } from '@/stores/settings';
 import { widgetDefinition } from '@/widgets';
+import { lazy } from '@/widgets/types';
 
 const { open, toggle, openSettings } = useShell();
 const dashboard = useDashboardStore();
@@ -101,9 +100,18 @@ requestIdleCallback(() => {
   for (const instance of dashboard.placed) widgetDefinition(instance.type)?.view.prefetch();
 });
 
-// Entering edit mode is the cue that widget settings are about to be opened: fetch their code now.
+// Loaded on first use, keeping them out of the code each new tab parses.
+const WidgetPicker = lazy(() => import('@/components/dashboard/WidgetPicker.vue'));
+const WidgetSettingsDialog = lazy(() => import('@/components/dashboard/WidgetSettingsDialog.vue'));
+const pickerLoaded = ref(false);
+const widgetSettingsLoaded = ref(false);
+
+// Entering edit mode is the cue that the picker and widget settings are about to be opened: fetch their code now.
 watch(editing, (value) => {
-  if (value) for (const instance of dashboard.placed) widgetDefinition(instance.type)?.settings?.prefetch();
+  if (!value) return;
+  WidgetPicker.prefetch();
+  WidgetSettingsDialog.prefetch();
+  for (const instance of dashboard.placed) widgetDefinition(instance.type)?.settings?.prefetch();
 });
 
 watch(open, (value) => {
@@ -220,15 +228,18 @@ const date = computed(() => dateFormat({ weekday: 'long', day: 'numeric', month:
 
 const configure = toast.attempt('Couldn’t open its settings', async (id: string) => {
   // Open once the settings code is loaded (instant if preloaded), so the dialog never appears empty.
-  await widgetDefinition(dashboard.find(id)?.type ?? '')?.settings?.preload();
+  await Promise.all([WidgetSettingsDialog.preload(), widgetDefinition(dashboard.find(id)?.type ?? '')?.settings?.preload()]);
+  widgetSettingsLoaded.value = true;
   configuringId.value = id;
   widgetSettingsOpen.value = true;
 });
 
-const pick = (slot: SlotRef) => {
+const pick = toast.attempt('Couldn’t open the widget picker', async (slot: SlotRef) => {
+  await WidgetPicker.preload();
+  pickerLoaded.value = true;
   pickTarget.value = slot;
   pickerOpen.value = true;
-};
+});
 </script>
 
 <style scoped>
