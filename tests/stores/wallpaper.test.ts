@@ -5,7 +5,7 @@ import { defaultSettings } from '@/libs/settings';
 import { dateKey } from '@/libs/time';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
 import { dailyItem, libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
-import { tick } from '../helpers';
+import { stubFetch, tick } from '../helpers';
 
 mock.module('@/workers/image.worker?worker', () => ({ default: class {} }));
 mock.module('@/libs/wallpaper/idb', () => ({ idbGet: async () => new Blob() }));
@@ -42,5 +42,33 @@ describe('wallpaper store', () => {
     expect(settings.wallpaper.source).toBe('library');
     expect(store.current?.id).toBe('mine');
     expect(store.upcoming?.id).toBe('other');
+  });
+
+  test('switching to a daily source that has nothing yet keeps your image up', async () => {
+    stubFetch(() => Promise.reject(new TypeError('offline')));
+    const { settings } = useFakeSettings();
+    settings.wallpaper.source = 'library';
+    await libraryItem.setValue([record('mine')]);
+    const store = useWallpaperStore();
+    await store.init();
+    expect(store.current?.id).toBe('mine');
+
+    settings.wallpaper.source = 'bing';
+    await tick(10);
+    expect(store.current?.id).toBe('mine');
+    expect(store.url).toBeDefined();
+  });
+
+  test('removing the image on screen with nothing to replace it clears it', async () => {
+    const { settings } = useFakeSettings();
+    settings.wallpaper.source = 'library';
+    await libraryItem.setValue([record('mine')]);
+    const store = useWallpaperStore();
+    await store.init();
+
+    await libraryItem.setValue([]);
+    await tick(10);
+    expect(store.current).toBeNull();
+    expect(store.url).toBeUndefined();
   });
 });

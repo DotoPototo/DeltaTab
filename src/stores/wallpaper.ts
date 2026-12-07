@@ -125,7 +125,10 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
       wallpaper = own ?? storedDaily();
     }
     try {
-      if (!wallpaper) clear();
+      // A source with nothing yet keeps what's up; only a removed image comes down.
+      if (!wallpaper) {
+        if (current.value && !findRecord(current.value.id, library.value, daily.value)) clear();
+      }
       // Deleted while decoding: it's no longer in the library, so this recursion ends.
       else if ((await display(wallpaper)) === 'gone') return show(undefined, forceNew);
     } catch (e) {
