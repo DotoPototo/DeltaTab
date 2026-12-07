@@ -1,5 +1,5 @@
 // Bump whenever a change here or in stages/ can change picks: stored accents are then recomputed.
-export const ACCENT_VERSION = 5;
+export const ACCENT_VERSION = 6;
 
 // Every image is squeezed to this square; the thresholds assume this size.
 export const ACCENT_SAMPLE_SIZE = 140;

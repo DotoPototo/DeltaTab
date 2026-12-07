@@ -38,6 +38,9 @@ const ALPHA_MIN = 128;
 const BORDER_BAND = 0.08;
 const CENTRE_SIGMA = 0.28;
 
+// 255 rounds up to 256, past the top of a channel.
+const quantise = (v: number) => Math.min(Math.round(v / QUANT_STEP) * QUANT_STEP, 255);
+
 export interface Moments {
   sumX: number;
   sumY: number;
@@ -89,9 +92,9 @@ export const measure = ({ data, width, height }: AccentPixels): Region => {
     if (data[i + 3]! < ALPHA_MIN) continue;
     const px = (i / 4) % width;
     const py = Math.floor(i / 4 / width);
-    const qr = Math.round(data[i]! / QUANT_STEP) * QUANT_STEP;
-    const qg = Math.round(data[i + 1]! / QUANT_STEP) * QUANT_STEP;
-    const qb = Math.round(data[i + 2]! / QUANT_STEP) * QUANT_STEP;
+    const qr = quantise(data[i]!);
+    const qg = quantise(data[i + 1]!);
+    const qb = quantise(data[i + 2]!);
     const key = (qr << 16) | (qg << 8) | qb;
     const nx = (px - cx) / width;
     const ny = (py - cy) / height;

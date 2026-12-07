@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'bun:test';
+import { measure } from '@/libs/accent/measure';
 import { accentCandidates, displayColour, extractAccent, pickAccent, ACCENT_SAMPLE_SIZE } from '@/libs/accent';
 import golden from '../../fixtures/accent-golden.json';
 import { synthetic } from '../../fixtures/syntheticWallpapers';
@@ -28,6 +29,13 @@ describe('extractAccent', () => {
     const [r, g, b] = extractAccent(red).match(/\d+/g)!.map(Number) as [number, number, number];
     expect(r).toBeGreaterThan(150);
     expect(g + b).toBeLessThan(120);
+  });
+
+  test('keeps full-intensity channels within range', () => {
+    const vivid = synthetic(0);
+    for (let i = 0; i < vivid.data.length; i += 4) vivid.data.set([0, 250, 255, 255], i);
+    expect(measure(vivid).buckets.map(({ r, g, b }) => [r, g, b])).toEqual([[0, 255, 255]]);
+    for (const c of channels(extractAccent(vivid))) expect(c).toBeLessThanOrEqual(255);
   });
 });
 
