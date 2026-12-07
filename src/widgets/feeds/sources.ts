@@ -93,7 +93,14 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
       // Reddit throttles the JSON API aggressively; the Atom feed is a scoreless but reliable fallback.
       if (!(error instanceof HttpError) || ![403, 429].includes(error.status)) throw error;
       const feed = parseFeed(await fetchText(`https://www.reddit.com/r/${subs}/.rss`));
-      return feed.items.map((item) => ({ id: `reddit:${item.id}`, title: item.title, url: item.url, discussionUrl: item.url, time: item.time }));
+      // Atom ids carry the "t3_" type prefix the JSON ids lack; stripped so read state carries over.
+      return feed.items.map((item) => ({
+        id: `reddit:${item.id.replace(/^t3_/, '')}`,
+        title: item.title,
+        url: item.url,
+        discussionUrl: item.url,
+        time: item.time,
+      }));
     }
   },
 
