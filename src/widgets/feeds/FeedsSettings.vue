@@ -4,7 +4,7 @@
       <template #item="{ item }">
         <Icon :icon="KIND_ICONS[item.kind]" class="kind-icon" />
         <input v-model="item.label" class="input inline-input" aria-label="Source name" />
-        <span class="faint source-value">{{ describe(item) }}</span>
+        <span class="list-detail">{{ describe(item) }}</span>
       </template>
     </EditableList>
   </SettingsGroup>
@@ -189,18 +189,6 @@ const addFilter = () => {
 .kind-icon {
   flex-shrink: 0;
   color: var(--text-muted);
-}
-
-.inline-input {
-  max-width: 11rem;
-  padding: 0.25rem 0.5rem;
-}
-
-.source-value {
-  font-size: var(--text-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .cookies-row {

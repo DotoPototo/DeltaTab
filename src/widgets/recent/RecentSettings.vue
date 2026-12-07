@@ -9,7 +9,7 @@
     <EditableList :items="config.custom" :item-key="(c) => c.id" empty="None yet." @remove="config.custom.splice($event, 1)" @submit="add">
       <template #item="{ item }">
         <strong>{{ item.label }}</strong>
-        <code class="faint">{{ item.pattern }}</code>
+        <code class="list-detail">{{ item.pattern }}</code>
       </template>
       <template #add>
         <input v-model="label" class="input label-input" placeholder="Label" aria-label="Label" />

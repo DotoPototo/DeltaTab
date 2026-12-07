@@ -256,3 +256,18 @@ a.tile:hover,
   font-size: var(--text-xs);
   color: var(--danger);
 }
+
+/* In a settings list row: a name edited in place, and the secondary text after it. */
+.inline-input {
+  max-width: 11rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.list-detail {
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

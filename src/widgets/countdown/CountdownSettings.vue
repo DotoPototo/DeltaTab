@@ -56,11 +56,6 @@ const add = () => {
 </script>
 
 <style scoped>
-.inline-input {
-  max-width: 12rem;
-  padding: 0.3rem 0.5rem;
-}
-
 .date-input {
   max-width: 10rem;
 }

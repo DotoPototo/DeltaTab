@@ -18,7 +18,7 @@
     <EditableList :items="config.zones" :item-key="(z) => z.tz" empty="No time zones yet." @remove="config.zones.splice($event, 1)" @submit="add">
       <template #item="{ item }">
         <input v-model="item.label" class="input inline-input" aria-label="Label" />
-        <span class="faint tz">{{ item.tz }}</span>
+        <span class="list-detail">{{ item.tz }}</span>
       </template>
       <template #add>
         <input v-model="query" class="input" :list="optionsId" placeholder="Add a time zone…" aria-label="Time zone" />
@@ -60,17 +60,3 @@ const add = () => {
   query.value = '';
 };
 </script>
-
-<style scoped>
-.inline-input {
-  max-width: 12rem;
-  padding: 0.25rem 0.5rem;
-}
-
-.tz {
-  font-size: var(--text-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-</style>

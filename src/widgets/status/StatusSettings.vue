@@ -9,7 +9,7 @@
     <EditableList :items="config.custom" :item-key="(s) => s.id" empty="None yet." @remove="config.custom.splice($event, 1)" @submit="add">
       <template #item="{ item }">
         <strong>{{ item.name }}</strong>
-        <span class="faint url">{{ item.url }}</span>
+        <span class="list-detail">{{ item.url }}</span>
       </template>
       <template #add>
         <input v-model="name" class="input name-input" placeholder="Name" aria-label="Service name" />
@@ -64,12 +64,5 @@ const add = async () => {
 <style scoped>
 .name-input {
   max-width: 8rem;
-}
-
-.url {
-  font-size: var(--text-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 </style>

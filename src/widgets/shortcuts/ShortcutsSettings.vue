@@ -28,7 +28,7 @@
       <template #item="{ item }">
         <SiteIcon :url="item.url" :size="18" />
         <input v-model="item.title" class="input inline-input" aria-label="Title" />
-        <span class="faint url">{{ item.url }}</span>
+        <span class="list-detail">{{ item.url }}</span>
       </template>
       <template #add>
         <input v-model="url" class="input" placeholder="github.com" aria-label="Site address" />
@@ -68,17 +68,3 @@ const add = () => {
   }
 };
 </script>
-
-<style scoped>
-.inline-input {
-  max-width: 9rem;
-  padding: 0.25rem 0.5rem;
-}
-
-.url {
-  font-size: var(--text-xs);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-</style>
