@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import { isRecord } from '@/libs/guards';
 import { flushAll, liveValue, replaceStored, type Replacement } from '@/libs/persist';
 
 // Each section is repaired by its store when loaded, so here a backup only needs the right overall shape.
@@ -30,8 +31,6 @@ export const downloadBackup = async () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 export const parseBackup = (text: string): Backup => {
   const parsed: unknown = JSON.parse(text);

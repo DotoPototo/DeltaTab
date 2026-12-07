@@ -1,4 +1,5 @@
 import { isHexColour, textColourOn } from '@/libs/colour';
+import { isRecord } from '@/libs/guards';
 
 // localStorage is synchronous, so first-frame values are mirrored here and applied before Vue mounts.
 
@@ -18,7 +19,7 @@ const KEY = 'deltatab:boot';
 export const readBoot = (): BootCache => {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+    if (!isRecord(value)) return {};
     const { accent, ...rest } = value as BootCache;
     return isHexColour(accent) ? { ...rest, accent } : rest;
   } catch {

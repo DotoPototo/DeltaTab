@@ -1,6 +1,7 @@
 import { ref, watch, type Ref } from 'vue';
 import { browser } from 'wxt/browser';
 import { storage, type StorageItemKey } from 'wxt/utils/storage';
+import { isRecord } from '@/libs/guards';
 
 // Every write is a read-merge-write under a Web Lock shared by all tabs and the background, so two
 // contexts saving at once both keep their changes. An explicit replacement (import, reset, Undo)
@@ -24,20 +25,17 @@ export interface Persistent<T> {
 
 const RETRY_DELAY = 3000;
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
-
 const sameShape = (defaults: unknown, stored: unknown) => {
   if (defaults === null || defaults === undefined) return true;
   if (Array.isArray(defaults)) return Array.isArray(stored);
-  if (isPlainObject(defaults)) return isPlainObject(stored);
+  if (isRecord(defaults)) return isRecord(stored);
   return typeof stored === typeof defaults;
 };
 
 // A stored value of the wrong type (corrupt or hand-edited backup) falls back to the default.
 export const mergeDefaults = <T>(defaults: T, stored: unknown): T => {
   if (stored === null || stored === undefined || !sameShape(defaults, stored)) return defaults;
-  if (!isPlainObject(defaults)) return stored as T;
+  if (!isRecord(defaults)) return stored as T;
   const result: Record<string, unknown> = { ...defaults };
   for (const [key, value] of Object.entries(stored)) {
     if (key === '__proto__') continue;
@@ -48,7 +46,7 @@ export const mergeDefaults = <T>(defaults: T, stored: unknown): T => {
 
 // For union-typed fields (`'auto' | number`), where a default's type says nothing about what's valid.
 export const fillMissing = <T>(defaults: T, stored: unknown): T => {
-  if (!isPlainObject(defaults) || !isPlainObject(stored)) return (stored ?? defaults) as T;
+  if (!isRecord(defaults) || !isRecord(stored)) return (stored ?? defaults) as T;
   const result: Record<string, unknown> = { ...defaults, ...stored };
   for (const [key, value] of Object.entries(defaults)) if (key in stored) result[key] = fillMissing(value, stored[key]);
   return result as T;
@@ -62,7 +60,7 @@ export interface MergeOptions {
   entityConflict?: (merged: Entity, local: Entity, remote: Entity) => Entity[];
 }
 
-const isEntityList = (value: unknown): value is Entity[] => Array.isArray(value) && value.every((v) => isPlainObject(v) && typeof v.id === 'string');
+const isEntityList = (value: unknown): value is Entity[] => Array.isArray(value) && value.every((v) => isRecord(v) && typeof v.id === 'string');
 const isStringSet = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((v) => typeof v === 'string') && new Set(value).size === value.length;
 
@@ -87,8 +85,8 @@ const mergeEntities = (base: Entity[], local: Entity[], remote: Entity[], option
 export const merge3 = (base: unknown, local: unknown, remote: unknown, options: MergeOptions = {}): unknown => {
   if (same(local, base)) return remote;
   if (same(remote, base) || same(local, remote)) return local;
-  if (isPlainObject(local) && isPlainObject(remote)) {
-    const was = isPlainObject(base) ? base : {};
+  if (isRecord(local) && isRecord(remote)) {
+    const was = isRecord(base) ? base : {};
     const keys = new Set([...Object.keys(local), ...Object.keys(remote)]);
     return Object.fromEntries([...keys].map((key) => [key, merge3(was[key], local[key], remote[key], options)]).filter(([, value]) => value !== undefined));
   }
@@ -296,8 +294,8 @@ export const undoReplacement = async (replacement: Replacement) => {
     const [after, now] = live === undefined ? [raw, stored[storageKey(key)]] : [baseline, live];
     if (before === undefined) {
       // Back to "not stored", keeping only what changed since.
-      const kept = merge3(after, now, isPlainObject(now) ? {} : undefined);
-      changes[key] = kept === undefined || (isPlainObject(kept) && !Object.keys(kept).length) ? undefined : kept;
+      const kept = merge3(after, now, isRecord(now) ? {} : undefined);
+      changes[key] = kept === undefined || (isRecord(kept) && !Object.keys(kept).length) ? undefined : kept;
     } else changes[key] = merge3(after, now, before);
   }
   await replaceStored(changes);

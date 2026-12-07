@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue';
 import { defineStore } from 'pinia';
+import { isRecord } from '@/libs/guards';
 import { fillMissing, persistent } from '@/libs/persist';
 import { widgetDefinition } from '@/widgets';
 import type { WidgetInstance } from '@/widgets/types';
@@ -128,8 +129,6 @@ export const shiftFraction = (a: number, b: number, delta: number): [number, num
   const clamped = Math.max(MIN_FRACTION - a, Math.min(b - MIN_FRACTION, delta));
   return [a + clamped, b - clamped];
 };
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const fractionsFit = (values: unknown, count: number): values is number[] =>
   Array.isArray(values) &&

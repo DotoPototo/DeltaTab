@@ -1,3 +1,5 @@
+import { isRecord } from '@/libs/guards';
+
 // Matched by physical key (`code`), so a shortcut stays on the same keys whatever the keyboard layout.
 export interface Shortcut {
   code: string;
@@ -16,8 +18,8 @@ const MODIFIER_CODE = /^(?:(?:Control|Alt|Shift|Meta|OS)(?:Left|Right)|CapsLock|
 export const isModifier = (code: string) => MODIFIER_CODE.test(code);
 
 export const isShortcut = (value: unknown): value is Shortcut => {
-  if (typeof value !== 'object' || value === null) return false;
-  const { code, ctrl, alt, shift, meta } = value as Record<string, unknown>;
+  if (!isRecord(value)) return false;
+  const { code, ctrl, alt, shift, meta } = value;
   if (typeof code !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(code) || isModifier(code)) return false;
   if (![ctrl, alt, shift, meta].every((flag) => typeof flag === 'boolean')) return false;
   return !!(ctrl || alt || meta);
