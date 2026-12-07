@@ -31,7 +31,7 @@
           <span v-if="fresh.has(item.id)" class="feed-new" title="New since you last looked" />{{ item.title }}
         </ExternalLink>
         <div class="tile-meta">
-          <span v-if="tab === ALL" class="feed-source" :style="{ '--source': sourceColour(item.source) }">{{ item.tag ?? sourceLabel(item.source) }}</span>
+          <span v-if="tab === ALL" class="feed-source" :data-kind="sources.get(item.source)?.kind">{{ item.tag ?? sourceLabel(item.source) }}</span>
           <span v-else-if="item.tag" class="accent">{{ item.tag }}</span>
           <span class="feed-domain">{{ hostname(item.url) }}</span>
           <span v-if="item.score !== undefined" class="feed-stat feed-score tabular"><Icon icon="fa6-solid:arrow-up" />{{ formatCompact(item.score) }}</span>
@@ -62,21 +62,23 @@ import { useNow } from '@/composables/useNow';
 import { hostname } from '@/libs/text';
 import { formatAge, formatCompact } from '@/libs/time';
 import { useWidget } from '@/widgets/context';
-import type { FeedKind } from './index';
 import { markRead, readIds } from './readState';
 import { ALL, useFeeds } from './useFeeds';
-
-const KIND_COLOURS: Record<FeedKind, string> = { hn: '#ff6600', reddit: 'var(--accent)', lobsters: '#c0392b', rss: 'var(--accent)' };
 
 const { config, sources, resource, tab, tabs, items, partialErrors, fresh } = useFeeds();
 const { openSettings } = useWidget();
 const now = useNow();
 
 const sourceLabel = (key: string) => sources.value.get(key)?.label ?? '';
-const sourceColour = (key: string) => KIND_COLOURS[sources.value.get(key)?.kind ?? 'rss'];
 </script>
 
 <style scoped>
+/* The sources' own colours, not the theme's. */
+.tiles {
+  --brand-hn: #ff6600;
+  --brand-lobsters: #c0392b;
+}
+
 /* Up to a hundred items render on first open; those past the first screenful are laid out only once scrolled to. */
 .feed-item:nth-child(n + 9) {
   content-visibility: auto;
@@ -139,8 +141,16 @@ const sourceColour = (key: string) => KIND_COLOURS[sources.value.get(key)?.kind 
 }
 
 .feed-source {
-  color: color-mix(in oklab, var(--source) 75%, var(--text));
+  color: color-mix(in oklab, var(--source, var(--accent)) 75%, var(--text));
   font-weight: 600;
+}
+
+.feed-source[data-kind='hn'] {
+  --source: var(--brand-hn);
+}
+
+.feed-source[data-kind='lobsters'] {
+  --source: var(--brand-lobsters);
 }
 
 .feed-domain {
@@ -157,7 +167,7 @@ const sourceColour = (key: string) => KIND_COLOURS[sources.value.get(key)?.kind 
 }
 
 .feed-score {
-  color: #c25933;
+  color: color-mix(in oklab, var(--brand-hn) 75%, var(--text));
 }
 
 .feed-comments:hover {
