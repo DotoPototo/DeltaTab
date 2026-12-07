@@ -9,7 +9,7 @@
     >
       <AppButton size="sm" label="Add repositories" @click="openSettings" />
     </EmptyState>
-    <ul class="releases">
+    <ul v-else class="releases">
       <li
         v-for="row in rows"
         :key="row.repo"
