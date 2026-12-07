@@ -1,6 +1,6 @@
 # Delta Tab privacy policy
 
-_Last updated: 9 November 2026_
+_Last updated: 7 December 2026_
 
 Delta Tab is a browser extension that replaces your new tab page with a wallpaper, a clock and an optional dashboard of widgets. It has no account, no analytics, no advertising and no server of its own. The developer receives none of your data.
 
@@ -33,13 +33,15 @@ Delta Tab talks directly to the services below. Nothing goes through a Delta Tab
 | Feeds | Hacker News (through Algolia's search service), Reddit, Lobsters, and the feed addresses you add | a request for each feed, at the address you gave | when you add a feed (to check it works) and when the widget refreshes |
 | Service Status | the status pages you choose | a request for each page | when you add a page (to check it works) and when the widget refreshes |
 
+Built-in sources need no extra access. A feed you add from another site, or Lobsters, needs access to that one site, which the browser asks for when you add it (or when you choose "Allow access" on the widget). Delta Tab only reads the feed there; it never reads or changes the pages you visit. Status pages are read without any extra access.
+
 A feed or status address is sent exactly as you entered it. If it contains something private, such as a key in a private feed's link, that goes to the site it belongs to, and to wherever that site redirects the request.
 
 Requests carry none of your cookies, so each site sees a signed-out visitor. The one exception is a feed you add with "Send cookies" turned on, for a private feed that needs you signed in: requests for that feed carry your cookies for its site.
 
 Each service receives your IP address and browser details, as with any web request, and handles them under its own privacy policy.
 
-**Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Stopping GitHub sharing, or disconnecting GitHub, also deletes the GitHub and Release Radar data cached on this device. Browsing history and top sites use the browser's own permission prompt, and you can revoke them in the browser's extension settings.
+**Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Stopping GitHub sharing, or disconnecting GitHub, also deletes the GitHub and Release Radar data cached on this device. Browsing history, top sites and access to a feed's site use the browser's own permission prompt. Settings → Data & Privacy lists each one you've allowed and which widgets use it, and you can revoke it there or in the browser's extension settings.
 
 ## What Delta Tab never does
 
@@ -55,8 +57,8 @@ The use of information received from Chrome APIs (and the equivalent Firefox API
 ## Removing your data
 
 - **Uninstalling** the extension deletes everything it stored in your browser.
-- **Settings → Data & Privacy** lets you clear cached data, stop sharing for each feature, and reset settings.
-- **Revoking access:** history and top-sites access can be revoked in the browser's extension settings, and a GitHub token can be revoked on GitHub.
+- **Settings → Data & Privacy** lets you clear cached data, stop sharing for each feature, revoke access you've allowed, and reset settings.
+- **Revoking access:** history, top-sites and site access can be revoked in Settings → Data & Privacy or the browser's extension settings, and a GitHub token can be revoked on GitHub.
 
 ## Changes
 
