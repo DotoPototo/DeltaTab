@@ -54,10 +54,10 @@ import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
-import { dateFormat } from '@/libs/time';
+import { dateFormat, parseLocalDate } from '@/libs/time';
 import { useWidget, useWidgetConfig } from '@/widgets/context';
 import { PROGRESS_SPANS, type CountdownConfig, type ProgressSpan } from './index';
-import { parseLocalDate, spanProgress, spanRemaining, upcoming } from './progress';
+import { spanProgress, spanRemaining, upcoming } from './progress';
 
 // The year's label comes from the same clock as its progress, so a tab left open over New Year shows the new year.
 const label = (span: ProgressSpan, at: number) => ({ day: 'Today', week: 'Week', month: 'Month', year: String(new Date(at).getFullYear()) })[span];

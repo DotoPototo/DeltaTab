@@ -41,8 +41,6 @@ export const spanRemaining = (span: ProgressSpan, now: number): string => {
   return days === 1 ? '1 day left' : `${days} days left`;
 };
 
-export { parseLocalDate };
-
 // Whole calendar days until the event: 0 is today, negative is past.
 export const daysUntil = (event: Countdown, now: number) => daysBetween(now, parseLocalDate(event.date));
 

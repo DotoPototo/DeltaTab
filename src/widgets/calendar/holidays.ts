@@ -79,8 +79,6 @@ export const localeCountry = () => localeRegion() ?? '';
 // 7 Jan 2024 was a Sunday.
 export const weekdayName = (day: number) => dateFormat({ weekday: 'short' }).format(new Date(2024, 0, 7 + day));
 
-export { dateKey } from '@/libs/time';
-
 export const isoWeek = (date: Date) => {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
   d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));

@@ -50,8 +50,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import Icon from '@/components/base/AppIcon.vue';
-import { addDays, dateFormat, isSameDay } from '@/libs/time';
-import { dateKey, isoWeek, weekdayName, type Holiday } from './holidays';
+import { addDays, dateFormat, dateKey, isSameDay } from '@/libs/time';
+import { isoWeek, weekdayName, type Holiday } from './holidays';
 
 const holidayText = (holidays: Holiday[], separator = '\n') => holidays.map((h) => h.name + (h.national ? '' : ' (regional)')).join(separator);
 

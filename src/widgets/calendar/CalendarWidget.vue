@@ -32,8 +32,7 @@
 import { computed } from 'vue';
 import Icon from '@/components/base/AppIcon.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
-import { daysBetween, formatDayLabel, parseLocalDate } from '@/libs/time';
-import { dateKey } from './holidays';
+import { dateKey, daysBetween, formatDayLabel, parseLocalDate } from '@/libs/time';
 import MonthView from './MonthView.vue';
 import { useCalendar } from './useCalendar';
 
