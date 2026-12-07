@@ -1,14 +1,8 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
-import { createPinia, setActivePinia } from 'pinia';
+import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { MIN_FRACTION, defaultDashboard, reconcile, sanitiseDashboard, shiftFraction, useDashboardStore, type DashboardState } from '@/stores/dashboard';
 
 const types = (store: ReturnType<typeof useDashboardStore>) => store.state.slots.map((column) => column.map((id) => store.find(id)?.type ?? null));
-
-beforeEach(() => {
-  fakeBrowser.reset();
-  setActivePinia(createPinia());
-});
 
 describe('shiftFraction', () => {
   test('moves share between neighbours, never below the minimum', () => {

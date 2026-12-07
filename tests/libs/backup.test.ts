@@ -1,14 +1,8 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
-import { createPinia, setActivePinia } from 'pinia';
+import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createBackup, parseBackup, resetPreferences, restoreBackup } from '@/libs/backup';
 import { persistent, undoReplacement } from '@/libs/persist';
 import { useSettingsStore } from '@/stores/settings';
-
-beforeEach(() => {
-  fakeBrowser.reset();
-  setActivePinia(createPinia());
-});
 
 describe('backup', () => {
   test('round-trips settings, layout and notes but never secrets or caches', async () => {

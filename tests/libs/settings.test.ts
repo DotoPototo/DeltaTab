@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { defaultSettings, readSettings, sanitiseSettings, settingsFrom } from '@/libs/settings';
 
@@ -46,8 +46,6 @@ describe('sanitiseSettings', () => {
 });
 
 describe('readSettings', () => {
-  beforeEach(() => fakeBrowser.reset());
-
   test('reads and repairs what storage holds', async () => {
     await fakeBrowser.storage.local.set({ settings: { wallpaper: { source: 'library', dim: 2 } } });
     expect((await readSettings()).wallpaper).toMatchObject({ source: 'library', dim: 0.7 });

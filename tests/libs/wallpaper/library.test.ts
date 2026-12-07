@@ -1,5 +1,4 @@
 import { describe, test, expect, mock } from 'bun:test';
-import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { storage } from 'wxt/utils/storage';
 import { ACCENT_VERSION } from '@/libs/accent';
 import {
@@ -41,7 +40,6 @@ describe('shuffled', () => {
 
 describe('takeFromQueue', () => {
   test('never hands back the wallpaper being replaced', async () => {
-    fakeBrowser.reset();
     await storage.setItem('local:wallpaper-queue', ['b', 'c']);
     expect(await takeFromQueue(['a', 'b', 'c'], 'b')).toBe('c');
     await storage.setItem('local:wallpaper-queue', ['b']);
@@ -51,7 +49,6 @@ describe('takeFromQueue', () => {
 
 describe('saveToLibrary', () => {
   test('saving the same daily image twice keeps one copy', async () => {
-    fakeBrowser.reset();
     const daily = { id: 'daily-bing-20260101', origin: 'bing', day: '20260101' } as Wallpaper;
     blobs.set(`images/${daily.id}`, new Blob());
     blobs.set(`thumbs/${daily.id}`, new Blob());
@@ -80,7 +77,6 @@ describe('isStillCurrent', () => {
 
 describe('updateAccents and updateAnalyses', () => {
   test('an analysis never replaces a hand-picked accent, but still records the tones', async () => {
-    fakeBrowser.reset();
     await libraryItem.setValue([{ id: 'a', accent: '#111111' } as Wallpaper, { id: 'b', accent: '#222222' } as Wallpaper]);
     const tone = { mean: 0.1, high: 0.4, texture: 0.01 };
     const tones = { centre: tone, 'top-left': tone, 'top-right': tone };

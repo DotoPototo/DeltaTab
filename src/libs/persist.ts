@@ -111,6 +111,12 @@ interface Registered {
 const registry = new Map<string, Registered>();
 const pending = new Set<Promise<void>>();
 
+// For tests: forget every store, so each test starts as a fresh page would.
+export const resetPersistence = () => {
+  registry.clear();
+  pending.clear();
+};
+
 const generationsItem = storage.defineItem<Record<string, number>>('local:persist-generations', { fallback: {} });
 
 // Item definitions say `local:settings`; storage itself says `settings`.

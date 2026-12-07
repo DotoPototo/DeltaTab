@@ -1,12 +1,10 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
+import { describe, test, expect } from 'bun:test';
 import { nextTick } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { allReady, fillMissing, merge3, mergeDefaults, persistent } from '@/libs/persist';
 
 const defaults = () => ({ theme: 'glass', nested: { a: 1, b: 2 }, list: [1, 2] });
 const read = async (key: string): Promise<any> => (await fakeBrowser.storage.local.get(key))[key];
-
-beforeEach(() => fakeBrowser.reset());
 
 describe('mergeDefaults', () => {
   test('fills missing nested keys', () => {

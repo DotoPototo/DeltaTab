@@ -47,7 +47,6 @@ describe('wikimediaImageUrl', () => {
 
 describe('refreshDaily', () => {
   test('asks the provider at most once per interval while it has an image', async () => {
-    fakeBrowser.reset();
     // Bing still on yesterday: the image is outdated by the local calendar but not by Bing's.
     const yesterday = { id: 'daily-bing-x', origin: 'bing', day: '20000101' } as Wallpaper;
     await dailyItem.setValue({ bing: yesterday });
@@ -67,7 +66,6 @@ describe('refreshDaily', () => {
   });
 
   test('retries a failed download after a minute rather than half an hour', async () => {
-    fakeBrowser.reset();
     const yesterday = { id: 'daily-bing-x', origin: 'bing', day: '20000101' } as Wallpaper;
     await dailyItem.setValue({ bing: yesterday });
     const realFetch = globalThis.fetch;

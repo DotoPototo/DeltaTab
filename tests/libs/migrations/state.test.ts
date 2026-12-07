@@ -110,7 +110,6 @@ describe('dashboardFromLegacy', () => {
 
 describe('migrateLegacyState', () => {
   test('imports notes over a stored scratchpad that has no pads', async () => {
-    fakeBrowser.reset();
     await fakeBrowser.storage.local.set({ scratchpad: { active: 'x' } });
     localStorage.setItem('userdata', JSON.stringify({ notes: [{ id: 'n1', title: 'Ideas', content: 'Build things' }] }));
     await migrateLegacyState();

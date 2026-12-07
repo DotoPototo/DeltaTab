@@ -61,7 +61,12 @@ if (typeof navigator !== 'undefined' && !navigator.locks) {
   Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
 }
 
-// Each test starts as a fresh page would, with no stores created.
+// Each test starts as a fresh page would: empty storage, and no stores loaded or registered.
 const { beforeEach } = await import('bun:test');
 const { createPinia, setActivePinia } = await import('pinia');
-beforeEach(() => setActivePinia(createPinia()));
+const { resetPersistence } = await import('@/libs/persist');
+beforeEach(() => {
+  fakeBrowser.reset();
+  resetPersistence();
+  setActivePinia(createPinia());
+});

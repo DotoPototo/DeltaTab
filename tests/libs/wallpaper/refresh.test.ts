@@ -1,5 +1,4 @@
-import { describe, test, expect, beforeEach } from 'bun:test';
-import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { describe, test, expect } from 'bun:test';
 import { ACCENT_VERSION } from '@/libs/accent';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 import { refreshStaleAnalysesOnce } from '@/libs/wallpaper/refresh';
@@ -13,8 +12,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const result = (accent: string) => ({ accent, tones: TONES });
 
 describe('refreshStaleAnalysesOnce', () => {
-  beforeEach(() => fakeBrowser.reset());
-
   test('an image that fails to decode is skipped; the others are saved', async () => {
     await libraryItem.setValue([stale('a'), stale('broken'), stale('c')]);
     const analyse = async (id: string) => {

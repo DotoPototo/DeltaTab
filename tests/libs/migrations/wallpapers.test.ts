@@ -1,4 +1,4 @@
-import { describe, test, expect, beforeEach, spyOn } from 'bun:test';
+import { describe, test, expect, spyOn } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { migrateLegacyWallpapers } from '@/libs/migrations/wallpapers';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
@@ -6,8 +6,6 @@ import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const failing = () => Promise.reject(new Error('out of memory'));
 const local = () => fakeBrowser.storage.local.get(null) as Promise<Record<string, unknown>>;
-
-beforeEach(() => fakeBrowser.reset());
 
 describe('migrateLegacyWallpapers', () => {
   test('a failed conversion keeps the original to retry', async () => {

@@ -1,7 +1,6 @@
 import { describe, test, expect, mock, afterAll } from 'bun:test';
 import { ref } from 'vue';
-import { createPinia, defineStore, setActivePinia } from 'pinia';
-import { fakeBrowser } from 'wxt/testing/fake-browser';
+import { defineStore } from 'pinia';
 import { defaultSettings } from '@/libs/settings';
 import { dateKey } from '@/libs/time';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
@@ -20,11 +19,7 @@ Object.assign(globalThis, {
   screen: { width: 1920, height: 1080 },
   window: { devicePixelRatio: 1 },
 });
-afterAll(() => {
-  // The store's storage watchers outlive the test.
-  fakeBrowser.reset();
-  Object.assign(globalThis, saved);
-});
+afterAll(() => Object.assign(globalThis, saved));
 
 // Registered under the real store's id, so persisted settings (and their global registry) stay out of it.
 const useFakeSettings = defineStore('settings', () => ({ settings: ref(defaultSettings()) }));
@@ -34,8 +29,6 @@ const record = (id: string, extra: Partial<Wallpaper> = {}) => ({ id, origin: 'u
 
 describe('wallpaper store', () => {
   test('showing one of your images while a daily source is chosen switches to yours and keeps it', async () => {
-    fakeBrowser.reset();
-    setActivePinia(createPinia());
     const { settings } = useFakeSettings();
     const [mine, other] = [record('mine'), record('other')];
     await libraryItem.setValue([mine, other]);

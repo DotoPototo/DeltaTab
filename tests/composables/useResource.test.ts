@@ -30,7 +30,6 @@ describe('useResource lifecycle', () => {
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
   test('a fetch started for A is not cached after the key goes A → B → A', async () => {
-    fakeBrowser.reset();
     const config = ref('A');
     const pending: { promise: Promise<string>; resolve: (v: string) => void }[] = [];
     const scope = effectScope();
@@ -66,7 +65,6 @@ describe('useResource lifecycle', () => {
   });
 
   test('fetches once another tab holding the lock goes away without writing', async () => {
-    fakeBrowser.reset();
     const otherTab = deferred<void>();
     const held = navigator.locks.request('resource:closed', () => otherTab.promise);
     const scope = effectScope();
@@ -82,7 +80,6 @@ describe('useResource lifecycle', () => {
   });
 
   test('a resource disposed while hydrating never starts watching', async () => {
-    fakeBrowser.reset();
     const scope = effectScope();
     const resource = scope.run(() => useResource({ key: 'K', fetcher: () => new Promise<number>(() => {}), ttl: MINUTE }))!;
     scope.stop(); // before the cache read resolves
@@ -93,7 +90,6 @@ describe('useResource lifecycle', () => {
   });
 
   test('a resource disposed mid-fetch never fetches again or writes its cache', async () => {
-    fakeBrowser.reset();
     const calls: { resolve: (v: number) => void }[] = [];
     const scope = effectScope();
     scope.run(() =>
@@ -126,7 +122,6 @@ describe('useResources', () => {
   };
 
   test('adding an item fetches only that one; removing one stops it', async () => {
-    fakeBrowser.reset();
     const items = ref(['a', 'b']);
     const fetched: string[] = [];
     const scope = effectScope();
@@ -158,7 +153,6 @@ describe('useResources', () => {
   });
 
   test('reports an error only when every item failed', async () => {
-    fakeBrowser.reset();
     const failing = ref(['bad']);
     const scope = effectScope();
     const resources = scope.run(() =>
