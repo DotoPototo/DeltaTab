@@ -11,7 +11,7 @@
           :class="{ refreshing: resource.loading }"
           size="sm"
           icon="material-symbols:refresh-rounded"
-          :label="updatedLabel"
+          :label="refreshLabel"
           :spinning="resource.loading"
           @click="resource.refresh()"
         />
@@ -20,7 +20,7 @@
           class="card-settings"
           size="sm"
           icon="material-symbols:tune-rounded"
-          label="Widget settings"
+          :label="`${cardTitle} settings`"
           @pointerenter="widget.definition.settings.prefetch()"
           @focus="widget.definition.settings.prefetch()"
           @click="widget.openSettings()"
@@ -78,7 +78,10 @@ const now = useNow();
 const cardTitle = computed(() => widget.instance.title?.trim() || props.title || widget.definition.name);
 const loading = computed(() => !!(props.pending || props.resource?.pending));
 const neverLoaded = computed(() => !!props.resource?.error && !props.resource.updatedAt);
-const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · updated ${formatRelative(props.resource.updatedAt, now.value)}` : 'Refresh'));
+const refreshLabel = computed(() => {
+  const label = `Refresh ${cardTitle.value}`;
+  return props.resource?.updatedAt ? `${label} · updated ${formatRelative(props.resource.updatedAt, now.value)}` : label;
+});
 </script>
 
 <style scoped>
