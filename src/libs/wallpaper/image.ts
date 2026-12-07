@@ -26,8 +26,10 @@ export const RESOLUTIONS: Record<Exclude<ImageResolution, 'auto' | 'original'>, 
 export const DEFAULT_RESOLUTION: ImageResolution = 'auto';
 export const DEFAULT_QUALITY = 0.9;
 
+export const aspectOf = ({ width, height }: { width: number; height: number }) => width / height;
+
 export const storageOptions = (resolution: ImageResolution, quality: number, display: { width: number; height: number }): ProcessOptions => {
-  const viewAspect = display.width / display.height;
+  const viewAspect = aspectOf(display);
   if (resolution === 'original') return { maxWidth: Infinity, maxHeight: Infinity, viewAspect, quality, keepOriginal: true };
   const { width, height } = resolution === 'auto' ? display : RESOLUTIONS[resolution];
   return { maxWidth: width, maxHeight: height, viewAspect, quality };

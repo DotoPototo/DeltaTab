@@ -1,4 +1,4 @@
-import { analyseBitmap, type Analysis } from '@/libs/wallpaper/image';
+import { analyseBitmap, aspectOf, type Analysis } from '@/libs/wallpaper/image';
 import { dailyItem, displayItem, getImage, libraryItem, needsAnalysis, updateAnalyses, type Wallpaper } from '@/libs/wallpaper/library';
 
 const SAVE_EVERY = 8;
@@ -17,7 +17,7 @@ const analyseStored = async (id: string) => {
   if (!image) return undefined;
   const bitmap = await createImageBitmap(image);
   try {
-    return analyseBitmap(bitmap, display.width / display.height);
+    return analyseBitmap(bitmap, aspectOf(display));
   } finally {
     bitmap.close();
   }
