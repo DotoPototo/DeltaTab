@@ -111,13 +111,7 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
 .start-clock > :deep(*),
 .start-clock::before,
 .start-glances :deep(.glance) {
-  animation: start-fade var(--entrance) var(--entrance-ease) backwards;
-}
-
-@keyframes start-fade {
-  from {
-    opacity: 0;
-  }
+  animation: fade-in var(--entrance) var(--entrance-ease) backwards;
 }
 
 .start-panel {

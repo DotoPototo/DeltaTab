@@ -216,10 +216,4 @@ const onBackdropClick = (event: MouseEvent) => {
     transform: translateY(8px) scale(0.98);
   }
 }
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
 </style>
