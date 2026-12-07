@@ -38,10 +38,12 @@ import { computed, ref } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { requestPermissions } from '@/composables/usePermissions';
-import { DATA_FEATURES, hasConsent } from '@/libs/dataConsent';
+import { useToast } from '@/composables/useToast';
+import { DATA_FEATURES, clearSharedData, hasConsent } from '@/libs/dataConsent';
 import { secrets } from '@/libs/secrets';
 import { NEW_TOKEN_URL } from './api';
 
+const toast = useToast();
 const token = computed(() => secrets.state.value.github);
 const shared = computed(() => hasConsent('github'));
 const draft = ref('');
@@ -52,7 +54,10 @@ const connect = () => {
   draft.value = '';
 };
 
-const disconnect = () => (secrets.state.value.github = '');
+const disconnect = toast.attempt('Couldn’t clear cached GitHub data', async () => {
+  secrets.state.value.github = '';
+  await clearSharedData('github');
+});
 
 const open = () => window.open(NEW_TOKEN_URL, '_blank', 'noopener');
 </script>

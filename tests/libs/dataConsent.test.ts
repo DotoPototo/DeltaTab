@@ -1,4 +1,5 @@
 import { describe, test, expect } from 'bun:test';
+import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { hasConsent, ready, requestConsent, revokeConsent } from '@/libs/dataConsent';
 
 // Browsers without built-in data consent, such as Chrome.
@@ -24,5 +25,15 @@ describe('data consent', () => {
     expect(hasConsent('github')).toBe(false);
     expect(hasConsent('weather')).toBe(true);
     await revokeConsent('weather');
+  });
+
+  test('withdrawing GitHub sharing purges what was fetched with the token', async () => {
+    await ready;
+    await requestConsent('github');
+    await fakeBrowser.storage.local.set({ 'cache:github:a': {}, 'cache:releases:b': {}, 'cache:weather:c': {} });
+    await revokeConsent('github');
+    const left = Object.keys(await fakeBrowser.storage.local.get(null));
+    expect(left).toContain('cache:weather:c');
+    expect(left.filter((key) => /^cache:(github|releases):/.test(key))).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { ref } from 'vue';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
+import { clearCache } from '@/composables/useResource';
 
 // Consent is per feature. Firefox 140+ also has built-in consent by data category
 // (`data_collection_permissions`), so there a feature needs both.
@@ -8,7 +9,15 @@ export type DataFeature = 'weather' | 'calendar' | 'github';
 
 type DataCategory = 'locationInfo' | 'searchTerms' | 'authenticationInfo';
 
-export const DATA_FEATURES: Record<DataFeature, { title: string; detail: string; categories: DataCategory[] }> = {
+interface DataFeatureInfo {
+  title: string;
+  detail: string;
+  categories: DataCategory[];
+  // Cached responses fetched with what was shared, purged when sharing stops.
+  caches?: string[];
+}
+
+export const DATA_FEATURES: Record<DataFeature, DataFeatureInfo> = {
   weather: {
     title: 'Weather',
     detail: 'Sends the place you choose, and what you type when searching for it, to Open-Meteo for its forecast.',
@@ -23,6 +32,7 @@ export const DATA_FEATURES: Record<DataFeature, { title: string; detail: string;
     title: 'GitHub',
     detail: 'Sends your access token to GitHub, and only GitHub, to read your pull requests and notifications (Release Radar uses it for private repos).',
     categories: ['authenticationInfo'],
+    caches: ['github:', 'releases:'],
   },
 };
 
@@ -93,9 +103,15 @@ export const requestConsent = (feature: DataFeature, also?: { permissions?: stri
   });
 };
 
+export const clearSharedData = async (feature: DataFeature) => {
+  const { caches } = DATA_FEATURES[feature];
+  if (caches) await clearCache(...caches);
+};
+
 // Firefox's category grant is left alone: categories are shared, so removing one could undo
 // another feature's grant, and the per-feature record already stops the sending.
 export const revokeConsent = async (feature: DataFeature) => {
   await update((features) => features.filter((f) => f !== feature));
   await refresh();
+  await clearSharedData(feature);
 };

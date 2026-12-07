@@ -39,7 +39,7 @@ Requests carry none of your cookies, so each site sees a signed-out visitor. The
 
 Each service receives your IP address and browser details, as with any web request, and handles them under its own privacy policy.
 
-**Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Browsing history and top sites use the browser's own permission prompt, and you can revoke them in the browser's extension settings.
+**Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Stopping GitHub sharing, or disconnecting GitHub, also deletes the GitHub and Release Radar data cached on this device. Browsing history and top sites use the browser's own permission prompt, and you can revoke them in the browser's extension settings.
 
 ## What Delta Tab never does
 

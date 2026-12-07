@@ -163,7 +163,11 @@ export const cacheStats = async () => {
   return { count: entries.length, bytes: entries.reduce((sum, [, value]) => sum + encoder.encode(JSON.stringify(value)).length, 0) };
 };
 
-export const clearCache = async () => browser.storage.local.remove(await cacheKeys());
+// Everything, or only the entries whose resource key starts with one of `prefixes`.
+export const clearCache = async (...prefixes: string[]) => {
+  const keys = (await cacheKeys()).filter((key) => !prefixes.length || prefixes.some((prefix) => key.startsWith(CACHE_PREFIX + prefix)));
+  if (keys.length) await browser.storage.local.remove(keys);
+};
 
 export const pruneCache = async (maxAge: number) => {
   const now = Date.now();
