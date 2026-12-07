@@ -13,12 +13,12 @@
       <li
         v-for="row in rows"
         :key="row.repo"
-        class="release"
+        class="release link-row"
         :class="{ fresh: row.shown && now - row.shown.publishedAt < FRESH, unchecked: row.shown && row.error }"
       >
         <ExternalLink
           :href="row.shown?.url"
-          class="release-main"
+          class="release-main link-row-main"
           :title="row.shown && row.error ? `Couldn’t check for newer releases: ${row.error}` : undefined"
         >
           <MonogramIcon :text="ownerName(row.repo)" :size="18" />
@@ -58,7 +58,6 @@ const now = useNow();
 }
 
 .release {
-  position: relative;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -76,23 +75,6 @@ const now = useNow();
   align-items: center;
   gap: 0.55rem;
   min-width: 0;
-}
-
-/* The whole row opens the release; the prerelease badge, above this, opens its own. */
-a.release-main::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-a.release-main:focus-visible {
-  outline: none;
-}
-
-a.release-main:focus-visible::after {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-  border-radius: var(--radius-xs);
 }
 
 .release-repo {
@@ -116,8 +98,6 @@ a.release-main:focus-visible::after {
 }
 
 .release-pre {
-  position: relative;
-  z-index: 1;
   background: transparent;
   border: 1px dashed var(--border-strong);
   color: var(--text-muted);

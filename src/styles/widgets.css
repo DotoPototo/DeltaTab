@@ -75,3 +75,29 @@ a.tile:hover,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A row that opens as a whole: its main link stretches over it, and any other control in it sits on top. */
+.link-row {
+  position: relative;
+}
+
+a.link-row-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+a.link-row-main:focus-visible {
+  outline: none;
+}
+
+a.link-row-main:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.link-row :is(a, button):not(.link-row-main) {
+  position: relative;
+  z-index: 1;
+}

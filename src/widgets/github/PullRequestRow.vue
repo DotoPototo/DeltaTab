@@ -1,7 +1,7 @@
 <template>
-  <li class="pr" :class="{ draft: pr.draft }">
+  <li class="pr link-row" :class="{ draft: pr.draft }">
     <span class="pr-checks" :class="checkClass" :title="checkLabel" role="img" :aria-label="checkLabel" />
-    <ExternalLink :href="pr.url" class="pr-body">
+    <ExternalLink :href="pr.url" class="pr-body link-row-main">
       <span class="pr-title">{{ pr.title }}</span>
       <span class="pr-meta">
         {{ pr.repo }}#{{ pr.number }}<template v-if="showAuthor && pr.author"> · {{ pr.author }}</template> · {{ formatAge(pr.updatedAt, now) }}
@@ -101,7 +101,7 @@ const badge = computed(() => {
   white-space: nowrap;
 }
 
-.pr-body:hover .pr-title {
+.pr:hover .pr-title {
   color: var(--accent-strong);
 }
 
