@@ -103,7 +103,8 @@ const KIND_OPTIONS: { value: FeedKind; label: string; icon: IconName }[] = [
 
 const DEFAULT_VALUE: Record<FeedKind, string> = { hn: 'front_page', reddit: '', lobsters: 'hottest', rss: '' };
 
-const kind = ref<FeedKind>('reddit');
+// Hacker News is in every new widget already, so its default would only say "already added".
+const kind = ref<FeedKind>('rss');
 const value = ref('');
 const sendCookies = ref(false);
 const adding = ref(false);

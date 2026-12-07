@@ -47,7 +47,8 @@ const isSource = (value: unknown): value is FeedSource => hasStrings<FeedSource>
 export const source = (kind: FeedKind, value: string, label: string): FeedSource => ({ id: crypto.randomUUID(), kind, value, label });
 
 const defaults = (): FeedsConfig => ({
-  sources: [source('hn', 'front_page', 'Hacker News'), source('reddit', 'programming+technology', 'Reddit')],
+  // Reddit needs the user's sign-in, so it's never a default.
+  sources: [source('hn', 'front_page', 'Hacker News')],
   filters: [],
   limit: 30,
   density: 'comfortable',
