@@ -63,6 +63,5 @@ const add = () => {
 
 .date-input {
   max-width: 10rem;
-  color-scheme: dark;
 }
 </style>
