@@ -26,26 +26,29 @@
     />
 
     <ol v-else class="tiles" :class="{ compact: config.density === 'compact' }">
-      <li v-for="item in items" :key="item.id" class="tile feed-item" :class="{ read: readIds.has(item.id) }">
-        <ExternalLink :href="item.url" class="tile-title feed-title" @click="markRead(item.id)" @auxclick.middle="markRead(item.id)">
+      <li v-for="item in items" :key="item.id" class="tile link-row feed-item" :class="{ read: readIds.has(item.id) }">
+        <ExternalLink :href="opens(item)" class="tile-title link-row-main feed-title" @click="markRead(item.id)" @auxclick.middle="markRead(item.id)">
           <span v-if="fresh.has(item.id)" class="feed-new" title="New since you last looked" />{{ item.title }}
         </ExternalLink>
         <div class="tile-meta">
           <span v-if="tab === ALL" class="feed-source" :data-kind="sources.get(item.source)?.kind">{{ item.tag ?? sourceLabel(item.source) }}</span>
           <span v-else-if="item.tag" class="accent">{{ item.tag }}</span>
-          <span class="feed-domain">{{ hostname(item.url) }}</span>
+          <ExternalLink
+            v-if="opens(item) !== item.url"
+            :href="item.url"
+            class="feed-domain"
+            :title="`Open the article on ${hostname(item.url)}`"
+            @click="markRead(item.id)"
+            @auxclick.middle="markRead(item.id)"
+            >{{ hostname(item.url) }}</ExternalLink
+          >
+          <span v-else class="feed-domain">{{ hostname(item.url) }}</span>
           <span v-if="item.score !== undefined" class="feed-stat feed-score tabular"
             ><Icon icon="material-symbols:arrow-upward-rounded" />{{ formatCompact(item.score) }}</span
           >
-          <ExternalLink
-            v-if="item.discussionUrl && item.comments !== undefined"
-            :href="item.discussionUrl"
-            class="feed-stat feed-comments tabular"
-            @click="markRead(item.id)"
-            @auxclick.middle="markRead(item.id)"
+          <span v-if="item.comments !== undefined" class="feed-stat tabular"
+            ><Icon icon="material-symbols:mode-comment-rounded" />{{ formatCompact(item.comments) }}</span
           >
-            <Icon icon="material-symbols:mode-comment-rounded" />{{ formatCompact(item.comments) }}
-          </ExternalLink>
           <span v-if="item.time" class="feed-stat feed-time tabular"><Icon icon="material-symbols:schedule-rounded" />{{ formatAge(item.time, now) }}</span>
         </div>
       </li>
@@ -65,6 +68,7 @@ import { hostname } from '@/libs/text';
 import { formatAge, formatCompact } from '@/libs/time';
 import { useWidget } from '@/widgets/context';
 import { markRead, readIds } from './readState';
+import type { FeedItem } from './sources';
 import { ALL, useFeeds } from './useFeeds';
 
 const { config, sources, resource, tab, tabs, items, partialErrors, fresh } = useFeeds();
@@ -72,6 +76,8 @@ const { openSettings } = useWidget();
 const now = useNow();
 
 const sourceLabel = (key: string) => sources.value.get(key)?.label ?? '';
+// Stories from Hacker News, Reddit and Lobsters open at their discussion; a feed's own posts open the post itself.
+const opens = (item: FeedItem) => (sources.value.get(item.source)?.kind === 'rss' ? item.url : (item.discussionUrl ?? item.url));
 </script>
 
 <style scoped>
@@ -172,8 +178,9 @@ const sourceLabel = (key: string) => sources.value.get(key)?.label ?? '';
   color: color-mix(in oklab, var(--brand-hn) 75%, var(--text));
 }
 
-.feed-comments:hover {
+a.feed-domain:hover {
   color: var(--accent);
+  text-decoration: underline;
 }
 
 .feed-time {
