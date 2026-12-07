@@ -1,6 +1,6 @@
 <template>
   <SettingsGroup title="Account">
-    <TokenField />
+    <GitHubTokenField />
   </SettingsGroup>
 
   <SettingsGroup title="Show">
@@ -17,9 +17,9 @@
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
+import GitHubTokenField from '@/components/settings/GitHubTokenField.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import type { GitHubConfig } from './index';
-import TokenField from './TokenField.vue';
 
 const config = useWidgetConfig<GitHubConfig>();
 </script>

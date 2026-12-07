@@ -19,7 +19,7 @@
   </SettingsGroup>
 
   <SettingsGroup title="GitHub access" description="Optional. Without a token GitHub allows 60 requests an hour, plenty for a dozen repos.">
-    <TokenField />
+    <GitHubTokenField />
   </SettingsGroup>
 </template>
 
@@ -31,8 +31,8 @@ import MonogramIcon from '@/components/base/MonogramIcon.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
+import GitHubTokenField from '@/components/settings/GitHubTokenField.vue';
 import { useWidgetConfig } from '@/widgets/context';
-import TokenField from '@/widgets/github/TokenField.vue';
 import { ownerName, parseRepo } from './api';
 import type { ReleasesConfig } from './index';
 

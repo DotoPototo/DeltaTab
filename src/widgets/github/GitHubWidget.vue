@@ -15,7 +15,7 @@
 
     <div v-if="!token" class="setup">
       <EmptyState compact icon="fa6-brands:github" title="Connect GitHub" text="See PRs waiting on your review and the CI status of your own." />
-      <TokenField />
+      <GitHubTokenField />
     </div>
 
     <PullRequestLists v-else-if="summary" :summary="summary" :show-reviews="config.showReviews" :show-mine="config.showMine" />
@@ -28,11 +28,11 @@ import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
 import ExternalLink from '@/components/base/ExternalLink.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
+import GitHubTokenField from '@/components/settings/GitHubTokenField.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import { NOTIFICATION_PAGE } from './api';
 import type { GitHubConfig } from './index';
 import PullRequestLists from './PullRequestLists.vue';
-import TokenField from './TokenField.vue';
 import { useGitHub } from './useGitHub';
 
 const config = useWidgetConfig<GitHubConfig>();
