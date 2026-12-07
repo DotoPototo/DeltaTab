@@ -1,4 +1,4 @@
-import { describe, test, expect } from 'bun:test';
+import { describe, test, expect, setSystemTime } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { refreshDaily, wikimediaImageUrl } from '@/libs/wallpaper/daily';
 import { dailyItem, type Wallpaper } from '@/libs/wallpaper/library';
@@ -62,6 +62,32 @@ describe('refreshDaily', () => {
       expect(await refreshDaily('bing')).toEqual(yesterday);
       expect(calls).toBe(1);
     } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  test('retries a failed download after a minute rather than half an hour', async () => {
+    fakeBrowser.reset();
+    const yesterday = { id: 'daily-bing-x', origin: 'bing', day: '20000101' } as Wallpaper;
+    await dailyItem.setValue({ bing: yesterday });
+    const realFetch = globalThis.fetch;
+    let calls = 0;
+    globalThis.fetch = (async () => {
+      calls++;
+      return Response.json({ images: [{ startdate: '20000102', urlbase: '/x', title: '', copyright: '', copyrightlink: '' }] });
+    }) as unknown as typeof fetch;
+    const process = async () => {
+      throw new Error('Download failed');
+    };
+    try {
+      await expect(refreshDaily('bing', process)).rejects.toThrow('Download failed');
+      expect(await refreshDaily('bing', process)).toEqual(yesterday);
+      expect(calls).toBe(2);
+      setSystemTime(Date.now() + 61_000);
+      await expect(refreshDaily('bing', process)).rejects.toThrow('Download failed');
+      expect(calls).toBe(4);
+    } finally {
+      setSystemTime();
       globalThis.fetch = realFetch;
     }
   });

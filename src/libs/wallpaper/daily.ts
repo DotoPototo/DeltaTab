@@ -61,7 +61,10 @@ export const isOutdated = (wallpaper: Wallpaper, source: DailySource) => !wallpa
 
 // Bing's day can trail the local date for hours; without a throttle every new tab would ask again.
 const CHECK_INTERVAL = 30 * MINUTE;
+// A failed check is retried sooner, but not by every tab while offline.
+const RETRY_INTERVAL = MINUTE;
 const checkedItem = storage.defineItem<Partial<Record<DailySource, number>>>('local:wallpapers-daily-checked', { fallback: {} });
+const markChecked = async (source: DailySource, at: number) => checkedItem.setValue({ ...(await checkedItem.getValue()), [source]: at });
 
 const PROVIDERS: Record<DailySource, (targetWidth: number) => Promise<DailyImage>> = {
   async bing() {
@@ -95,6 +98,23 @@ const PROVIDERS: Record<DailySource, (targetWidth: number) => Promise<DailyImage
 
 export const DAILY_SOURCES = Object.keys(PROVIDERS) as DailySource[];
 
+const latest = async (source: DailySource, current: Wallpaper | undefined, process: typeof processImage) => {
+  const [display, settings] = await Promise.all([displayItem.getValue(), readSettings()]);
+  const options = storageOptions(settings.wallpaper.resolution, settings.wallpaper.quality, display);
+  const meta = await PROVIDERS[source](Math.min(options.maxWidth, 3840));
+  if (current?.day === meta.day) return current;
+
+  const processed = await process(await fetchBlob(meta.url, { timeout: MINUTE }), options);
+  const wallpaper = toWallpaper(`daily-${source}-${meta.day}`, processed, source, {
+    day: meta.day,
+    title: meta.title,
+    credit: meta.credit,
+    link: meta.link,
+  });
+  await setDaily(source, wallpaper, processed);
+  return wallpaper;
+};
+
 // Concurrent callers (tabs, the background alarm) collapse onto one run via a Web Lock.
 export const refreshDaily = (source: DailySource, process: typeof processImage = processImage): Promise<Wallpaper | undefined> =>
   navigator.locks.request(`daily:${source}`, async () => {
@@ -102,20 +122,11 @@ export const refreshDaily = (source: DailySource, process: typeof processImage =
     const checked = await checkedItem.getValue();
     if (current && Date.now() - (checked[source] ?? 0) < CHECK_INTERVAL) return current;
 
-    const [display, settings] = await Promise.all([displayItem.getValue(), readSettings()]);
-    const options = storageOptions(settings.wallpaper.resolution, settings.wallpaper.quality, display);
-    const meta = await PROVIDERS[source](Math.min(options.maxWidth, 3840));
-    await checkedItem.setValue({ ...(await checkedItem.getValue()), [source]: Date.now() });
-    if (current?.day === meta.day) return current;
-
-    const processed = await process(await fetchBlob(meta.url, { timeout: MINUTE }), options);
-    const wallpaper = toWallpaper(`daily-${source}-${meta.day}`, processed, source, {
-      day: meta.day,
-      title: meta.title,
-      credit: meta.credit,
-      link: meta.link,
+    const wallpaper = await latest(source, current, process).catch(async (error: unknown) => {
+      await markChecked(source, Date.now() - CHECK_INTERVAL + RETRY_INTERVAL);
+      throw error;
     });
-    await setDaily(source, wallpaper, processed);
-    await sweepOrphans();
+    await markChecked(source, Date.now());
+    if (wallpaper !== current) await sweepOrphans();
     return wallpaper;
   });
