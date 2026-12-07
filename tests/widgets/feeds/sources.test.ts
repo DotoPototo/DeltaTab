@@ -22,7 +22,7 @@ describe('cookies', () => {
       ...feeds.defaults(),
       sources: [
         { ...rss, sendCookies: true },
-        { ...rss, id: 'b', sendCookies: 'yes' as unknown as boolean },
+        { ...rss, id: 'b', value: 'https://b.dev/feed', sendCookies: 'yes' as unknown as boolean },
       ],
     });
     expect(sanitised.sources.map((s) => s.sendCookies)).toEqual([true, undefined]);

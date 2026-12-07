@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings, isString } from '@/widgets/types';
 
@@ -25,7 +26,7 @@ export default defineWidget<ShortcutsConfig>({
   defaults,
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, pinned: c.pinned.filter(hasStrings<Shortcut>('url', 'title')), hidden: c.hidden.filter(isString) };
+    return { ...c, pinned: uniqueBy(c.pinned.filter(hasStrings<Shortcut>('url', 'title')), (s) => s.url), hidden: uniqueBy(c.hidden.filter(isString)) };
   },
   view: lazy(() => import('./ShortcutsWidget.vue')),
   settings: lazy(() => import('./ShortcutsSettings.vue')),

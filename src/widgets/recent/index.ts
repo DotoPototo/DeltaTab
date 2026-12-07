@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings, isString } from '@/widgets/types';
 import type { CustomRecipe } from './recipes';
@@ -20,7 +21,11 @@ export default defineWidget<RecentConfig>({
   defaults,
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, disabled: c.disabled.filter(isString), custom: c.custom.filter(hasStrings<CustomRecipe>('id', 'label', 'pattern')) };
+    return {
+      ...c,
+      disabled: uniqueBy(c.disabled.filter(isString)),
+      custom: uniqueBy(c.custom.filter(hasStrings<CustomRecipe>('id', 'label', 'pattern')), (r) => r.id),
+    };
   },
   view: lazy(() => import('./RecentWidget.vue')),
   settings: lazy(() => import('./RecentSettings.vue')),

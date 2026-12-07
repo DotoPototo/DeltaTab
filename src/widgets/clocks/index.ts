@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings } from '@/widgets/types';
 
@@ -30,7 +31,7 @@ export default defineWidget<ClocksConfig>({
   defaults,
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, zones: c.zones.filter(hasStrings<ClockZone>('tz', 'label')) };
+    return { ...c, zones: uniqueBy(c.zones.filter(hasStrings<ClockZone>('tz', 'label')), (z) => z.tz) };
   },
   view: lazy(() => import('./ClocksWidget.vue')),
   settings: lazy(() => import('./ClocksSettings.vue')),

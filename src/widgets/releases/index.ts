@@ -1,6 +1,7 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
-import { defineWidget } from '@/widgets/types';
+import { defineWidget, isString } from '@/widgets/types';
 import { parseRepo } from './api';
 
 export interface ReleasesConfig {
@@ -19,7 +20,7 @@ export default defineWidget<ReleasesConfig>({
   // Repos go into GitHub API paths as they are.
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, repos: c.repos.filter((r) => typeof r === 'string' && parseRepo(r) === r) };
+    return { ...c, repos: uniqueBy(c.repos.filter((r) => isString(r) && parseRepo(r) === r)) };
   },
   view: lazy(() => import('./ReleasesWidget.vue')),
   settings: lazy(() => import('./ReleasesSettings.vue')),

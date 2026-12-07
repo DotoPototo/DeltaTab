@@ -1,5 +1,6 @@
 import { originsFor } from '@/composables/usePermissions';
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings, isString } from '@/widgets/types';
 
@@ -60,11 +61,11 @@ export default defineWidget<FeedsConfig>({
   // Site access is worked out from each source, so a malformed one would break the whole card.
   sanitise: ({ sources, ...config }) => {
     const c = mergeDefaults(defaults(), config);
-    const valid = Array.isArray(sources) ? sources.filter(isSource) : [];
+    const valid = uniqueBy(uniqueBy(Array.isArray(sources) ? sources.filter(isSource) : [], sourceKey), (s) => s.id);
     return {
       ...c,
       sources: valid.map(({ sendCookies, ...s }) => ({ ...s, ...(sendCookies === true && { sendCookies }) })),
-      filters: c.filters.filter(isString),
+      filters: uniqueBy(c.filters.filter(isString)),
     };
   },
   view: lazy(() => import('./FeedsWidget.vue')),

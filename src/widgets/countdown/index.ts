@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings } from '@/widgets/types';
 
@@ -31,8 +32,8 @@ export default defineWidget<CountdownConfig>({
     const c = mergeDefaults(defaults(), config);
     return {
       ...c,
-      progress: c.progress.filter((span) => PROGRESS_SPANS.includes(span)),
-      events: c.events.filter(hasStrings<Countdown>('id', 'label', 'date')),
+      progress: uniqueBy(c.progress.filter((span) => PROGRESS_SPANS.includes(span))),
+      events: uniqueBy(c.events.filter(hasStrings<Countdown>('id', 'label', 'date')), (e) => e.id),
     };
   },
   view: lazy(() => import('./CountdownWidget.vue')),

@@ -1,6 +1,8 @@
 import { computed, ref } from 'vue';
 import { defineStore, storeToRefs } from 'pinia';
+import { uniqueBy } from '@/libs/list';
 import { persistent } from '@/libs/persist';
+import { hasStrings } from '@/widgets/types';
 
 export interface Pad {
   id: string;
@@ -23,11 +25,8 @@ export const createPad = (content = ''): Pad => ({ id: crypto.randomUUID(), cont
 // Copied into each default (keeping its id): the state edits whatever object it's given.
 const welcome = createPad(WELCOME);
 
-const isPad = (value: unknown): value is Pad =>
-  typeof value === 'object' && value !== null && 'id' in value && typeof value.id === 'string' && 'content' in value && typeof value.content === 'string';
-
 const sanitiseScratchpad = (state: ScratchpadState): ScratchpadState => {
-  const pads = state.pads.filter(isPad);
+  const pads = uniqueBy(state.pads.filter(hasStrings<Pad>('id', 'content')), (p) => p.id);
   return { pads: pads.length ? pads : [createPad()], active: state.active };
 };
 

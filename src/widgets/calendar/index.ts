@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget } from '@/widgets/types';
 
@@ -25,7 +26,7 @@ export default defineWidget<CalendarConfig>({
   sanitise: ({ weekStart, weekend, ...config }) => ({
     ...mergeDefaults(defaults(), config),
     weekStart: weekStart === 'auto' || isDay(weekStart) ? weekStart : 'auto',
-    weekend: weekend === 'auto' || (Array.isArray(weekend) && weekend.every(isDay)) ? weekend : 'auto',
+    weekend: Array.isArray(weekend) && weekend.every(isDay) ? uniqueBy(weekend) : 'auto',
   }),
   // Holidays need the country sent to date.nager.at; with holidays off, nothing leaves the device.
   permissions: (config) => (config.country ? { consent: 'calendar' } : {}),

@@ -16,6 +16,14 @@ describe('usePads', () => {
     expect(usePads().active.value!.id).toBe(pad.id);
   });
 
+  test('stored pads lose malformed entries and repeated ids', async () => {
+    const pad = { id: 'a', content: 'first', updatedAt: 1 };
+    await fakeBrowser.storage.local.set({ scratchpad: { pads: [pad, null, { id: 'b' }, { ...pad, content: 'second' }], active: 'a' } });
+    const { state, ready } = usePads();
+    await ready;
+    expect(state.value.pads).toEqual([pad]);
+  });
+
   test('editing the welcome pad leaves the defaults untouched', async () => {
     const { state, ready, update } = usePads();
     await ready;

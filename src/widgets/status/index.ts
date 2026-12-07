@@ -1,4 +1,5 @@
 import { lazy } from '@/libs/lazy';
+import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings, isString } from '@/widgets/types';
 import type { StatusService } from './services';
@@ -18,7 +19,11 @@ export default defineWidget<StatusConfig>({
   defaults,
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, services: c.services.filter(isString), custom: c.custom.filter(hasStrings<StatusService>('id', 'name', 'url')) };
+    return {
+      ...c,
+      services: uniqueBy(c.services.filter(isString)),
+      custom: uniqueBy(c.custom.filter(hasStrings<StatusService>('id', 'name', 'url')), (s) => s.id),
+    };
   },
   view: lazy(() => import('./StatusWidget.vue')),
   settings: lazy(() => import('./StatusSettings.vue')),
