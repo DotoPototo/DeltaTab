@@ -86,7 +86,7 @@ const removeAll = toast.attempt('Couldn’t remove the wallpapers', async () => 
   const removed = [...library.value];
   const ok = await confirm({
     title: 'Remove all wallpapers?',
-    message: `This deletes ${plural(removed.length, 'uploaded image')} from this device.`,
+    message: `This deletes ${plural(removed.length, 'wallpaper')} from this device.`,
     confirmLabel: 'Remove all',
     danger: true,
   });
