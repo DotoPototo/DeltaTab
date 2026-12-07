@@ -40,7 +40,7 @@ jobs:
         run: bun run build && bun run build:firefox
 
       - name: Lint Firefox build
-        run: bunx addons-linter dist/firefox-mv2
+        run: bun run lint:firefox
 
       - name: Build preview
         run: bun run preview:build
