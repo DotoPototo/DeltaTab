@@ -1,13 +1,15 @@
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { ACCENT_VERSION } from '@/libs/accent';
+import type { Rotation } from '@/libs/settings';
 import { MINUTE, isSameDay } from '@/libs/time';
 import { idbDelete, idbGet, idbKeys, idbPut } from '@/libs/wallpaper/idb';
 import type { Analysis, ProcessedImage } from '@/libs/wallpaper/image';
 import { TONE_VERSION, type Tones } from '@/libs/wallpaper/tone';
 
-export type DailySource = 'bing' | 'wikimedia';
-export type WallpaperSource = 'library' | DailySource;
+export const WALLPAPER_SOURCES = ['bing', 'wikimedia', 'library'] as const;
+export type WallpaperSource = (typeof WALLPAPER_SOURCES)[number];
+export type DailySource = Exclude<WallpaperSource, 'library'>;
 
 export interface Wallpaper {
   id: string;
@@ -57,7 +59,7 @@ export const UNDO_WINDOW = 15_000;
 // Far beyond the toast, so a toast held open by hovering can't outlive the data it would restore.
 export const REMOVED_RETENTION = 5 * MINUTE;
 
-export const isStillCurrent = (rotate: 'tab' | 'hour' | 'day', at: number, now = Date.now()) => {
+export const isStillCurrent = (rotate: Rotation, at: number, now = Date.now()) => {
   if (rotate === 'tab') return false;
   const shown = new Date(at);
   const current = new Date(now);

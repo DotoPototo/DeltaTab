@@ -3,7 +3,7 @@ import { isHexColour } from '@/libs/colour';
 import { mergeDefaults } from '@/libs/persist';
 import { DEFAULT_DASHBOARD_SHORTCUT, sanitiseShortcut, type Shortcut } from '@/libs/shortcut';
 import { DEFAULT_QUALITY, DEFAULT_RESOLUTION, RESOLUTIONS, type ImageResolution } from '@/libs/wallpaper/image';
-import type { WallpaperSource } from '@/libs/wallpaper/library';
+import { WALLPAPER_SOURCES, type WallpaperSource } from '@/libs/wallpaper/library';
 
 // No Pinia here, so the background worker shares one definition with the pages.
 
@@ -24,15 +24,34 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]['id'];
 
+export const ACCENT_SOURCES = ['wallpaper', 'custom'] as const;
+export type AccentSource = (typeof ACCENT_SOURCES)[number];
+
+export const ROTATIONS = ['tab', 'hour', 'day'] as const;
+export type Rotation = (typeof ROTATIONS)[number];
+
+export const CLOCK_FORMATS = ['auto', '12', '24'] as const;
+export type ClockFormat = (typeof CLOCK_FORMATS)[number];
+
+export const CLOCK_SIZES = ['sm', 'md', 'lg'] as const;
+export type ClockSize = (typeof CLOCK_SIZES)[number];
+
+export const CLOCK_WEIGHTS = ['bold', 'light'] as const;
+export type ClockWeight = (typeof CLOCK_WEIGHTS)[number];
+
+export const CLOCK_PLACEMENTS = ['centre', 'top-left', 'top-right'] as const;
+export type ClockPlacement = (typeof CLOCK_PLACEMENTS)[number];
+
 // How far the clock is set apart from the wallpaper.
-export type Contrast = 'subtle' | 'auto' | 'strong';
-export type ClockSize = 'sm' | 'md' | 'lg';
-export type ClockWeight = 'bold' | 'light';
-export type ClockPlacement = 'centre' | 'top-left' | 'top-right';
+export const CONTRASTS = ['subtle', 'auto', 'strong'] as const;
+export type Contrast = (typeof CONTRASTS)[number];
+
+export const UNITS = ['auto', 'metric', 'imperial'] as const;
+export type Units = (typeof UNITS)[number];
 
 export interface Settings {
   theme: ThemeId;
-  accent: { source: 'wallpaper' | 'custom'; custom: string };
+  accent: { source: AccentSource; custom: string };
   wallpaper: {
     source: WallpaperSource;
     // 0 to 0.7
@@ -42,9 +61,9 @@ export interface Settings {
     resolution: ImageResolution;
     // 0.5 to 1
     quality: number;
-    rotate: 'tab' | 'hour' | 'day';
+    rotate: Rotation;
   };
-  clock: { format: 'auto' | '12' | '24'; seconds: boolean };
+  clock: { format: ClockFormat; seconds: boolean };
   start: {
     clock: boolean;
     clockSize: ClockSize;
@@ -55,7 +74,7 @@ export interface Settings {
     glances: boolean;
     credit: boolean;
   };
-  units: 'auto' | 'metric' | 'imperial';
+  units: Units;
   openDashboard: boolean;
   dashboardShortcut: Shortcut;
   openLinksInNewTab: boolean;
@@ -87,27 +106,27 @@ export const sanitiseSettings = (settings: Settings): Settings => {
       d.theme
     ),
     accent: {
-      source: oneOf(accent.source, ['wallpaper', 'custom'], d.accent.source),
+      source: oneOf(accent.source, ACCENT_SOURCES, d.accent.source),
       custom: isHexColour(accent.custom) ? accent.custom : d.accent.custom,
     },
     wallpaper: {
       ...wallpaper,
-      source: oneOf(wallpaper.source, ['bing', 'wikimedia', 'library'], d.wallpaper.source),
+      source: oneOf(wallpaper.source, WALLPAPER_SOURCES, d.wallpaper.source),
       dim: clamp(wallpaper.dim, 0, 0.7, d.wallpaper.dim),
       blur: clamp(wallpaper.blur, 0, 30, d.wallpaper.blur),
-      rotate: oneOf(wallpaper.rotate, ['tab', 'hour', 'day'], d.wallpaper.rotate),
+      rotate: oneOf(wallpaper.rotate, ROTATIONS, d.wallpaper.rotate),
       resolution: oneOf(wallpaper.resolution, ['auto', 'original', ...(Object.keys(RESOLUTIONS) as ImageResolution[])], d.wallpaper.resolution),
       quality: clamp(wallpaper.quality, 0.5, 1, d.wallpaper.quality),
     },
-    clock: { ...clock, format: oneOf(clock.format, ['auto', '12', '24'], d.clock.format) },
+    clock: { ...clock, format: oneOf(clock.format, CLOCK_FORMATS, d.clock.format) },
     start: {
       ...start,
-      clockSize: oneOf(start.clockSize, ['sm', 'md', 'lg'], d.start.clockSize),
-      clockWeight: oneOf(start.clockWeight, ['bold', 'light'], d.start.clockWeight),
-      clockPlacement: oneOf(start.clockPlacement, ['centre', 'top-left', 'top-right'], d.start.clockPlacement),
-      contrast: oneOf(start.contrast, ['subtle', 'auto', 'strong'], d.start.contrast),
+      clockSize: oneOf(start.clockSize, CLOCK_SIZES, d.start.clockSize),
+      clockWeight: oneOf(start.clockWeight, CLOCK_WEIGHTS, d.start.clockWeight),
+      clockPlacement: oneOf(start.clockPlacement, CLOCK_PLACEMENTS, d.start.clockPlacement),
+      contrast: oneOf(start.contrast, CONTRASTS, d.start.contrast),
     },
-    units: oneOf(settings.units, ['auto', 'metric', 'imperial'], d.units),
+    units: oneOf(settings.units, UNITS, d.units),
     dashboardShortcut: sanitiseShortcut(settings.dashboardShortcut, d.dashboardShortcut),
   };
 };

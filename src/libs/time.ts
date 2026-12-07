@@ -1,3 +1,5 @@
+import type { ClockFormat } from '@/libs/settings';
+
 export const SECOND = 1000;
 export const MINUTE = 60 * SECOND;
 export const HOUR = 60 * MINUTE;
@@ -75,7 +77,7 @@ export const userLocale = (): Intl.Locale | undefined => {
 
 export const localeRegion = (): string | undefined => userLocale()?.maximize().region;
 
-export const uses12Hour = (format: 'auto' | '12' | '24'): boolean => {
+export const uses12Hour = (format: ClockFormat): boolean => {
   if (format !== 'auto') return format === '12';
   return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ?? false;
 };
