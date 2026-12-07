@@ -17,13 +17,14 @@
 
       <ul class="details">
         <li>
-          <Icon icon="fa6-solid:temperature-half" /><span>Feels like</span><strong class="tabular">{{ round(forecast.current.feels) }}°</strong>
+          <Icon icon="material-symbols:thermometer-rounded" /><span>Feels like</span><strong class="tabular">{{ round(forecast.current.feels) }}°</strong>
         </li>
         <li>
-          <Icon icon="fa6-solid:wind" /><span>Wind</span><strong class="tabular">{{ round(forecast.current.wind) }} {{ forecast.units.wind }}</strong>
+          <Icon icon="material-symbols:air-rounded" /><span>Wind</span
+          ><strong class="tabular">{{ round(forecast.current.wind) }} {{ forecast.units.wind }}</strong>
         </li>
         <li>
-          <Icon icon="fa6-solid:droplet" /><span>Humidity</span><strong class="tabular">{{ forecast.current.humidity }}%</strong>
+          <Icon icon="material-symbols:water-drop-rounded" /><span>Humidity</span><strong class="tabular">{{ forecast.current.humidity }}%</strong>
         </li>
         <li v-if="sunEvent">
           <Icon :icon="sunEvent.icon" /><span>{{ sunEvent.label }}</span
@@ -32,7 +33,7 @@
       </ul>
 
       <section class="chart">
-        <p v-if="rain" class="rain-alert"><Icon icon="fa6-solid:umbrella" />{{ rain }}</p>
+        <p v-if="rain" class="rain-alert"><Icon icon="material-symbols:umbrella-rounded" />{{ rain }}</p>
         <HourlyChart v-if="hours.length > 1" :hours="hours" :hour12="hour12" :time-zone="forecast.timezone" class="chart-body" />
       </section>
 
@@ -53,7 +54,7 @@
             <span>{{ round(day.max) }}°</span>
             <span class="day-min">{{ round(day.min) }}°</span>
           </span>
-          <span v-if="day.precip >= 30" class="day-rain tabular"><Icon icon="fa6-solid:droplet" />{{ day.precip }}%</span>
+          <span v-if="day.precip >= 30" class="day-rain tabular"><Icon icon="material-symbols:water-drop-rounded" />{{ day.precip }}%</span>
         </li>
       </ol>
     </div>
@@ -97,7 +98,11 @@ const sunEvent = computed(() => {
   const event = nextSunEvent(days.value, now.value);
   if (!event) return undefined;
   const sunset = event.kind === 'sunset';
-  return { icon: sunset ? ('fa6-solid:moon' as const) : ('fa6-solid:sun' as const), label: sunset ? 'Sunset' : 'Sunrise', time: timeOf(event.time) };
+  return {
+    icon: sunset ? ('material-symbols:bedtime-rounded' as const) : ('material-symbols:sunny-rounded' as const),
+    label: sunset ? 'Sunset' : 'Sunrise',
+    time: timeOf(event.time),
+  };
 });
 
 const upcomingHours = computed(() => hours.value.filter((_, i) => i > 0 && i % 3 === 0).slice(0, 8));

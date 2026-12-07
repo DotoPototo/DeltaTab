@@ -1,7 +1,7 @@
 <template>
   <div class="calendar">
     <div class="calendar-header">
-      <button class="nav-btn" aria-label="Previous month" @click="go(-1)"><Icon icon="fa6-solid:chevron-left" /></button>
+      <button class="nav-btn" aria-label="Previous month" @click="go(-1)"><Icon icon="material-symbols:arrow-back-ios-new-rounded" /></button>
       <button
         class="month-year"
         :class="{ clickable: offset !== 0 }"
@@ -11,7 +11,7 @@
       >
         {{ title }}
       </button>
-      <button class="nav-btn" aria-label="Next month" @click="go(1)"><Icon icon="fa6-solid:chevron-right" /></button>
+      <button class="nav-btn" aria-label="Next month" @click="go(1)"><Icon icon="material-symbols:arrow-forward-ios-rounded" /></button>
     </div>
     <div class="calendar-grid-wrapper">
       <Transition :name="direction > 0 ? 'slide-left' : 'slide-right'">

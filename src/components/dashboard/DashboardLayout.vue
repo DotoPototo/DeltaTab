@@ -24,7 +24,7 @@
               @remove="remove(cell.slot, cell.widget.definition.name)"
             />
             <button v-else class="empty-slot" :class="{ visible: editing }" @click="emit('pick', cell.slot)">
-              <Icon icon="fa6-solid:plus" />
+              <Icon icon="material-symbols:add-rounded" />
               <span>Add widget</span>
             </button>
           </div>
@@ -219,6 +219,10 @@ const remove = (slot: SlotRef, name: string) => {
     opacity var(--duration),
     border-color var(--duration),
     color var(--duration);
+}
+
+.empty-slot svg {
+  font-size: 1.4em;
 }
 
 .empty-slot.visible,

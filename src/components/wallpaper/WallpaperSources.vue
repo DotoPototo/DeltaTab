@@ -34,7 +34,7 @@ import type { Wallpaper, WallpaperSource } from '@/libs/wallpaper/library';
 import { useWallpaperStore } from '@/stores/wallpaper';
 
 const SOURCES: { value: WallpaperSource; label: string; description: string; icon: IconName }[] = [
-  { value: 'wikimedia', label: 'Wikimedia', description: 'Picture of the day', icon: 'material-symbols:public' },
+  { value: 'wikimedia', label: 'Wikimedia', description: 'Picture of the day', icon: 'material-symbols:public-rounded' },
   { value: 'bing', label: 'Bing', description: 'Photo of the day', icon: 'material-symbols:image-outline-rounded' },
   { value: 'library', label: 'Yours', description: 'Your own images', icon: 'material-symbols:wallpaper-rounded' },
 ];

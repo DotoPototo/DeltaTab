@@ -12,7 +12,7 @@
     <div v-else class="clocks" :class="`style-${config.style}`">
       <ul class="zones">
         <li v-for="row in rows" :key="row.tz" class="zone" :class="{ night: row.night }">
-          <Icon :icon="row.night ? 'fa6-solid:moon' : 'fa6-solid:sun'" class="zone-icon" />
+          <Icon :icon="row.night ? 'material-symbols:bedtime-rounded' : 'material-symbols:sunny-rounded'" class="zone-icon" />
           <svg class="zone-face" viewBox="0 0 100 100" aria-hidden="true">
             <circle class="face" cx="50" cy="50" r="46" />
             <line

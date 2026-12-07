@@ -30,7 +30,7 @@
             <span class="tile-meta">
               <span class="accent">{{ item.kind }}</span>
               <span v-if="item.project">{{ item.project }}</span>
-              <span class="item-age tabular"><Icon icon="fa6-solid:clock" />{{ formatAge(item.lastVisit, now) }}</span>
+              <span class="item-age tabular"><Icon icon="material-symbols:schedule-rounded" />{{ formatAge(item.lastVisit, now) }}</span>
             </span>
           </ExternalLink>
         </li>

@@ -17,7 +17,7 @@
     </div>
 
     <div v-if="editing" class="frame-edit">
-      <Icon icon="material-symbols:drag-indicator" class="frame-grip" />
+      <Icon icon="material-symbols:drag-indicator-rounded" class="frame-grip" />
       <span class="frame-name" :title="name">{{ name }}</span>
       <div class="frame-actions">
         <IconButton icon="material-symbols:swap-horiz-rounded" :label="`Change or move ${name}`" @click="emit('change')" />

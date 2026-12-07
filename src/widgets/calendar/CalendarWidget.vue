@@ -16,7 +16,7 @@
         <button type="button" class="link-btn" @click="failed.refresh()">Retry</button>
       </p>
       <p v-if="nextHoliday" class="next fade-in">
-        <Icon icon="fa6-solid:star" class="next-icon" />
+        <Icon icon="material-symbols:kid-star-rounded" class="next-icon" />
         <span class="next-label">{{ nextHoliday.days === 0 ? 'Today' : 'Next' }}</span>
         <span class="next-name">{{ nextHoliday.name }}</span>
         <span class="next-when tabular">{{ nextHoliday.when }}</span>

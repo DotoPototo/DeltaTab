@@ -27,7 +27,7 @@ export default defineWidget<ClocksConfig>({
   type: 'clocks',
   name: 'World Clocks',
   description: 'Time across your team’s time zones, with day/night at a glance.',
-  icon: 'material-symbols:public',
+  icon: 'material-symbols:public-rounded',
   defaults,
   sanitise: (config) => {
     const c = mergeDefaults(defaults(), config);

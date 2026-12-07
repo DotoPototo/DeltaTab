@@ -33,8 +33,8 @@
           </template>
           <template v-else>
             <IconButton ref="editButton" icon="material-symbols:edit-outline-rounded" label="Edit layout" placement="bottom" @click="dashboard.beginEdit" />
-            <IconButton icon="fa-solid:cog" label="Settings" placement="bottom" @click="openSettings()" />
-            <IconButton icon="fa-solid:chevron-up" label="Close (Esc)" placement="bottom" @click="toggle" />
+            <IconButton icon="material-symbols:settings-outline-rounded" label="Settings" placement="bottom" @click="openSettings()" />
+            <IconButton icon="material-symbols:close-rounded" label="Close (Esc)" placement="bottom" @click="toggle" />
           </template>
         </div>
       </header>
@@ -54,7 +54,7 @@
       @pointerdown="startDrag"
       @click="onHandleClick"
     >
-      <Icon icon="fa-solid:chevron-down" class="handle-icon" />
+      <Icon icon="material-symbols:expand-more-rounded" class="handle-icon" />
     </button>
 
     <WidgetPicker v-if="pickerLoaded" v-model:open="pickerOpen" :target="pickTarget" />
@@ -306,7 +306,7 @@ const pick = toast.attempt('Couldn’t open the widget picker', async (slot: Slo
   height: var(--dashboard-handle);
   border-bottom: 2px solid var(--accent);
   color: var(--accent);
-  font-size: 1.1rem;
+  font-size: 2rem;
   cursor: grab;
   transition:
     border-color 0.6s var(--ease-in-out),

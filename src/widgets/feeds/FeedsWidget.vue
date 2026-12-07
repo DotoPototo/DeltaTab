@@ -34,7 +34,9 @@
           <span v-if="tab === ALL" class="feed-source" :data-kind="sources.get(item.source)?.kind">{{ item.tag ?? sourceLabel(item.source) }}</span>
           <span v-else-if="item.tag" class="accent">{{ item.tag }}</span>
           <span class="feed-domain">{{ hostname(item.url) }}</span>
-          <span v-if="item.score !== undefined" class="feed-stat feed-score tabular"><Icon icon="fa6-solid:arrow-up" />{{ formatCompact(item.score) }}</span>
+          <span v-if="item.score !== undefined" class="feed-stat feed-score tabular"
+            ><Icon icon="material-symbols:arrow-upward-rounded" />{{ formatCompact(item.score) }}</span
+          >
           <ExternalLink
             v-if="item.discussionUrl && item.comments !== undefined"
             :href="item.discussionUrl"
@@ -42,9 +44,9 @@
             @click="markRead(item.id)"
             @auxclick.middle="markRead(item.id)"
           >
-            <Icon icon="fa6-solid:comment" />{{ formatCompact(item.comments) }}
+            <Icon icon="material-symbols:mode-comment-rounded" />{{ formatCompact(item.comments) }}
           </ExternalLink>
-          <span v-if="item.time" class="feed-stat feed-time tabular"><Icon icon="fa6-solid:clock" />{{ formatAge(item.time, now) }}</span>
+          <span v-if="item.time" class="feed-stat feed-time tabular"><Icon icon="material-symbols:schedule-rounded" />{{ formatAge(item.time, now) }}</span>
         </div>
       </li>
     </ol>
