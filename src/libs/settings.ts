@@ -87,7 +87,7 @@ export const defaultSettings = (): Settings => ({
   units: 'auto',
   openDashboard: false,
   dashboardShortcut: { ...DEFAULT_DASHBOARD_SHORTCUT },
-  openLinksInNewTab: false,
+  openLinksInNewTab: true,
 });
 
 const oneOf = <V extends string>(value: V, allowed: readonly V[], fallback: V): V => (allowed.includes(value) ? value : fallback);
