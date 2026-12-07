@@ -4,6 +4,7 @@ import {
   HOUR,
   MINUTE,
   addDays,
+  dateKey,
   formatAge,
   formatDayLabel,
   formatRelative,
@@ -65,6 +66,10 @@ describe('day helpers', () => {
 
   test('addDays crosses month boundaries', () => {
     expect(addDays(new Date(2026, 9, 31), 1).getMonth()).toBe(10);
+  });
+
+  test('dateKey pads and uses local dates', () => {
+    expect(dateKey(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 
   test('isSameDay', () => {

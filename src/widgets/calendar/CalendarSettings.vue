@@ -47,8 +47,9 @@ import { useResource } from '@/composables/useResource';
 import { hasConsent } from '@/libs/dataConsent';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
-import { fetchCountries, localeCountry, weekdayName, weekendDays } from './holidays';
+import { fetchCountries, localeCountry } from './holidays';
 import type { CalendarConfig } from './index';
+import { weekdayName, weekendDays } from './week';
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0];
 

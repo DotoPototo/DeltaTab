@@ -4,8 +4,9 @@ import { useResource } from '@/composables/useResource';
 import { hasConsent } from '@/libs/dataConsent';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
-import { fetchHolidays, holidayYears, holidaysByDate, localeCountry, localeFirstDay, weekendDays } from './holidays';
+import { fetchHolidays, holidayYears, holidaysByDate, localeCountry } from './holidays';
 import type { CalendarConfig } from './index';
+import { localeFirstDay, weekendDays } from './week';
 
 export const useCalendar = () => {
   const config = useWidgetConfig<CalendarConfig>();
