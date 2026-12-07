@@ -101,21 +101,26 @@ export const merge3 = (base: unknown, local: unknown, remote: unknown, options: 
 
 const withLock = <R>(name: string, fn: () => Promise<R>): Promise<R> => navigator.locks.request(name, fn) as Promise<R>;
 
+interface Registered {
+  flush: () => Promise<void>;
+  live: () => unknown;
+  adopt: (value: unknown, generation: number) => unknown;
+}
+
+// Loaded stores by storage key, and reads still in progress.
+const registry = new Map<string, Registered>();
 const pending = new Set<Promise<void>>();
-const flushers = new Set<() => Promise<void>>();
-const liveValues = new Map<string, () => unknown>();
-const adopters = new Map<string, (value: unknown, generation: number) => unknown>();
 
 const generationsItem = storage.defineItem<Record<string, number>>('local:persist-generations', { fallback: {} });
 
 // Item definitions say `local:settings`; storage itself says `settings`.
 const storageKey = (key: string) => key.replace(/^local:/, '');
 
-export const liveValue = (key: string): unknown => liveValues.get(storageKey(key))?.();
+export const liveValue = (key: string): unknown => registry.get(storageKey(key))?.live();
 
 export const allReady = () => Promise.all(pending).then(() => undefined);
 
-export const flushAll = () => Promise.all([...flushers].map((f) => f())).then(() => undefined);
+export const flushAll = () => Promise.all([...registry.values()].map(({ flush }) => flush())).then(() => undefined);
 
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
@@ -222,9 +227,11 @@ export const persistent = <T>(key: StorageItemKey, defaults: () => T, options: P
       // replaceStored may have adopted it directly meanwhile; adopting twice would regenerate random default ids.
       if (next > generation) adopt(value, next);
     });
-    flushers.add(flush);
-    liveValues.set(storageKey(key), () => JSON.parse(JSON.stringify(state.value)));
-    adopters.set(storageKey(key), (value, next) => adopt((value ?? null) as T | null, next));
+    registry.set(storageKey(key), {
+      flush,
+      live: () => JSON.parse(JSON.stringify(state.value)),
+      adopt: (value, next) => adopt((value ?? null) as T | null, next),
+    });
     loaded.value = true;
   });
   pending.add(ready);
@@ -275,7 +282,7 @@ export const replaceStored = async (changes: Record<string, unknown>): Promise<R
       return next;
     });
     for (const key of changed) {
-      const adopted = adopters.get(storageKey(key))?.(changes[key], bumped[storageKey(key)]!);
+      const adopted = registry.get(storageKey(key))?.adopt(changes[key], bumped[storageKey(key)]!);
       if (adopted !== undefined) replacement[key]!.baseline = adopted;
     }
     return replacement;
