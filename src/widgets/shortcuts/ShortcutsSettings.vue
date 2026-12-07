@@ -35,6 +35,7 @@
         <AppButton type="submit" icon="material-symbols:add-rounded" label="Pin" :disabled="!url.trim()" />
       </template>
     </EditableList>
+    <p v-if="error" class="form-error settings-pad">{{ error }}</p>
   </SettingsGroup>
 </template>
 
@@ -47,21 +48,23 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import SiteIcon from '@/components/base/SiteIcon.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import { siteName, toHttpsUrl } from '@/libs/text';
+import { describeError, siteName, toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import type { ShortcutsConfig } from './index';
 
 const config = useWidgetConfig<ShortcutsConfig>();
 const url = ref('');
+const error = ref<string>();
 
 const add = () => {
-  const input = url.value.trim();
+  error.value = undefined;
   try {
-    const href = toHttpsUrl(input, { keepHttp: true }).toString();
-    if (!config.value.pinned.some((s) => s.url === href)) config.value.pinned.push({ url: href, title: siteName(href) });
+    const href = toHttpsUrl(url.value, { keepHttp: true }).toString();
+    if (config.value.pinned.some((s) => s.url === href)) throw new Error('That site is already pinned');
+    config.value.pinned.push({ url: href, title: siteName(href) });
     url.value = '';
-  } catch {
-    // Invalid URL: leave the input for the user to fix.
+  } catch (e) {
+    error.value = describeError(e);
   }
 };
 </script>
