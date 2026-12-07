@@ -9,17 +9,8 @@
     </SettingsRow>
     <SettingsRow v-if="!useWallpaper" v-slot="{ label }" title="Colour" stacked>
       <div class="accent-picker" role="group" v-bind="label">
-        <button
-          v-for="colour in SWATCHES"
-          :key="colour"
-          class="swatch"
-          :class="{ active: settings.accent.custom.toLowerCase() === colour }"
-          :style="{ background: colour }"
-          :aria-label="describeColour(colour)"
-          :aria-pressed="settings.accent.custom.toLowerCase() === colour"
-          @click="settings.accent.custom = colour"
-        />
-        <label class="custom" :class="{ active: !SWATCHES.includes(settings.accent.custom.toLowerCase()) }" title="Custom colour">
+        <ColourSwatches v-model="custom" :colours="SWATCHES" label="Preset colours" />
+        <label class="custom" :class="{ active: !SWATCHES.includes(custom) }" title="Custom colour">
           <input v-model="settings.accent.custom" type="color" aria-label="Custom colour" />
         </label>
         <input
@@ -42,16 +33,21 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import ColourSwatches from '@/components/base/ColourSwatches.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import ThemePicker from '@/components/settings/ThemePicker.vue';
-import { describeColour } from '@/libs/accent';
 import { parseHexColour } from '@/libs/colour';
 import { useSettingsStore } from '@/stores/settings';
 
 const SWATCHES = ['#c75782', '#bb5dbb', '#7158ca', '#4f54e8', '#458da5', '#718c4d', '#af9346', '#d0783c', '#a54545'];
 
 const { settings } = storeToRefs(useSettingsStore());
+
+const custom = computed({
+  get: () => settings.value.accent.custom.toLowerCase(),
+  set: (colour: string) => (settings.value.accent.custom = colour),
+});
 
 const useWallpaper = computed({
   get: () => settings.value.accent.source === 'wallpaper',
@@ -75,21 +71,20 @@ const setHex = (event: Event) => {
   gap: 0.55rem;
 }
 
-.swatch,
 .custom {
   position: relative;
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 50%;
+  background: conic-gradient(#f44, #fd4, #4f8, #4cf, #84f, #f4c, #f44);
+  cursor: pointer;
   transition: transform var(--duration-fast);
 }
 
-.swatch:hover,
 .custom:hover {
   transform: scale(1.1);
 }
 
-.swatch.active,
 .custom.active {
   box-shadow:
     0 0 0 2px var(--surface-solid),
@@ -98,12 +93,10 @@ const setHex = (event: Event) => {
 
 /* The colour is the content, so forced colours mustn't blank it; the active ring becomes an outline. */
 @media (forced-colors: active) {
-  .swatch,
   .custom {
     forced-color-adjust: none;
   }
 
-  .swatch.active,
   .custom.active {
     outline: 2px solid Highlight;
     outline-offset: 3px;
@@ -111,15 +104,9 @@ const setHex = (event: Event) => {
 }
 
 /* The colour input is invisible over its rainbow well: the well shows where keyboard focus is. */
-.swatch:focus-visible,
 .custom:has(input:focus-visible) {
   outline: 2px solid var(--text);
   outline-offset: 3px;
-}
-
-.custom {
-  background: conic-gradient(#f44, #fd4, #4f8, #4cf, #84f, #f4c, #f44);
-  cursor: pointer;
 }
 
 .custom input {

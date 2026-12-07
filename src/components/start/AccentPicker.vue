@@ -14,19 +14,15 @@
     <section v-if="open" :id="panelId" ref="panel" class="panel" tabindex="-1" aria-label="Accent colour for this wallpaper">
       <p class="panel-title">Accent for this wallpaper</p>
       <p v-if="customOn" class="custom-note">You’re using one accent everywhere. Picking a colour here switches back to wallpaper accents.</p>
-      <div class="swatches">
-        <button
-          v-for="colour in candidates"
-          :key="colour"
-          type="button"
-          class="swatch"
-          :class="{ chosen: colour === wallpaper.accent }"
-          :style="{ background: colour }"
-          :aria-label="describeColour(colour)"
-          :aria-pressed="colour === wallpaper.accent"
-          @click="choose(colour)"
+      <div class="choices">
+        <ColourSwatches
+          v-if="candidates.length"
+          :model-value="wallpaper.accent"
+          :colours="candidates"
+          label="Colours from this wallpaper"
+          @update:model-value="choose"
         />
-        <span v-if="!candidates.length" class="hint" role="status">{{ failed ? 'Couldn’t read this image’s colours' : 'Finding colours…' }}</span>
+        <span v-else class="hint" role="status">{{ failed ? 'Couldn’t read this image’s colours' : 'Finding colours…' }}</span>
       </div>
       <div class="actions">
         <AppButton v-if="canEyedrop" size="sm" label="Pick from screen" @click="eyedrop" />
@@ -40,10 +36,11 @@
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import AppButton from '@/components/base/AppButton.vue';
+import ColourSwatches from '@/components/base/ColourSwatches.vue';
 import IconButton from '@/components/base/IconButton.vue';
 import { useEventListener } from '@/composables/useEventListener';
 import { useToast } from '@/composables/useToast';
-import { describeColour, displayColour } from '@/libs/accent';
+import { displayColour } from '@/libs/accent';
 import { toHex } from '@/libs/colour';
 import { accentChoicesOfBitmap } from '@/libs/wallpaper/image';
 import { getImage, updateAccents, type Wallpaper } from '@/libs/wallpaper/library';
@@ -191,47 +188,10 @@ useEventListener(document, 'keydown', (event: KeyboardEvent) => {
   font-size: var(--text-xs);
 }
 
-.swatches {
+.choices {
   display: flex;
-  gap: 0.5rem;
-  min-height: 28px;
   align-items: center;
-}
-
-.swatch {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  cursor: pointer;
-  transition: transform 0.15s var(--ease-out);
-}
-
-.swatch:hover {
-  transform: scale(1.1);
-}
-
-.swatch.chosen {
-  box-shadow:
-    0 0 0 2px var(--surface-solid),
-    0 0 0 4px var(--text);
-}
-
-/* The colour is the content, so forced colours mustn't blank it; the chosen ring becomes an outline. */
-@media (forced-colors: active) {
-  .swatch {
-    forced-color-adjust: none;
-  }
-
-  .swatch.chosen {
-    outline: 2px solid Highlight;
-    outline-offset: 3px;
-  }
-}
-
-.swatch:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  min-height: 1.75rem;
 }
 
 .hint {
