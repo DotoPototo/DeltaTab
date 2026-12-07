@@ -134,7 +134,7 @@ const onKeydown = (event: KeyboardEvent) => {
 .results {
   list-style: none;
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 

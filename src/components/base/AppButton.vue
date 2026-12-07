@@ -46,7 +46,7 @@ withDefaults(
   align-items: center;
   justify-content: center;
   gap: 0.45em;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-weight: 550;
   white-space: nowrap;
   border: 1px solid transparent;

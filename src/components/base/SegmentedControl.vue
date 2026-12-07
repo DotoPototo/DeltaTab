@@ -47,7 +47,7 @@ const stop = computed(() =>
   max-width: 100%;
   padding: 2px;
   gap: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   background: var(--surface-sunken);
   border: 1px solid var(--border);
   overflow-x: auto;
@@ -59,7 +59,7 @@ const stop = computed(() =>
   align-items: center;
   gap: 0.35rem;
   flex-shrink: 0;
-  border-radius: calc(var(--radius-sm) - 2px);
+  border-radius: calc(var(--radius) - 2px);
   color: var(--text-muted);
   font-weight: 500;
   white-space: nowrap;

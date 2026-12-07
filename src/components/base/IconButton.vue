@@ -33,7 +33,7 @@ withDefaults(
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   color: var(--text-muted);
   transition:
     background var(--duration-fast),

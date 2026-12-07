@@ -88,7 +88,7 @@ html {
   padding: 0.5rem 0.7rem;
   background: var(--surface-sunken);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-size: var(--text-sm);
   transition:
     border-color var(--duration-fast),
