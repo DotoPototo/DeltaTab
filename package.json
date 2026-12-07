@@ -20,8 +20,8 @@
     "lint:ci": "oxlint . && eslint .",
     "type-check": "vue-tsc --build",
     "test": "bun test",
-    "format": "prettier --write --experimental-cli src/ tests/ preview/ scripts/",
-    "format:check": "prettier --check --experimental-cli src/ tests/ preview/ scripts/",
+    "format": "prettier --write --experimental-cli src/ tests/ preview/ scripts/ .github/ .vscode/ '*.{ts,json}' '.*.json'",
+    "format:check": "prettier --check --experimental-cli src/ tests/ preview/ scripts/ .github/ .vscode/ '*.{ts,json}' '.*.json'",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
