@@ -71,6 +71,7 @@ const locked = <T>(name: string, fn: () => Promise<T>) => navigator.locks.reques
 
 // Blob-then-record writes and the orphan sweep share this, so a sweep never sees blobs whose records are on their way.
 const LIBRARY_LOCK = 'wallpaper-library';
+export const withLibraryLock = <T>(fn: () => Promise<T>) => locked(LIBRARY_LOCK, fn);
 
 export const toWallpaper = (id: string, processed: ProcessedImage, origin: Wallpaper['origin'], extra: Partial<Wallpaper> = {}): Wallpaper => ({
   id,
@@ -170,19 +171,6 @@ export const setDaily = (source: DailySource, wallpaper: Wallpaper, processed: P
   locked(LIBRARY_LOCK, async () => {
     await storeImage(wallpaper.id, processed);
     await dailyItem.setValue({ ...(await dailyItem.getValue()), [source]: wallpaper });
-  });
-
-// Pre-release builds stored a placeholder image on every record, and every new tab parses the whole list.
-export const stripPlaceholders = () =>
-  locked(LIBRARY_LOCK, async () => {
-    const strip = <W extends object>(w: W) => {
-      const { placeholder: _, ...rest } = w as W & { placeholder?: string };
-      return rest as W;
-    };
-    const [library, daily] = await Promise.all([libraryItem.getValue(), dailyItem.getValue()]);
-    const has = (w: object | undefined) => !!w && 'placeholder' in w;
-    if (library.some(has)) await libraryItem.setValue(library.map(strip));
-    if (Object.values(daily).some(has)) await dailyItem.setValue(Object.fromEntries(Object.entries(daily).map(([k, w]) => [k, w && strip(w)])));
   });
 
 const updateRecords = (ids: { has: (id: string) => boolean }, update: (w: Wallpaper) => Wallpaper) =>

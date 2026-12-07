@@ -1,7 +1,7 @@
 import { describe, test, expect, spyOn } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { migrateLegacyWallpapers } from '@/libs/migrations/wallpapers';
-import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
+import { migrateLegacyWallpapers, stripLegacyFields } from '@/libs/migrations/wallpapers';
+import { dailyItem, libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 
 const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const failing = () => Promise.reject(new Error('out of memory'));
@@ -65,5 +65,23 @@ describe('migrateLegacyWallpapers', () => {
     await migrateLegacyWallpapers(failing);
     expect(remove).not.toHaveBeenCalled();
     remove.mockRestore();
+  });
+});
+
+describe('stripLegacyFields', () => {
+  test('drops pre-release placeholders and single tones from every record', async () => {
+    const legacy = { id: 'a', accent: '#123456', placeholder: 'data:image/webp;base64,x', tone: { mean: 0.5 } } as unknown as Wallpaper;
+    await libraryItem.setValue([legacy]);
+    await dailyItem.setValue({ bing: { ...legacy, id: 'daily-bing-x' } });
+    await stripLegacyFields();
+    expect(await libraryItem.getValue()).toEqual([{ id: 'a', accent: '#123456' } as Wallpaper]);
+    expect(await dailyItem.getValue()).toEqual({ bing: { id: 'daily-bing-x', accent: '#123456' } as Wallpaper });
+  });
+
+  test('leaves clean records unwritten, so open tabs are not woken', async () => {
+    await libraryItem.setValue([{ id: 'a', accent: '#123456' } as Wallpaper]);
+    const write = spyOn(libraryItem, 'setValue');
+    await stripLegacyFields();
+    expect(write).not.toHaveBeenCalled();
   });
 });

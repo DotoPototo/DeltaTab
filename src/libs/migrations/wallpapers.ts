@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { DEFAULT_QUALITY, processImage, storageOptions } from '@/libs/wallpaper/image';
-import { addToLibrary, displayItem, libraryItem } from '@/libs/wallpaper/library';
+import { addToLibrary, dailyItem, displayItem, libraryItem, withLibraryLock } from '@/libs/wallpaper/library';
 
 // Converts 1.x `bg-data-<id>` data URLs into the library. A `legacy:<id>` fingerprint stops an
 // interrupted run importing one twice; a legacy image is deleted only once its replacement is saved.
@@ -61,4 +61,16 @@ export const migrateLegacyWallpapers = (process: typeof processImage = processIm
 
     if (remaining.length) await browser.storage.local.set({ backgrounds: remaining, [ATTEMPTS_KEY]: attempts });
     else await browser.storage.local.remove([...LEGACY_KEYS, ATTEMPTS_KEY]);
+  });
+
+// Pre-release builds stored a placeholder image and a single tone on every record, and every new tab parses the whole list.
+const LEGACY_FIELDS = ['placeholder', 'tone'];
+
+export const stripLegacyFields = () =>
+  withLibraryLock(async () => {
+    const stale = (w: object | undefined) => !!w && LEGACY_FIELDS.some((field) => field in w);
+    const strip = <W extends object>(w: W) => Object.fromEntries(Object.entries(w).filter(([field]) => !LEGACY_FIELDS.includes(field))) as W;
+    const [library, daily] = await Promise.all([libraryItem.getValue(), dailyItem.getValue()]);
+    if (library.some(stale)) await libraryItem.setValue(library.map(strip));
+    if (Object.values(daily).some(stale)) await dailyItem.setValue(Object.fromEntries(Object.entries(daily).map(([k, w]) => [k, w && strip(w)])));
   });

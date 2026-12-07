@@ -2,11 +2,11 @@ import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { pruneCache } from '@/libs/cache';
 import { refreshDaily } from '@/libs/wallpaper/daily';
-import { migrateLegacyWallpapers } from '@/libs/migrations/wallpapers';
+import { migrateLegacyWallpapers, stripLegacyFields } from '@/libs/migrations/wallpapers';
 import { SETTINGS_KEY, readSettings, settingsFrom } from '@/libs/settings';
 import { DAY } from '@/libs/time';
 import { welcomePending } from '@/libs/welcome';
-import { REFRESH_ANALYSIS_MESSAGE, stripPlaceholders, sweepOrphans } from '@/libs/wallpaper/library';
+import { REFRESH_ANALYSIS_MESSAGE, sweepOrphans } from '@/libs/wallpaper/library';
 import { refreshStaleAnalysesOnce } from '@/libs/wallpaper/refresh';
 
 const REFRESH_ALARM = 'daily-wallpaper';
@@ -30,7 +30,7 @@ const maintenance = async () => {
   await Promise.all([
     sweep(),
     pruneCache(7 * DAY).catch((error) => console.warn('[cache] Prune failed:', error)),
-    stripPlaceholders().catch((error) => console.warn('[migrate] Placeholder cleanup failed:', error)),
+    stripLegacyFields().catch((error) => console.warn('[migrate] Legacy field cleanup failed:', error)),
     refreshAnalyses(),
     refreshActive(),
   ]);
