@@ -5,26 +5,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import GlanceChip from '@/components/start/GlanceChip.vue';
-import { plural } from '@/libs/text';
+import { useWidgetConfig } from '@/widgets/context';
+import { glanceInfo } from './glance';
+import type { GitHubConfig } from './index';
 import { useGitHub } from './useGitHub';
 
+const config = useWidgetConfig<GitHubConfig>();
 const { resource } = useGitHub();
 
-const chip = computed(() => {
-  const { data } = resource;
-  if (!data) return undefined;
-  const failing = data.mine.filter((pr) => pr.checks === 'FAILURE' || pr.checks === 'ERROR');
-  if (failing.length) {
-    return { label: 'CI failing', detail: failing.length === 1 ? failing[0]!.title : `${failing.length} of your PRs`, href: failing[0]!.url, alert: true };
-  }
-  if (data.reviewCount) {
-    return {
-      label: plural(data.reviewCount, 'review'),
-      detail: 'waiting on you',
-      href: 'https://github.com/pulls/review-requested',
-      alert: false,
-    };
-  }
-  return undefined;
-});
+const chip = computed(() => resource.data && glanceInfo(resource.data, config.value));
 </script>
