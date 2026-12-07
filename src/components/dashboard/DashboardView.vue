@@ -22,13 +22,7 @@
               />
             </div>
             <AppButton size="sm" variant="ghost" label="Reset sizes" @click="dashboard.resetSizes" />
-            <AppButton
-              v-tippy="'Puts the layout back. Widget settings changed meanwhile are kept.'"
-              size="sm"
-              variant="ghost"
-              label="Cancel"
-              @click="dashboard.cancelEdit"
-            />
+            <AppButton v-tippy="CANCEL_HINT" :aria-description="CANCEL_HINT" size="sm" variant="ghost" label="Cancel" @click="dashboard.cancelEdit" />
             <AppButton ref="doneButton" size="sm" variant="primary" icon="material-symbols:check-rounded" label="Done" @click="dashboard.commitEdit" />
           </template>
           <template v-else>
@@ -90,6 +84,8 @@ const { settings, hour12 } = storeToRefs(useSettingsStore());
 const now = useNow();
 
 const mounted = ref(open.value);
+
+const CANCEL_HINT = 'Puts the layout back. Widget settings changed meanwhile are kept.';
 
 const hiddenWidgets = computed(() => layout.value.overflow.map((id) => dashboard.find(id)).filter((i) => !!i));
 const hiddenHint = computed(

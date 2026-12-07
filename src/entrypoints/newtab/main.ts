@@ -23,7 +23,8 @@ const app = createApp(App);
 app.use(createPinia());
 app.use(VueTippy, {
   directive: 'tippy',
-  defaultProps: { theme: 'deltatab', animation: 'shift-away-subtle', delay: [350, 0], duration: [180, 120] },
+  // A tooltip repeats its trigger's name, so it isn't announced again; one that adds to it goes in an aria-description.
+  defaultProps: { theme: 'deltatab', animation: 'shift-away-subtle', delay: [350, 0], duration: [180, 120], aria: { content: null } },
 });
 
 // Mounting after state is read (a few ms) avoids a re-layout flash.
