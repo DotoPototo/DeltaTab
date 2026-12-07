@@ -1,12 +1,13 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
+import { useNow } from '@/composables/useNow';
 import { useResource } from '@/composables/useResource';
 import { hashKey } from '@/libs/cache';
 import { hasConsent } from '@/libs/dataConsent';
-import { MINUTE } from '@/libs/time';
+import { DAY, HOUR, MINUTE } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 import { useWidgetConfig } from '@/widgets/context';
-import { fetchForecast } from './api';
+import { fetchForecast, remaining } from './api';
 import type { WeatherConfig } from './index';
 
 export const useForecast = () => {
@@ -21,5 +22,8 @@ export const useForecast = () => {
     fetcher: () => fetchForecast(config.value.location!, imperial.value),
     ttl: 20 * MINUTE,
   });
-  return { config, resource, location: computed(() => config.value.location) };
+  const now = useNow();
+  const hours = computed(() => remaining(resource.data?.hourly ?? [], now.value, HOUR));
+  const days = computed(() => remaining(resource.data?.daily ?? [], now.value, DAY));
+  return { config, resource, location: computed(() => config.value.location), now, hours, days };
 };

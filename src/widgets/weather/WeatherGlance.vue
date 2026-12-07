@@ -11,16 +11,14 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import GlanceChip from '@/components/base/GlanceChip.vue';
-import { useNow } from '@/composables/useNow';
 import { formatTime } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 import { nextRain } from './api';
 import { isPrecipitating, weatherIcon, weatherLabel } from './codes';
 import { useForecast } from './useForecast';
 
-const { resource, location } = useForecast();
+const { resource, location, now, hours, days } = useForecast();
 const { hour12 } = storeToRefs(useSettingsStore());
-const now = useNow();
 
 const forecast = computed(() => resource.data);
 
@@ -28,9 +26,9 @@ const detail = computed(() => {
   const data = forecast.value;
   if (!data) return '';
   if (isPrecipitating(data.current.code)) return weatherLabel(data.current.code);
-  const from = nextRain(data.hourly, now.value, 6);
+  const from = nextRain(hours.value, now.value, 6);
   if (from) return from <= now.value ? 'Rain likely soon' : `Rain likely ~${formatTime(from, hour12.value, { timeZone: data.timezone })}`;
-  const [today] = data.daily;
+  const [today] = days.value;
   return today ? `${weatherLabel(data.current.code)} · H ${Math.round(today.max)}°` : (location.value?.name ?? '');
 });
 </script>

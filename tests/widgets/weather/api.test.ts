@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test';
-import { HOUR } from '@/libs/time';
-import { nextRain, nextSunEvent, type DayPoint, type HourPoint } from '@/widgets/weather/api';
+import { DAY, HOUR } from '@/libs/time';
+import { nextRain, nextSunEvent, remaining, type DayPoint, type HourPoint } from '@/widgets/weather/api';
 
 const day = (start: number, sunrise: number, sunset: number) => ({ time: start, sunrise: start + sunrise * HOUR, sunset: start + sunset * HOUR }) as DayPoint;
 
@@ -41,5 +41,24 @@ describe('nextRain', () => {
   test('ignores rain beyond the window or below the threshold', () => {
     expect(nextRain(hours(0, 0, 0, 0, 60), 10.5 * HOUR, 2)).toBeUndefined();
     expect(nextRain(hours(0, 40), 10.5 * HOUR)).toBeUndefined();
+  });
+});
+
+describe('remaining', () => {
+  const points = (...starts: number[]) => starts.map((time) => ({ time }));
+
+  test('a cached forecast starts from the current day, not the day it was fetched', () => {
+    const days = points(0, DAY, 2 * DAY);
+    expect(remaining(days, DAY + 3 * HOUR, DAY)).toEqual(points(DAY, 2 * DAY));
+  });
+
+  test('a day ends where the next begins, so a long DST day stays current to its end', () => {
+    const days = points(0, 25 * HOUR);
+    expect(remaining(days, 24.5 * HOUR, DAY)).toEqual(days);
+  });
+
+  test('the last point lasts its span', () => {
+    expect(remaining(points(0, HOUR), 1.5 * HOUR, HOUR)).toEqual(points(HOUR));
+    expect(remaining(points(0, HOUR), 2 * HOUR, HOUR)).toEqual([]);
   });
 });

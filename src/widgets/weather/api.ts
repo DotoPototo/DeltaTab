@@ -124,6 +124,11 @@ export const searchPlaces = async (query: string, signal?: AbortSignal): Promise
   }));
 };
 
+// A cached forecast can start hours or days ago: drops the points that ended before `now`, so the
+// first left is the current hour or day. Each ends where the next begins (days vary with DST).
+export const remaining = <T extends { time: number }>(points: T[], now: number, span: number) =>
+  points.filter((point, i) => (points[i + 1]?.time ?? point.time + span) > now);
+
 export const nextSunEvent = (daily: DayPoint[], now: number) =>
   daily
     .slice(0, 2)
