@@ -117,7 +117,7 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
   });
 };
 
-export type Resource<T> = ReturnType<typeof useResource<T>>;
+type Resource<T> = ReturnType<typeof useResource<T>>;
 
 // One resource per item, so adding an item fetches only that one. Each item shows its own error;
 // the combined status (for <WidgetCard :resource>) reports one only when every item failed.

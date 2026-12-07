@@ -17,7 +17,7 @@ const MODIFIER_CODE = /^(?:(?:Control|Alt|Shift|Meta|OS)(?:Left|Right)|CapsLock|
 
 export const isModifier = (code: string) => MODIFIER_CODE.test(code);
 
-export const isShortcut = (value: unknown): value is Shortcut => {
+const isShortcut = (value: unknown): value is Shortcut => {
   if (!isRecord(value)) return false;
   const { code, ctrl, alt, shift, meta } = value;
   if (typeof code !== 'string' || !/^[A-Za-z][A-Za-z0-9]*$/.test(code) || isModifier(code)) return false;
