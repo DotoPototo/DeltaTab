@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, ref, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { computed, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { browser } from 'wxt/browser';
 import { hasConsent, requestConsent, type DataFeature } from '@/libs/dataConsent';
 
@@ -74,4 +74,52 @@ export const usePermissions = (spec: MaybeRefOrGetter<PermissionSpec>) => {
       return result;
     },
   };
+};
+
+export interface Grant {
+  kind: 'permissions' | 'origins';
+  value: string;
+}
+
+interface ManifestPermissions {
+  permissions?: string[];
+  optional_permissions?: string[];
+  host_permissions?: string[];
+}
+
+const hostOf = (pattern: string) => /^[\w*-]+:\/\/([^/]*)/.exec(pattern)?.[1];
+
+// Only what was asked for at runtime can be revoked: the manifest's required access stays.
+export const optionalGrants = (granted: { permissions?: string[]; origins?: string[] }, manifest: ManifestPermissions): Grant[] => {
+  const optional = new Set(manifest.optional_permissions);
+  const requiredHosts = new Set([...(manifest.permissions ?? []), ...(manifest.host_permissions ?? [])].map(hostOf));
+  return [
+    ...(granted.permissions ?? []).filter((p) => optional.has(p)).map((value) => ({ kind: 'permissions' as const, value })),
+    ...(granted.origins ?? []).filter((o) => !requiredHosts.has(hostOf(o))).map((value) => ({ kind: 'origins' as const, value })),
+  ];
+};
+
+export const useGrantedPermissions = () => {
+  const grants = shallowRef<Grant[]>();
+  const load = async () => {
+    try {
+      grants.value = optionalGrants(await browser.permissions.getAll(), browser.runtime.getManifest() as ManifestPermissions);
+    } catch {
+      grants.value = undefined;
+    }
+  };
+  load();
+  browser.permissions.onAdded.addListener(load);
+  browser.permissions.onRemoved.addListener(load);
+  onScopeDispose(() => {
+    browser.permissions.onAdded.removeListener(load);
+    browser.permissions.onRemoved.removeListener(load);
+  });
+
+  const revoke = async (grant: Grant) => {
+    await browser.permissions.remove(normalise({ [grant.kind]: [grant.value] }));
+    await load();
+  };
+
+  return { grants, revoke };
 };

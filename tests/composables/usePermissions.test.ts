@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import { effectScope, nextTick, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { originPattern, originsFor, usePermissions } from '@/composables/usePermissions';
+import { optionalGrants, originPattern, originsFor, usePermissions } from '@/composables/usePermissions';
 
 describe('originPattern', () => {
   test('builds a host match pattern', () => {
@@ -25,6 +25,41 @@ describe('originPattern', () => {
 describe('originsFor', () => {
   test('dedupes hosts', () => {
     expect(originsFor(['https://a.com/1', 'https://a.com/2', 'https://b.com'])).toEqual(['https://a.com/*', 'https://b.com/*']);
+  });
+});
+
+describe('optionalGrants', () => {
+  const chrome = {
+    permissions: ['storage', 'alarms', 'favicon'],
+    optional_permissions: ['history', 'topSites'],
+    host_permissions: ['https://www.bing.com/', 'https://www.reddit.com/'],
+  };
+  const firefox = {
+    permissions: ['storage', 'alarms', 'https://www.bing.com/', 'https://www.reddit.com/'],
+    optional_permissions: ['history', 'topSites', 'https://*/*'],
+  };
+
+  test('lists optional permissions and sites asked for at runtime', () => {
+    const granted = {
+      permissions: ['storage', 'alarms', 'favicon', 'history'],
+      origins: ['https://www.bing.com/*', 'https://www.reddit.com/*', 'https://lobste.rs/*'],
+    };
+    expect(optionalGrants(granted, chrome)).toEqual([
+      { kind: 'permissions', value: 'history' },
+      { kind: 'origins', value: 'https://lobste.rs/*' },
+    ]);
+  });
+
+  test('leaves out what the Firefox manifest requires', () => {
+    const granted = { permissions: ['storage', 'topSites'], origins: ['https://www.bing.com/', 'https://www.reddit.com/', 'https://example.com/*'] };
+    expect(optionalGrants(granted, firefox)).toEqual([
+      { kind: 'permissions', value: 'topSites' },
+      { kind: 'origins', value: 'https://example.com/*' },
+    ]);
+  });
+
+  test('copes with nothing granted', () => {
+    expect(optionalGrants({}, chrome)).toEqual([]);
   });
 });
 

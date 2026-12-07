@@ -34,12 +34,15 @@
       <ToggleSwitch :model-value="feature.allowed" :aria-label="`Let ${feature.title} share`" @update:model-value="(on) => setSharing(feature.id, on)" />
     </SettingsRow>
   </SettingsGroup>
+
+  <GrantedPermissions />
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
+import GrantedPermissions from '@/components/settings/GrantedPermissions.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useConfirm } from '@/composables/useConfirm';
