@@ -1,5 +1,8 @@
-// WAI-ARIA radio pattern; give each radio `:tabindex="checked ? 0 : -1"`.
+// WAI-ARIA radio pattern: only the `tabStop` radio has tabindex 0.
 const STEPS: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+// The checked radio, or the first when none is (say, a stored value no longer offered).
+export const tabStop = <T>(checked: T, values: readonly T[]) => values[Math.max(values.indexOf(checked), 0)];
 
 export const onRadioKeydown = (event: KeyboardEvent) => {
   const radios = [...(event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]:not(:disabled)')];

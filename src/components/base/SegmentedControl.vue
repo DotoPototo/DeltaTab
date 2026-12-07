@@ -1,13 +1,13 @@
 <template>
   <div class="segmented" :class="`segmented-${size}`" role="radiogroup" v-bind="labelled" @keydown="onRadioKeydown">
     <button
-      v-for="(option, i) in options"
+      v-for="option in options"
       :key="String(option.value)"
       type="button"
       role="radio"
       class="segment"
       :aria-checked="model === option.value"
-      :tabindex="model === option.value || (i === 0 && !matched) ? 0 : -1"
+      :tabindex="option.value === stop ? 0 : -1"
       :class="{ active: model === option.value }"
       @click="model = option.value"
     >
@@ -19,9 +19,9 @@
 
 <script setup lang="ts" generic="T extends string | number | boolean">
 import { computed } from 'vue';
-import { useRowLabel } from '@/composables/useSettingsRow';
-import { onRadioKeydown } from '@/libs/radioGroup';
 import Icon from '@/components/base/AppIcon.vue';
+import { useRowLabel } from '@/composables/useSettingsRow';
+import { onRadioKeydown, tabStop } from '@/libs/radioGroup';
 import type { IconName } from '@/libs/icons';
 
 export interface SegmentOption<V> {
@@ -33,7 +33,12 @@ export interface SegmentOption<V> {
 const props = withDefaults(defineProps<{ options: SegmentOption<T>[]; label?: string; size?: 'sm' | 'md' }>(), { label: undefined, size: 'md' });
 const model = defineModel<T>({ required: true });
 const labelled = useRowLabel(() => props.label);
-const matched = computed(() => props.options.some((option) => option.value === model.value));
+const stop = computed(() =>
+  tabStop(
+    model.value,
+    props.options.map((option) => option.value)
+  )
+);
 </script>
 
 <style scoped>

@@ -8,7 +8,7 @@
         class="theme"
         :class="{ active: model === theme.id }"
         :aria-checked="model === theme.id"
-        :tabindex="model === theme.id ? 0 : -1"
+        :tabindex="theme.id === stop ? 0 : -1"
         @click="model = theme.id"
       >
         <span class="preview" :data-theme="theme.id" aria-hidden="true">
@@ -33,11 +33,18 @@
 </template>
 
 <script setup lang="ts">
-import { onRadioKeydown } from '@/libs/radioGroup';
+import { computed } from 'vue';
 import Icon from '@/components/base/AppIcon.vue';
+import { onRadioKeydown, tabStop } from '@/libs/radioGroup';
 import { THEMES, type ThemeId } from '@/libs/settings';
 
 const model = defineModel<ThemeId>({ required: true });
+const stop = computed(() =>
+  tabStop(
+    model.value,
+    THEMES.map((theme) => theme.id)
+  )
+);
 </script>
 
 <style scoped>

@@ -8,7 +8,7 @@
       class="source"
       :class="{ active: source === option.value }"
       :aria-checked="source === option.value"
-      :tabindex="source === option.value ? 0 : -1"
+      :tabindex="option.value === stop ? 0 : -1"
       @click="source = option.value"
     >
       <span class="source-preview">
@@ -25,10 +25,11 @@
 </template>
 
 <script setup lang="ts">
-import { onRadioKeydown } from '@/libs/radioGroup';
+import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import Icon from '@/components/base/AppIcon.vue';
 import WallpaperThumb from '@/components/wallpaper/WallpaperThumb.vue';
+import { onRadioKeydown, tabStop } from '@/libs/radioGroup';
 import type { IconName } from '@/libs/icons';
 import type { Wallpaper, WallpaperSource } from '@/libs/wallpaper/library';
 import { useWallpaperStore } from '@/stores/wallpaper';
@@ -40,6 +41,12 @@ const SOURCES: { value: WallpaperSource; label: string; description: string; ico
 ];
 
 const source = defineModel<WallpaperSource>({ required: true });
+const stop = computed(() =>
+  tabStop(
+    source.value,
+    SOURCES.map((option) => option.value)
+  )
+);
 const { library, daily } = storeToRefs(useWallpaperStore());
 
 const previewFor = (value: WallpaperSource): Wallpaper | undefined => (value === 'library' ? library.value.at(-1) : daily.value[value]);
