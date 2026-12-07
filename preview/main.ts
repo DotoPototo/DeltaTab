@@ -1,10 +1,15 @@
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { SAMPLE_HISTORY, SAMPLE_TOP_SITES } from './fixtures';
 
-// The extension APIs must be faked before the app is imported. `?reset` starts with empty storage.
+// The extension APIs must be faked before the app is imported. `?reset` starts clean: no storage, boot cache or wallpapers.
 
 const STORAGE_KEY = 'preview:storage';
-if (new URLSearchParams(location.search).has('reset')) localStorage.removeItem(STORAGE_KEY);
+if (new URLSearchParams(location.search).has('reset')) {
+  localStorage.clear();
+  const deleteDatabase = (name: string) =>
+    new Promise((resolve) => Object.assign(indexedDB.deleteDatabase(name), { onsuccess: resolve, onerror: resolve, onblocked: resolve }));
+  await Promise.all((await indexedDB.databases()).flatMap(({ name }) => (name ? [deleteDatabase(name)] : [])));
+}
 
 await fakeBrowser.storage.local.set(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}'));
 fakeBrowser.storage.onChanged.addListener(async () => {
