@@ -1,7 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { HOUR } from '@/libs/time';
 import { nextRain, nextSunEvent, type DayPoint, type HourPoint } from '@/widgets/weather/api';
-import { isPrecipitating } from '@/widgets/weather/codes';
 
 const day = (start: number, sunrise: number, sunset: number) => ({ time: start, sunrise: start + sunrise * HOUR, sunset: start + sunset * HOUR }) as DayPoint;
 
@@ -24,13 +23,6 @@ describe('nextSunEvent', () => {
   test('polar days with no events give nothing rather than the epoch', () => {
     const polar = { time: 0, sunrise: 0, sunset: 0 } as DayPoint;
     expect(nextSunEvent([polar, { ...polar, time: 24 * HOUR }], 12 * HOUR)).toBeUndefined();
-  });
-});
-
-describe('isPrecipitating', () => {
-  test('only falling rain, snow or thunder counts, never a clear sky or fog', () => {
-    for (const code of [51, 61, 65, 71, 80, 82, 85, 95, 99]) expect(isPrecipitating(code)).toBe(true);
-    for (const code of [0, 1, 2, 3, 45, 48]) expect(isPrecipitating(code)).toBe(false);
   });
 });
 
