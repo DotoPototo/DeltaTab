@@ -1,7 +1,8 @@
-import { describe, test, expect, afterEach } from 'bun:test';
+import { describe, test, expect } from 'bun:test';
 import feeds, { source } from '@/widgets/feeds';
 import { filterMatcher, mergeFeeds, normaliseUrl } from '@/widgets/feeds/merge';
 import { fetchSource, type FeedItem } from '@/widgets/feeds/sources';
+import { stubFetch } from '../helpers';
 
 const item = (id: string, url: string, title = id): FeedItem => ({ id, source: id[0]!, title, url });
 
@@ -53,14 +54,9 @@ describe('mergeFeeds', () => {
 });
 
 describe('cookies', () => {
-  const original = globalThis.fetch;
-  afterEach(() => {
-    globalThis.fetch = original;
-  });
-
   const credentialsFor = async (sendCookies?: boolean) => {
     let sent: RequestCredentials | undefined;
-    globalThis.fetch = (async (_: string, init: RequestInit) => ((sent = init.credentials), new Response('<rss><channel></channel></rss>'))) as typeof fetch;
+    stubFetch((_, init) => ((sent = init.credentials), new Response('<rss><channel></channel></rss>')));
     await fetchSource({ ...source('rss', 'https://a.dev/feed', 'A'), sendCookies }, 10);
     return sent;
   };

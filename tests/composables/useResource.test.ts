@@ -3,6 +3,7 @@ import { effectScope, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { isStale, useResource, useResources } from '@/composables/useResource';
 import { MINUTE } from '@/libs/time';
+import { settle, tick } from '../helpers';
 
 describe('isStale', () => {
   const now = 1_000_000;
@@ -27,7 +28,6 @@ describe('useResource lifecycle', () => {
     const promise = new Promise<T>((r) => (resolve = r));
     return { promise, resolve };
   };
-  const tick = () => new Promise((r) => setTimeout(r, 0));
 
   test('a fetch started for A is not cached after the key goes A → B → A', async () => {
     const config = ref('A');
@@ -116,11 +116,6 @@ describe('useResource lifecycle', () => {
 });
 
 describe('useResources', () => {
-  const tick = () => new Promise((r) => setTimeout(r, 0));
-  const settle = async () => {
-    for (let i = 0; i < 5; i++) await tick();
-  };
-
   test('adding an item fetches only that one; removing one stops it', async () => {
     const items = ref(['a', 'b']);
     const fetched: string[] = [];

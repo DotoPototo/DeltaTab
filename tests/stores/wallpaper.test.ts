@@ -5,6 +5,7 @@ import { defaultSettings } from '@/libs/settings';
 import { dateKey } from '@/libs/time';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
 import { dailyItem, libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
+import { tick } from '../helpers';
 
 mock.module('@/workers/image.worker?worker', () => ({ default: class {} }));
 mock.module('@/libs/wallpaper/idb', () => ({ idbGet: async () => new Blob() }));
@@ -24,7 +25,6 @@ afterAll(() => Object.assign(globalThis, saved));
 // Registered under the real store's id, so persisted settings (and their global registry) stay out of it.
 const useFakeSettings = defineStore('settings', () => ({ settings: ref(defaultSettings()) }));
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 const record = (id: string, extra: Partial<Wallpaper> = {}) => ({ id, origin: 'upload', accentPicked: true, toneVersion: TONE_VERSION, ...extra }) as Wallpaper;
 
 describe('wallpaper store', () => {
@@ -38,7 +38,7 @@ describe('wallpaper store', () => {
     expect(store.current?.id).toBe('daily-wikimedia');
 
     await store.showNow('mine');
-    await settle();
+    await tick(10);
     expect(settings.wallpaper.source).toBe('library');
     expect(store.current?.id).toBe('mine');
     expect(store.upcoming?.id).toBe('other');

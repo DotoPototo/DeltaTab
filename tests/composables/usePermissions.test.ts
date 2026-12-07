@@ -2,6 +2,7 @@ import { describe, test, expect } from 'bun:test';
 import { effectScope, nextTick, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { optionalGrants, originPattern, originsFor, usePermissions } from '@/composables/usePermissions';
+import { tick } from '../helpers';
 
 describe('originPattern', () => {
   test('builds a host match pattern', () => {
@@ -81,7 +82,7 @@ describe('usePermissions', () => {
       async () => {
         const scope = effectScope();
         const { granted } = scope.run(() => usePermissions({ origins: ['https://a.com/*'] }))!;
-        await new Promise((r) => setTimeout(r, 0));
+        await tick();
         expect(granted.value).toBe(false);
         scope.stop();
       }
@@ -100,7 +101,7 @@ describe('usePermissions', () => {
         expect(granted.value).toBeNull(); // pending for B
         resolvers[1]!(false); // B: not granted
         resolvers[0]!(true); // A, late: granted
-        await new Promise((r) => setTimeout(r, 0));
+        await tick();
         expect(granted.value).toBe(false);
         scope.stop();
       }

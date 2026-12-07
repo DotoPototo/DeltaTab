@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { lazy } from '@/libs/lazy';
+import { tick } from '../helpers';
 
 describe('lazy', () => {
   test('a failed load is retried on the next preload instead of failing forever', async () => {
@@ -11,7 +12,7 @@ describe('lazy', () => {
       return { default: component };
     });
     expect(loader.preload()).rejects.toThrow('chunk failed');
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     await loader.preload();
     expect(calls).toBe(2);
     expect(loader.resolved).toBe(component);
@@ -30,7 +31,7 @@ describe('lazy', () => {
     process.on('unhandledRejection', record);
     try {
       expect(loader.prefetch()).toBeUndefined();
-      await new Promise((r) => setTimeout(r, 0));
+      await tick();
       expect(unhandled).toEqual([]);
     } finally {
       process.off('unhandledRejection', record);

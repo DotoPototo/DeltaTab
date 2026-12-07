@@ -1,5 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { dateKey, fetchHolidays, holidayYears, holidaysByDate, isoWeek } from '@/widgets/calendar/holidays';
+import { stubFetch } from '../helpers';
 
 describe('calendar helpers', () => {
   test('dateKey pads and uses local dates', () => {
@@ -37,18 +38,13 @@ describe('holidayYears', () => {
 
 describe('fetchHolidays', () => {
   test('a country the service does not cover has no holidays', async () => {
-    const original = globalThis.fetch;
     const sent: string[] = [];
-    globalThis.fetch = (async (url: string) => {
+    stubFetch(async (url: string) => {
       sent.push(url);
       return new Response(null, { status: url.endsWith('/2026/X%2FY') ? 404 : 204 });
-    }) as unknown as typeof fetch;
-    try {
-      expect(await fetchHolidays('X/Y', [2026, 2027])).toEqual([]);
-      expect(sent).toEqual(['https://date.nager.at/api/v3/PublicHolidays/2026/X%2FY', 'https://date.nager.at/api/v3/PublicHolidays/2027/X%2FY']);
-    } finally {
-      globalThis.fetch = original;
-    }
+    });
+    expect(await fetchHolidays('X/Y', [2026, 2027])).toEqual([]);
+    expect(sent).toEqual(['https://date.nager.at/api/v3/PublicHolidays/2026/X%2FY', 'https://date.nager.at/api/v3/PublicHolidays/2027/X%2FY']);
   });
 });
 

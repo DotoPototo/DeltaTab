@@ -2,6 +2,7 @@ import { describe, test, expect, setSystemTime } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { refreshDaily, wikimediaImageUrl } from '@/libs/wallpaper/daily';
 import { dailyItem, type Wallpaper } from '@/libs/wallpaper/library';
+import { stubFetch } from '../../helpers';
 
 describe('wikimediaImageUrl', () => {
   const image = (source: string, width: number) => ({
@@ -50,30 +51,24 @@ describe('refreshDaily', () => {
     // Bing still on yesterday: the image is outdated by the local calendar but not by Bing's.
     const yesterday = { id: 'daily-bing-x', origin: 'bing', day: '20000101' } as Wallpaper;
     await dailyItem.setValue({ bing: yesterday });
-    const realFetch = globalThis.fetch;
     let calls = 0;
-    globalThis.fetch = (async () => {
+    stubFetch(async () => {
       calls++;
       return Response.json({ images: [{ startdate: '20000101', urlbase: '/x', title: '', copyright: '', copyrightlink: '' }] });
-    }) as unknown as typeof fetch;
-    try {
-      expect(await refreshDaily('bing')).toEqual(yesterday);
-      expect(await refreshDaily('bing')).toEqual(yesterday);
-      expect(calls).toBe(1);
-    } finally {
-      globalThis.fetch = realFetch;
-    }
+    });
+    expect(await refreshDaily('bing')).toEqual(yesterday);
+    expect(await refreshDaily('bing')).toEqual(yesterday);
+    expect(calls).toBe(1);
   });
 
   test('retries a failed download after a minute rather than half an hour', async () => {
     const yesterday = { id: 'daily-bing-x', origin: 'bing', day: '20000101' } as Wallpaper;
     await dailyItem.setValue({ bing: yesterday });
-    const realFetch = globalThis.fetch;
     let calls = 0;
-    globalThis.fetch = (async () => {
+    stubFetch(async () => {
       calls++;
       return Response.json({ images: [{ startdate: '20000102', urlbase: '/x', title: '', copyright: '', copyrightlink: '' }] });
-    }) as unknown as typeof fetch;
+    });
     const process = async () => {
       throw new Error('Download failed');
     };
@@ -86,29 +81,23 @@ describe('refreshDaily', () => {
       expect(calls).toBe(4);
     } finally {
       setSystemTime();
-      globalThis.fetch = realFetch;
     }
   });
 
   test('never downloads a Bing image from another host', async () => {
-    const realFetch = globalThis.fetch;
     const hosts = new Set<string>();
     let urlbase = '';
-    globalThis.fetch = (async (url: string) => {
+    stubFetch(async (url: string) => {
       hosts.add(new URL(url).host);
       return Response.json({ images: [{ startdate: '20000101', urlbase, title: '', copyright: '', copyrightlink: '' }] });
-    }) as unknown as typeof fetch;
+    });
     const process = async () => {
       throw new Error('downloaded');
     };
-    try {
-      for (urlbase of ['.evil.example/x', '@evil.example/x', '//evil.example/x']) {
-        fakeBrowser.reset();
-        await refreshDaily('bing', process).catch(() => undefined);
-      }
-      expect([...hosts]).toEqual(['www.bing.com']);
-    } finally {
-      globalThis.fetch = realFetch;
+    for (urlbase of ['.evil.example/x', '@evil.example/x', '//evil.example/x']) {
+      fakeBrowser.reset();
+      await refreshDaily('bing', process).catch(() => undefined);
     }
+    expect([...hosts]).toEqual(['www.bing.com']);
   });
 });

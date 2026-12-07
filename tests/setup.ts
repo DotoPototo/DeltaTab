@@ -62,7 +62,7 @@ if (typeof navigator !== 'undefined' && !navigator.locks) {
 }
 
 // Each test starts as a fresh page would: empty storage, and no stores loaded or registered.
-const { beforeEach } = await import('bun:test');
+const { afterEach, beforeEach, mock } = await import('bun:test');
 const { createPinia, setActivePinia } = await import('pinia');
 const { resetPersistence } = await import('@/libs/persist');
 beforeEach(() => {
@@ -70,3 +70,4 @@ beforeEach(() => {
   resetPersistence();
   setActivePinia(createPinia());
 });
+afterEach(() => mock.restore());

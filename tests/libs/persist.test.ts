@@ -2,6 +2,7 @@ import { describe, test, expect } from 'bun:test';
 import { nextTick } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { allReady, fillMissing, merge3, mergeDefaults, persistent } from '@/libs/persist';
+import { tick } from '../helpers';
 
 const defaults = () => ({ theme: 'glass', nested: { a: 1, b: 2 }, list: [1, 2] });
 const read = async (key: string): Promise<any> => (await fakeBrowser.storage.local.get(key))[key];
@@ -69,7 +70,7 @@ describe('persistent', () => {
     await p.ready;
     p.state.value.nested.b = 7;
     await nextTick();
-    await new Promise((r) => setTimeout(r, 20));
+    await tick(20);
     expect((await read('s3')).nested.b).toBe(7);
   });
 
@@ -77,7 +78,7 @@ describe('persistent', () => {
     const p = persistent('local:s4', defaults);
     await p.ready;
     await fakeBrowser.storage.local.set({ s4: { theme: 'matrix' } });
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     expect(p.state.value.theme).toBe('matrix');
   });
 
@@ -87,9 +88,9 @@ describe('persistent', () => {
     p.state.value.nested.b = 7;
     await nextTick();
     await fakeBrowser.storage.local.set({ s5: { ...defaults(), theme: 'matrix' } });
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     expect(p.state.value).toMatchObject({ theme: 'matrix', nested: { b: 7 } });
-    await new Promise((r) => setTimeout(r, 40));
+    await tick(40);
     expect(await read('s5')).toMatchObject({ theme: 'matrix', nested: { b: 7 } });
   });
 });
@@ -127,7 +128,7 @@ describe('saving', () => {
     a.state.value.a = 1;
     b.state.value.b = 1;
     await Promise.all([a.flush(), b.flush()]);
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     expect(await read('f2')).toEqual({ a: 1, b: 1 });
     expect(a.state.value).toEqual({ a: 1, b: 1 });
     expect(b.state.value).toEqual({ a: 1, b: 1 });

@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { MIN_FRACTION, defaultDashboard, reconcile, sanitiseDashboard, shiftFraction, useDashboardStore, type DashboardState } from '@/stores/dashboard';
+import { tick } from '../helpers';
 
 const types = (store: ReturnType<typeof useDashboardStore>) => store.state.slots.map((column) => column.map((id) => store.find(id)?.type ?? null));
 
@@ -86,7 +87,7 @@ describe('dashboard store', () => {
     const replacement = defaultDashboard();
     replacement.slots[0]![0] = null;
     await fakeBrowser.storage.local.set({ dashboard: replacement });
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     undo();
     expect(store.state.slots[0]![0]).toBeNull();
   });
@@ -164,7 +165,7 @@ describe('stored dashboard', () => {
     const saved = JSON.parse(JSON.stringify(store.state));
     delete saved.instances.find((i: { id: string }) => i.id === shortcuts.id).config.style;
     await fakeBrowser.storage.local.set({ dashboard: saved });
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     expect(store.find(shortcuts.id)!.config.style).toBe('tiles');
   });
 });

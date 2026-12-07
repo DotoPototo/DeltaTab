@@ -1,6 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import releases from '@/widgets/releases';
 import { displayTag, fetchReleases, packageOf, parseRepo } from '@/widgets/releases/api';
+import { stubFetch } from '../helpers';
 
 describe('parseRepo', () => {
   test('accepts owner/repo, URLs and .git suffixes', () => {
@@ -59,13 +60,8 @@ describe('fetchReleases', () => {
     draft: false,
   });
   const withReleases = async (list: object[], run: () => Promise<void>) => {
-    const real = globalThis.fetch;
-    globalThis.fetch = (async () => Response.json(list)) as unknown as typeof fetch;
-    try {
-      await run();
-    } finally {
-      globalThis.fetch = real;
-    }
+    stubFetch(() => Response.json(list));
+    await run();
   };
 
   test('a monorepo’s stable release is paired with its own beta, not a side package’s', async () => {

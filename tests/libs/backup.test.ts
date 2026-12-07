@@ -3,6 +3,7 @@ import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { createBackup, parseBackup, resetPreferences, restoreBackup } from '@/libs/backup';
 import { persistent, undoReplacement } from '@/libs/persist';
 import { useSettingsStore } from '@/stores/settings';
+import { tick } from '../helpers';
 
 describe('backup', () => {
   test('round-trips settings, layout and notes but never secrets or caches', async () => {
@@ -89,7 +90,7 @@ describe('explicit actions win', () => {
     otherTab.state.value.title = 'unsaved in another tab';
     await restoreBackup(backupOf({ dashboard: { preset: 'grid', title: 'imported' } }));
     await otherTab.flush();
-    await new Promise((r) => setTimeout(r, 0));
+    await tick();
     expect(await stored('dashboard')).toEqual({ preset: 'grid', title: 'imported' });
     expect(otherTab.state.value).toEqual({ preset: 'grid', title: 'imported' });
   });
@@ -109,8 +110,6 @@ describe('explicit actions win', () => {
     }
   });
 });
-
-const settle = () => new Promise((r) => setTimeout(r, 0));
 
 const pauseWriteOf = (key: string) => {
   const realSet = fakeBrowser.storage.local.set;
@@ -141,11 +140,11 @@ describe('concurrent replacements', () => {
       const settingsImport = restoreBackup(backupOf({ settings: { theme: 'retro' } }));
       await pause.hit;
       await restoreBackup(backupOf({ scratchpad: { note: 'imported' } }));
-      await settle();
+      await tick();
       notes.state.value.note = 'typed after the import';
       pause.resume();
       await settingsImport;
-      await settle();
+      await tick();
       await notes.flush();
     } finally {
       pause.restore();
@@ -161,7 +160,7 @@ describe('concurrent replacements', () => {
       const settingsImport = restoreBackup(backupOf({ settings: { theme: 'retro' } }));
       await pause.hit;
       const notesImport = restoreBackup(backupOf({ scratchpad: { note: 'imported' } }));
-      await settle();
+      await tick();
       pause.resume();
       await Promise.all([settingsImport, notesImport]);
     } finally {
@@ -177,10 +176,10 @@ describe('undo with a live store', () => {
     const store = useSettingsStore();
     await store.ready;
     const undo = await resetPreferences();
-    await settle();
+    await tick();
     expect(store.settings.theme).toBe('transparent');
     await undoReplacement(undo);
-    await settle();
+    await tick();
     expect(store.settings).toMatchObject({ theme: 'retro', units: 'imperial' });
     expect(await stored('settings')).toMatchObject({ theme: 'retro', units: 'imperial' });
   });
@@ -190,10 +189,10 @@ describe('undo with a live store', () => {
     const store = useSettingsStore();
     await store.ready;
     const undo = await resetPreferences();
-    await settle();
+    await tick();
     store.settings.units = 'metric';
     await undoReplacement(undo);
-    await settle();
+    await tick();
     expect(store.settings).toMatchObject({ theme: 'retro', units: 'metric' });
     expect(await stored('settings')).toMatchObject({ theme: 'retro', units: 'metric' });
   });

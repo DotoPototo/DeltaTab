@@ -3,12 +3,12 @@ import { ACCENT_VERSION } from '@/libs/accent';
 import { libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 import { refreshStaleAnalysesOnce } from '@/libs/wallpaper/refresh';
 import { TONE_VERSION } from '@/libs/wallpaper/tone';
+import { tick } from '../../helpers';
 
 const TONE = { mean: 0.2, high: 0.6, texture: 0.01 };
 const TONES = { centre: TONE, 'top-left': TONE, 'top-right': TONE };
 const stale = (id: string, extra: Partial<Wallpaper> = {}) => ({ id, accent: '#111111', accentVersion: ACCENT_VERSION - 1, ...extra }) as Wallpaper;
 const stored = async () => Object.fromEntries((await libraryItem.getValue()).map((w) => [w.id, w]));
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const result = (accent: string) => ({ accent, tones: TONES });
 
 describe('refreshStaleAnalysesOnce', () => {
@@ -36,7 +36,7 @@ describe('refreshStaleAnalysesOnce', () => {
       return result('#00ff00');
     };
     const run = refreshStaleAnalysesOnce(undefined, { analyse, saveAfterMs: 20 });
-    await sleep(80);
+    await tick(80);
     // the worker could be stopped here: 'fast' must already be stored
     expect((await stored()).fast!.accentVersion).toBe(ACCENT_VERSION);
     expect((await stored()).slow!.accentVersion).toBe(ACCENT_VERSION - 1);
