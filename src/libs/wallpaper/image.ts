@@ -50,6 +50,8 @@ export interface ProcessedImage extends Analysis {
 const THUMB_SIZE = 360;
 const KEEP_ORIGINAL_MAX_BYTES = 4 * 1024 * 1024;
 const PASSTHROUGH_TYPES = new Set(['image/jxl', 'image/avif', 'image/webp', 'image/jpeg']);
+// A PNG is usually far bigger than a lossy re-encode, so it's kept only when originals are asked for.
+const ORIGINAL_TYPES = new Set([...PASSTHROUGH_TYPES, 'image/png']);
 
 // Browsers ship only WebP, JPEG and PNG encoders today; an unsupported type silently falls back to
 // PNG, which is how support is detected.
@@ -127,6 +129,11 @@ const encode = async (source: ImageBitmap, width: number, height: number, qualit
   }
 };
 
+// Re-encoding an already-optimal JPEG/WebP only loses quality, unless a lower quality was asked for.
+export const keepsOriginal = (source: Blob, scale: number, quality: number, keepAlways = false) =>
+  scale === 1 &&
+  (keepAlways ? ORIGINAL_TYPES.has(source.type) : PASSTHROUGH_TYPES.has(source.type) && quality >= DEFAULT_QUALITY && source.size <= KEEP_ORIGINAL_MAX_BYTES);
+
 const averageColour = (data: Uint8ClampedArray) => {
   let r = 0;
   let g = 0;
@@ -154,10 +161,7 @@ export const processImage = async (
     // Beats a drawImage downscale, and avoids decoding the (often 10+ MB) source twice.
     if (scale < 1) sized = await createImageBitmap(original, { resizeWidth: width, resizeHeight: height, resizeQuality: 'high' });
 
-    // Re-encoding an already-optimal JPEG/WebP only loses quality, unless a lower quality was asked for.
-    const passthrough = scale === 1 && PASSTHROUGH_TYPES.has(source.type);
-    const keepOriginal = passthrough && (keepAlways || (quality >= DEFAULT_QUALITY && source.size <= KEEP_ORIGINAL_MAX_BYTES));
-    const image = keepOriginal ? source : await encode(sized, width, height, quality);
+    const image = keepsOriginal(source, scale, quality, keepAlways) ? source : await encode(sized, width, height, quality);
     const thumb = await encode(sized, ...fitWithin(width, height, THUMB_SIZE), 0.8);
     const sample = accentSample(sized);
     return { image, thumb, width, height, accent: accentOf(sample), tones: tonesOf(sized, viewAspect), average: averageColour(sample.data) };

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { coverScale, fitWithin, storageOptions } from '@/libs/wallpaper/image';
+import { coverScale, fitWithin, keepsOriginal, storageOptions } from '@/libs/wallpaper/image';
 
 describe('coverScale', () => {
   test('scales down to cover the target box', () => {
@@ -33,5 +33,26 @@ describe('storageOptions', () => {
   test('original never resizes and keeps the file', () => {
     expect(storageOptions('original', 1, display)).toEqual({ maxWidth: Infinity, maxHeight: Infinity, viewAspect: 1.6, quality: 1, keepOriginal: true });
     expect(coverScale(6000, 4000, Infinity, Infinity)).toBe(1);
+  });
+});
+
+describe('keepsOriginal', () => {
+  const file = (type: string, bytes = 1000) => new Blob([new Uint8Array(bytes)], { type });
+
+  test('keeps a small, already compressed file that needs no resizing', () => {
+    expect(keepsOriginal(file('image/jpeg'), 1, 0.9)).toBe(true);
+    expect(keepsOriginal(file('image/jpeg'), 0.5, 0.9)).toBe(false);
+    expect(keepsOriginal(file('image/jpeg'), 1, 0.6)).toBe(false);
+    expect(keepsOriginal(file('image/webp', 5 * 1024 * 1024), 1, 0.9)).toBe(false);
+  });
+
+  test('re-encodes a PNG unless originals are kept, which keeps it lossless', () => {
+    expect(keepsOriginal(file('image/png'), 1, 1)).toBe(false);
+    expect(keepsOriginal(file('image/png', 20 * 1024 * 1024), 1, 0.6, true)).toBe(true);
+  });
+
+  test('re-encodes formats that are not worth keeping even when asked to', () => {
+    expect(keepsOriginal(file('image/bmp'), 1, 1, true)).toBe(false);
+    expect(keepsOriginal(file('image/gif'), 1, 1, true)).toBe(false);
   });
 });

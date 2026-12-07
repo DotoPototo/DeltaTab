@@ -140,7 +140,7 @@ const shownLibrary = computed(() => (beforeImport.value ? library.value.filter((
 const screenSize = displayTarget();
 const resolutionDescription = computed(() => {
   const { resolution } = settings.value.wallpaper;
-  if (resolution === 'original') return 'Kept exactly as added where possible (JPEG/WebP/AVIF/JPEG XL). Big photos make new tabs slower to open.';
+  if (resolution === 'original') return 'Kept exactly as added where possible (JPEG/PNG/WebP/AVIF/JPEG XL). Big photos make new tabs slower to open.';
   const { width, height } = resolution === 'auto' ? screenSize : RESOLUTIONS[resolution];
   const prefix = resolution === 'auto' ? `This screen, ${width}×${height} physical pixels` : `${width}×${height}`;
   return `${prefix}. Images are scaled to cover it, never up.`;
