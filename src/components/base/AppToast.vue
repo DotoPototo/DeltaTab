@@ -77,12 +77,12 @@ const hideIfEmpty = () => {
 };
 
 const announcement = ref('');
-const announced = new Set<string>();
+let announced = new Set<string>();
 watch(
   messages,
   async (list) => {
     const fresh = list.filter((m) => !announced.has(m.id));
-    for (const m of fresh) announced.add(m.id);
+    announced = new Set(list.map((m) => m.id));
     if (!fresh.length) return;
     const text = fresh.map((m) => [m.summary, m.detail].filter(Boolean).join('. ')).join('. ');
     // Cleared first, so the same message twice in a row is still read out.
