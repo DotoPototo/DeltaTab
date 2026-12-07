@@ -271,6 +271,12 @@ const removeAll = toast.attempt('Couldn’t remove the wallpapers', async () => 
   opacity: 1;
 }
 
+@media (hover: none) {
+  .library-remove {
+    opacity: 1;
+  }
+}
+
 .library-remove:hover {
   background: var(--danger-deep);
 }

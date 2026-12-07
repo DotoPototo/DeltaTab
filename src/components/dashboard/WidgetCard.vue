@@ -141,6 +141,13 @@ const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · upd
   opacity: 1;
 }
 
+@media (hover: none) {
+  .card-refresh,
+  .card-settings {
+    opacity: 1;
+  }
+}
+
 .card-body {
   flex: 1;
   min-height: 0;

@@ -270,6 +270,12 @@ const hide = (url: string) => config.value.hidden.push(url);
   opacity: 1;
 }
 
+@media (hover: none) {
+  .site-hide {
+    opacity: 1;
+  }
+}
+
 /* Too short for two rows of labelled tiles: drop the labels so two rows still fit. */
 @container (max-height: 185px) {
   .sites-tiles {
