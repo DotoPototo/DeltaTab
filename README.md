@@ -20,7 +20,7 @@ New tabs open on a clean home screen: the wallpaper, a clock and the date. Scrol
 
 Delta Tab has no account, no analytics, no advertising and no server of its own. Your settings, notes and wallpapers stay in your browser.
 
-Widgets talk directly to the service they are for, over HTTPS. Weather, Calendar holidays and GitHub ask before sending anything about you, and you can stop each one separately at any time. Browsing history and top sites are optional permissions, asked for only by the widget that uses them, and are read on your device.
+Widgets talk directly to the service they are for, over HTTPS. Weather, Calendar holidays, GitHub and Reddit ask before sending anything about you, and you can stop each one separately at any time. Browsing history and top sites are optional permissions, asked for only by the widget that uses them, and are read on your device.
 
 The [privacy policy](PRIVACY.md) lists exactly what is sent, to whom and when.
 
