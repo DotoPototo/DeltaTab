@@ -6,11 +6,16 @@
     <div class="library-body">
       <WallpaperDropzone />
       <TransitionGroup v-if="shownLibrary.length" tag="ul" :name="animateThumbs ? 'thumbs' : 'none'" class="library">
-        <li v-for="wallpaper in shownLibrary.toReversed()" :key="wallpaper.id" class="library-item" :class="{ current: wallpaper.id === current?.id }">
-          <button class="library-show" :aria-label="wallpaper.id === current?.id ? 'Showing now' : 'Show now'" @click="showNow(wallpaper.id)">
+        <li v-for="(wallpaper, index) in shownLibrary.toReversed()" :key="wallpaper.id" class="library-item" :class="{ current: wallpaper.id === current?.id }">
+          <button
+            class="library-show"
+            :aria-label="`Show ${nameOf(wallpaper, index)}`"
+            :aria-current="wallpaper.id === current?.id || undefined"
+            @click="showNow(wallpaper.id)"
+          >
             <WallpaperThumb :wallpaper="wallpaper" />
           </button>
-          <button class="library-remove" aria-label="Remove wallpaper" title="Remove" @click="remove(wallpaper)">
+          <button class="library-remove" :aria-label="`Remove ${nameOf(wallpaper, index)}`" title="Remove" @click="remove(wallpaper)">
             <Icon icon="material-symbols:delete-outline-rounded" />
           </button>
         </li>
@@ -63,6 +68,9 @@ watch(
   { immediate: true }
 );
 const shownLibrary = computed(() => (beforeImport.value ? library.value.filter((w) => beforeImport.value!.has(w.id)) : library.value));
+
+// Uploads have no title, and identical names would leave a screen reader with a list of "Show" buttons.
+const nameOf = (wallpaper: Wallpaper, index: number) => wallpaper.title ?? `wallpaper ${index + 1} of ${shownLibrary.value.length}`;
 
 // Free the space when retention ends rather than at the next browser start.
 const scheduleSweep = () => setTimeout(sweepOrphans, REMOVED_RETENTION + 1000);
