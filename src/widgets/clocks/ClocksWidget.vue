@@ -54,10 +54,10 @@ import EmptyState from '@/components/base/EmptyState.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
 import { MINUTE, formatTime } from '@/libs/time';
-import { zonedClock } from '@/libs/timezone';
 import { useSettingsStore } from '@/stores/settings';
 import { useWidget, useWidgetConfig } from '@/widgets/context';
 import type { ClocksConfig } from './index';
+import { zonedClock } from './timezone';
 
 const WORK_START = 9;
 const WORK_END = 17;

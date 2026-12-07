@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { HOUR } from '@/libs/time';
-import { timeZoneOffset, zonedClock } from '@/libs/timezone';
+import { timeZoneOffset, zonedClock } from '@/widgets/clocks/timezone';
 
 describe('timezone', () => {
   test('offsets follow DST', () => {
