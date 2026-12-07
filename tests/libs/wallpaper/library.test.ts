@@ -8,6 +8,7 @@ import {
   libraryItem,
   needsAnalysis,
   saveToLibrary,
+  savedCopyOf,
   shuffled,
   takeFromQueue,
   updateAccents,
@@ -55,6 +56,16 @@ describe('saveToLibrary', () => {
     const [first, second] = await Promise.all([saveToLibrary(daily), saveToLibrary(daily)]);
     expect(second).toEqual(first);
     expect(await libraryItem.getValue()).toEqual([first]);
+  });
+});
+
+describe('savedCopyOf', () => {
+  test('matches a saved copy by source and day, never an upload', () => {
+    const copy = { id: 'x', origin: 'bing', day: '20260101' } as Wallpaper;
+    const upload = { id: 'y', origin: 'upload' } as Wallpaper;
+    expect(savedCopyOf([upload, copy], { id: 'daily-bing-20260101', origin: 'bing', day: '20260101' } as Wallpaper)).toBe(copy);
+    expect(savedCopyOf([copy], { id: 'daily-wikimedia-2026-01-01', origin: 'wikimedia', day: '20260101' } as Wallpaper)).toBeUndefined();
+    expect(savedCopyOf([upload], { id: 'z', origin: 'upload' } as Wallpaper)).toBeUndefined();
   });
 });
 

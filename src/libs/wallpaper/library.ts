@@ -47,6 +47,9 @@ export const findRecord = (id: string, library: Wallpaper[], daily: Partial<Reco
 // Library copies of a daily image get a random id, so they aren't daily.
 export const isDaily = (wallpaper: Wallpaper) => wallpaper.id.startsWith('daily-');
 
+export const savedCopyOf = (library: Wallpaper[], wallpaper: Wallpaper) =>
+  wallpaper.day ? library.find((w) => w.origin === wallpaper.origin && w.day === wallpaper.day) : undefined;
+
 export const libraryItem = storage.defineItem<Wallpaper[]>('local:wallpapers', { fallback: [] });
 export const dailyItem = storage.defineItem<Partial<Record<DailySource, Wallpaper>>>('local:wallpapers-daily', { fallback: {} });
 export const displayItem = storage.defineItem<{ width: number; height: number }>('local:display', { fallback: { width: 2560, height: 1440 } });
@@ -158,7 +161,7 @@ export const saveToLibrary = async (wallpaper: Wallpaper): Promise<Wallpaper> =>
   if (!image || !thumb) throw new Error('Wallpaper data is missing');
   return locked(LIBRARY_LOCK, async () => {
     const library = await libraryItem.getValue();
-    const saved = wallpaper.day && library.find((w) => w.origin === wallpaper.origin && w.day === wallpaper.day);
+    const saved = savedCopyOf(library, wallpaper);
     if (saved) return saved;
     const copy: Wallpaper = { ...wallpaper, id: crypto.randomUUID(), addedAt: Date.now() };
     await storeImage(copy.id, { image, thumb });

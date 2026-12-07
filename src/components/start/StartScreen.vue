@@ -36,7 +36,7 @@ import WallpaperCredit from '@/components/start/WallpaperCredit.vue';
 import { useShell } from '@/composables/useShell';
 import { useToast } from '@/composables/useToast';
 import { luminance } from '@/libs/colour';
-import { isDaily } from '@/libs/wallpaper/library';
+import { isDaily, savedCopyOf } from '@/libs/wallpaper/library';
 import { legibilityFor } from '@/libs/wallpaper/tone';
 import { useSettingsStore } from '@/stores/settings';
 import { useWallpaperStore } from '@/stores/wallpaper';
@@ -70,7 +70,7 @@ const legibility = computed(() => {
 const canSkip = computed(() => source.value === 'library' && library.value.length > 1);
 const canSave = computed(() => {
   const shown = current.value;
-  return !!shown && isDaily(shown) && !library.value.some((w) => w.origin === shown.origin && w.day === shown.day);
+  return !!shown && isDaily(shown) && !savedCopyOf(library.value, shown);
 });
 
 const save = toast.attempt('Couldn’t save the wallpaper', async () => {
