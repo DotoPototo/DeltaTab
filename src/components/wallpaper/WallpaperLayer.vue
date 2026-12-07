@@ -75,11 +75,9 @@ watch([url, () => wallpaper.value.motion], syncPlayback, { flush: 'post' });
 @keyframes slow-zoom {
   from {
     transform: scale(1.15) translateY(var(--drift));
-    filter: blur(var(--blur)) contrast(0.9);
   }
   to {
     transform: scale(1);
-    filter: blur(var(--blur)) contrast(1);
   }
 }
 
