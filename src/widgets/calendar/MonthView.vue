@@ -194,7 +194,7 @@ const go = (delta: number) => {
   transition: background var(--duration-fast);
 }
 
-.calendar-day:hover {
+.calendar-day.holiday:hover {
   background: var(--surface-raised);
 }
 
