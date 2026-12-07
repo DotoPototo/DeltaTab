@@ -137,6 +137,16 @@ html {
   }
 }
 
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
 /* The highlight is pinned to the viewport, so one sweep crosses every placeholder on screen in step. */
 .skeleton-line {
   display: block;
@@ -175,6 +185,14 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Slowed rather than stopped: a still spinner no longer says it's busy. */
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation-duration: 6s !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

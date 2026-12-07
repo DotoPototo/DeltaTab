@@ -1,6 +1,20 @@
 <template>
   <button class="btn" :class="[`btn-${variant}`, `btn-${size}`]" :type="type" :disabled="disabled || loading" :aria-busy="loading">
-    <Icon v-if="loading" icon="line-md:loading-twotone-loop" class="btn-icon" />
+    <svg
+      v-if="loading"
+      class="btn-icon spin"
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" opacity="0.3" />
+      <path d="M12 3a9 9 0 0 1 9 9" />
+    </svg>
     <Icon v-else-if="icon" :icon="icon" class="btn-icon" />
     <span v-if="label || $slots.default" class="btn-label"
       ><slot>{{ label }}</slot></span

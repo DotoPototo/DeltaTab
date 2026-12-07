@@ -37,7 +37,6 @@ import FaSun from '~icons/fa6-solid/sun';
 import FaTemperatureHalf from '~icons/fa6-solid/temperature-half';
 import FaUmbrella from '~icons/fa6-solid/umbrella';
 import FaWind from '~icons/fa6-solid/wind';
-import LmLoadingTwotoneLoop from '~icons/line-md/loading-twotone-loop';
 import MsAddRounded from '~icons/material-symbols/add-rounded';
 import MsBookmarkAddOutlineRounded from '~icons/material-symbols/bookmark-add-outline-rounded';
 import MsBookmarkOutlineRounded from '~icons/material-symbols/bookmark-outline-rounded';
@@ -123,7 +122,6 @@ export const ICONS = {
   'fa6-solid:temperature-half': FaTemperatureHalf,
   'fa6-solid:umbrella': FaUmbrella,
   'fa6-solid:wind': FaWind,
-  'line-md:loading-twotone-loop': LmLoadingTwotoneLoop,
   'material-symbols:add-rounded': MsAddRounded,
   'material-symbols:bookmark-add-outline-rounded': MsBookmarkAddOutlineRounded,
   'material-symbols:bookmark-outline-rounded': MsBookmarkOutlineRounded,

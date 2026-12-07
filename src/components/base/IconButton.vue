@@ -68,14 +68,4 @@ withDefaults(
   background: rgb(0 0 0 / 0.38);
   color: #fff;
 }
-
-.spin {
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 </style>
