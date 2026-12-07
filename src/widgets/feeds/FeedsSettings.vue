@@ -146,6 +146,7 @@ const addSource = (next: FeedSource) => {
 };
 
 const add = async () => {
+  if (adding.value) return;
   addError.value = undefined;
   const raw = value.value.trim();
   const cookies = sendCookies.value;
