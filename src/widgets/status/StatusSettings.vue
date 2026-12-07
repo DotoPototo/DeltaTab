@@ -54,7 +54,7 @@ const add = async () => {
     const typed = url.value.trim().replace(/^http:\/\//i, 'https://');
     const page = new URL(/^https:\/\//i.test(typed) ? typed : `https://${typed}`).origin;
     const service = { id: crypto.randomUUID(), name: name.value.trim() || new URL(page).hostname, url: page };
-    await fetchStatus(service); // validates it's really a Statuspage
+    await fetchStatus(page); // validates it's really a Statuspage
     config.value.custom.push(service);
     name.value = '';
     url.value = '';

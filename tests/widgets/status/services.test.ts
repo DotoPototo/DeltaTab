@@ -51,6 +51,6 @@ describe('summarise', () => {
 describe('fetchStatus', () => {
   test('rejects JSON that is not a Statuspage summary', async () => {
     stubFetch(async () => Response.json({}));
-    await expect(fetchStatus({ id: 'x', name: 'X', url: BASE })).rejects.toThrow('Not a Statuspage status page');
+    await expect(fetchStatus(BASE)).rejects.toThrow('Not a Statuspage status page');
   });
 });

@@ -1,11 +1,11 @@
 <template>
   <WidgetCard :resource="resource">
     <template #actions>
-      <span v-if="resource.data" class="summary" :class="{ bad: degraded.length, unknown: !degraded.length && unverified.length }">{{ summary }}</span>
+      <span v-if="statuses.length" class="summary" :class="{ bad: degraded.length, unknown: !degraded.length && unverified.length }">{{ summary }}</span>
     </template>
 
     <EmptyState
-      v-if="!statuses.length && !resource.pending"
+      v-if="!services.length"
       compact
       icon="material-symbols:monitor-heart-outline-rounded"
       title="No services selected"
@@ -41,7 +41,7 @@ import { useWidget } from '@/widgets/context';
 import type { ServiceStatus } from './services';
 import { useStatus } from './useStatus';
 
-const { resource, statuses, degraded, unverified } = useStatus();
+const { services, resource, statuses, degraded, unverified } = useStatus();
 const { openSettings } = useWidget();
 
 const summary = computed(() => {

@@ -26,13 +26,13 @@ export const PRESETS: StatusService[] = [
 
 export type Indicator = 'none' | 'minor' | 'major' | 'critical' | 'maintenance';
 
-export interface ServiceStatus {
-  id: string;
-  name: string;
-  url: string;
+export interface PageStatus {
   indicator: Indicator;
   description: string;
   incidents: { name: string; url: string; impact: string }[];
+}
+
+export interface ServiceStatus extends StatusService, PageStatus {
   /** Set when the last check of this page failed; the rest is then the last known state, if any. */
   error?: string;
   checkedAt?: number;
@@ -62,7 +62,7 @@ export const severity = (indicator: Indicator) => SEVERITY[indicator] ?? 0;
 
 // From open incidents, not the component rollup (Cloudflare's shows outages it doesn't call issues);
 // with none open it claims only "No active incidents", as components can go down before an incident.
-export const summarise = (summary: SummaryResponse, base: string): Pick<ServiceStatus, 'indicator' | 'description' | 'incidents'> => {
+export const summarise = (summary: SummaryResponse, base: string): PageStatus => {
   const active = (summary.incidents ?? []).filter((i) => i.status !== 'resolved' && i.status !== 'postmortem');
   const maintenance = (summary.scheduled_maintenances ?? []).filter((m) => m.status === 'in_progress');
   // An open incident with no stated impact is still something going on.
@@ -80,9 +80,9 @@ export const summarise = (summary: SummaryResponse, base: string): Pick<ServiceS
   };
 };
 
-export const fetchStatus = async (service: StatusService): Promise<ServiceStatus> => {
-  const base = service.url.replace(/\/+$/, '');
+export const fetchStatus = async (url: string): Promise<PageStatus> => {
+  const base = url.replace(/\/+$/, '');
   const summary = await fetchJson<SummaryResponse | null>(`${base}/api/v2/summary.json`);
   if (typeof summary?.status?.indicator !== 'string') throw new Error('Not a Statuspage status page');
-  return { ...service, checkedAt: Date.now(), ...summarise(summary, base) };
+  return summarise(summary, base);
 };
