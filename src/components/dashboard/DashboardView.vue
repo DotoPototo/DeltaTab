@@ -45,7 +45,7 @@
       @pointerenter="onHandlePointer"
       @pointermove="onHandlePointer"
       @pointerleave="hovering = false"
-      @pointerdown="startDrag"
+      @pointerdown="onHandlePress"
       @click="onHandleClick"
     >
       <Icon icon="material-symbols:expand-more-rounded" class="handle-icon" />
@@ -65,6 +65,7 @@ import IconButton from '@/components/base/IconButton.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import DashboardLayout from '@/components/dashboard/DashboardLayout.vue';
 import { openModals } from '@/composables/useModals';
+import { useSheetDrag } from '@/composables/useSheetDrag';
 import { useShell } from '@/composables/useShell';
 import { useNow } from '@/composables/useNow';
 import { useToast } from '@/composables/useToast';
@@ -135,29 +136,13 @@ watch(editing, async (value) => {
   (value ? doneButton : editButton).value?.$el.focus();
 });
 
-const HANDLE_HEIGHT = 24;
-const DRAG_THRESHOLD = 4;
-const FLICK_VELOCITY = 0.5; // px per ms
-const FLICK_WINDOW = 100; // ms: a pause longer than this before release is no flick
 const sheet = useTemplateRef('sheet');
-const dragY = ref<number | null>(null);
-const dragStyle = computed(() => (dragY.value === null ? undefined : { transform: `translateY(${dragY.value}px)` }));
-
-let suppressClick = false;
 
 // Tracked by hand, not :hover: a browser only rechecks :hover when the pointer moves, so a sheet
 // sliding away would keep peeking. `away` keeps a plain cursor until the pointer really moves.
 const hovering = ref(false);
-const pressed = ref(false);
 const away = ref(false);
 const hovered = computed(() => hovering.value && !away.value);
-
-const onHandlePointer = (event: PointerEvent) => {
-  mounted.value = true;
-  if (event.pointerType === 'touch' || pressed.value) return;
-  hovering.value = true;
-  away.value = false;
-};
 
 const leaveHandle = () => {
   hovering.value = false;
@@ -166,52 +151,22 @@ const leaveHandle = () => {
 
 watch(open, leaveHandle);
 
-const onHandleClick = () => {
-  // The click that ends a drag has already been handled by the drag itself.
-  if (suppressClick) suppressClick = false;
-  else toggle();
+const { dragY, dragStyle, pressed, startDrag, isDragClick } = useSheetDrag(sheet, open, leaveHandle);
+
+const onHandlePointer = (event: PointerEvent) => {
+  mounted.value = true;
+  if (event.pointerType === 'touch' || pressed.value) return;
+  hovering.value = true;
+  away.value = false;
 };
 
-const startDrag = (event: PointerEvent) => {
-  if (!event.isPrimary || event.button !== 0) return;
+const onHandlePress = (event: PointerEvent) => {
   mounted.value = true;
-  const element = event.currentTarget as HTMLElement;
-  const closedY = -((sheet.value?.offsetHeight ?? window.innerHeight) - HANDLE_HEIGHT);
-  const startY = event.clientY;
-  const base = open.value ? 0 : closedY;
-  let last = { y: startY, t: event.timeStamp };
-  let velocity = 0;
-  let moved = false;
-  element.setPointerCapture(event.pointerId);
-  pressed.value = true;
+  startDrag(event);
+};
 
-  const move = (e: PointerEvent) => {
-    if (Math.abs(e.clientY - startY) > DRAG_THRESHOLD) moved = true;
-    if (!moved) return;
-    dragY.value = Math.min(0, Math.max(closedY, base + e.clientY - startY));
-    velocity = (e.clientY - last.y) / Math.max(1, e.timeStamp - last.t);
-    last = { y: e.clientY, t: e.timeStamp };
-  };
-  const end = (e: PointerEvent) => {
-    element.removeEventListener('pointermove', move);
-    element.removeEventListener('pointerup', end);
-    element.removeEventListener('pointercancel', end);
-    pressed.value = false;
-    if (!moved) return;
-    // Only the click this release fires; a drag released off the handle fires none.
-    suppressClick = true;
-    setTimeout(() => (suppressClick = false));
-    const progress = 1 - (dragY.value ?? base) / closedY;
-    let shouldOpen = progress > 0.5;
-    if (Math.abs(velocity) > FLICK_VELOCITY && e.timeStamp - last.t < FLICK_WINDOW) shouldOpen = velocity > 0;
-    open.value = shouldOpen;
-    // Releasing the inline transform lets the CSS transition carry on from where the finger left off.
-    dragY.value = null;
-    leaveHandle();
-  };
-  element.addEventListener('pointermove', move);
-  element.addEventListener('pointerup', end);
-  element.addEventListener('pointercancel', end);
+const onHandleClick = () => {
+  if (!isDragClick()) toggle();
 };
 
 const pickerOpen = ref(false);
