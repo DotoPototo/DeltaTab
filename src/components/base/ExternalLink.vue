@@ -1,6 +1,6 @@
 <template>
   <a v-if="link" :href="link" :target="settings.openLinksInNewTab ? '_blank' : undefined" rel="noopener noreferrer"><slot /></a>
-  <div v-else><slot /></div>
+  <span v-else><slot /></span>
 </template>
 
 <script setup lang="ts">
