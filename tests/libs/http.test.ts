@@ -20,7 +20,7 @@ describe('errorMessage', () => {
 });
 
 describe('request', () => {
-  const withFetch = async <R>(fake: () => Promise<Response>, run: () => Promise<R>): Promise<R> => {
+  const withFetch = async <R>(fake: (url: string, init: RequestInit) => Promise<Response>, run: () => Promise<R>): Promise<R> => {
     const original = globalThis.fetch;
     globalThis.fetch = fake as unknown as typeof fetch;
     try {
@@ -54,6 +54,18 @@ describe('request', () => {
     expect(await rateLimited(429)).toBe(true);
     expect(await rateLimited(403)).toBe(true);
     expect(await rateLimited(404)).toBe(false);
+  });
+
+  test('sends cookies only when the caller opts in', async () => {
+    const sent: RequestInit[] = [];
+    await withFetch(
+      async (_, init) => (sent.push(init), new Response('x')),
+      async () => {
+        await fetchText('https://a.dev/');
+        await fetchText('https://a.dev/', { credentials: 'include' });
+      }
+    );
+    expect(sent.map((init) => init.credentials)).toEqual(['omit', 'include']);
   });
 
   test('a failed fetch becomes a NetworkError', async () => {

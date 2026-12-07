@@ -12,6 +12,8 @@ export interface FeedSource {
   /** HN list tag, "sub1+sub2", Lobsters list, or a feed URL. */
   value: string;
   label: string;
+  /** RSS/Atom only: for a private feed that needs the user signed in to its site. */
+  sendCookies?: boolean;
 }
 
 export interface FeedsConfig {
@@ -57,7 +59,12 @@ export default defineWidget<FeedsConfig>({
   // Site access is worked out from each source, so a malformed one would break the whole card.
   sanitise: ({ sources, ...config }) => {
     const c = mergeDefaults(defaults(), config);
-    return { ...c, sources: Array.isArray(sources) ? sources.filter(isSource) : [], filters: c.filters.filter(isString) };
+    const valid = Array.isArray(sources) ? sources.filter(isSource) : [];
+    return {
+      ...c,
+      sources: valid.map(({ sendCookies, ...s }) => ({ ...s, ...(sendCookies === true && { sendCookies }) })),
+      filters: c.filters.filter(isString),
+    };
   },
   view: lazy(() => import('./FeedsWidget.vue')),
   settings: lazy(() => import('./FeedsSettings.vue')),

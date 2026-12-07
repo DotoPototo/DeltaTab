@@ -1,6 +1,6 @@
 import { hashKey } from '@/composables/useResource';
 import { parseFeed } from '@/libs/feedParser';
-import { HttpError, fetchJson, fetchText } from '@/libs/http';
+import { HttpError, fetchJson, fetchText, type RequestOptions } from '@/libs/http';
 import { sourceKey, type FeedKind, type FeedSource } from './index';
 
 export interface FeedItem {
@@ -48,6 +48,8 @@ type LobstersResponse = {
   created_at: string;
   tags: string[];
 }[];
+
+const withCookies = (send = false): RequestOptions => (send ? { credentials: 'include' } : {});
 
 const hnItem = (id: string) => `https://news.ycombinator.com/item?id=${id}`;
 
@@ -109,8 +111,8 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
     }));
   },
 
-  async rss({ value }) {
-    const feed = parseFeed(await fetchText(value), value);
+  async rss({ value, sendCookies }) {
+    const feed = parseFeed(await fetchText(value, withCookies(sendCookies)), value);
     // GUIDs are only unique within a feed ("1", "2"…), so they're namespaced by it.
     const feedId = hashKey(value);
     return feed.items.map((item) => ({ id: `rss:${feedId}:${item.id}`, title: item.title, url: item.url, discussionUrl: item.commentsUrl, time: item.time }));
@@ -120,4 +122,4 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
 export const fetchSource = async (source: FeedSource, limit: number): Promise<FeedItem[]> =>
   (await FETCHERS[source.kind](source, limit)).slice(0, limit).map((item) => ({ ...item, source: sourceKey(source) }));
 
-export const feedTitle = async (url: string) => parseFeed(await fetchText(url), url).title;
+export const feedTitle = async (url: string, sendCookies?: boolean) => parseFeed(await fetchText(url, withCookies(sendCookies)), url).title;

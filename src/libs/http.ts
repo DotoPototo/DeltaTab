@@ -32,11 +32,11 @@ export interface RequestOptions extends RequestInit {
 export const INSECURE = 'Only secure (https://) addresses are supported';
 
 // HTTPS only, even for addresses from an imported backup; redirects are followed, but a response
-// that ends on plain HTTP is never read.
+// that ends on plain HTTP is never read. Cookies are sent only when a caller opts in.
 export const request = async (url: string, { timeout = DEFAULT_TIMEOUT, ...init }: RequestOptions = {}): Promise<Response> => {
   if (!url.startsWith('https://')) throw new Error(INSECURE);
   const signal = init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout);
-  const response = await fetch(url, { ...init, signal }).catch((error: unknown) => {
+  const response = await fetch(url, { credentials: 'omit', ...init, signal }).catch((error: unknown) => {
     throw error instanceof TypeError ? new NetworkError({ cause: error }) : error;
   });
   if (response.url && !response.url.startsWith('https://')) throw new Error(INSECURE);

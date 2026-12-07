@@ -30,6 +30,14 @@
       </form>
       <p v-if="addError" class="form-error">{{ addError }}</p>
     </div>
+    <SettingsRow
+      v-if="kind === 'rss'"
+      class="cookies-row"
+      title="Send cookies"
+      description="Only for a private feed that needs you signed in to its site. Otherwise feeds are read as if signed out."
+    >
+      <ToggleSwitch v-model="sendCookies" aria-label="Send cookies" />
+    </SettingsRow>
   </SettingsGroup>
 
   <SettingsGroup title="Hide stories mentioning" description="Whole words, case-insensitive.">
@@ -66,6 +74,7 @@ import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import EditableList from '@/components/base/EditableList.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
+import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { originsFor, requestPermissions } from '@/composables/usePermissions';
@@ -95,6 +104,7 @@ const DEFAULT_VALUE: Record<FeedKind, string> = { hn: 'front_page', reddit: '', 
 
 const kind = ref<FeedKind>('reddit');
 const value = ref('');
+const sendCookies = ref(false);
 const adding = ref(false);
 const addError = ref<string>();
 const filter = ref('');
@@ -118,7 +128,7 @@ const describe = (s: FeedSource) => {
   if (s.kind === 'reddit') return `r/${s.value}`;
   if (s.kind === 'hn') return HN_LISTS.find((l) => l.value === s.value)?.label;
   if (s.kind === 'lobsters') return LOBSTERS_LISTS.find((l) => l.value === s.value)?.label;
-  return s.value.replace(/^https?:\/\//, '');
+  return `${s.value.replace(/^https?:\/\//, '')}${s.sendCookies ? ' · sends cookies' : ''}`;
 };
 
 const normaliseFeedUrl = (input: string) => {
@@ -139,6 +149,7 @@ const addSource = (next: FeedSource) => {
 const add = async () => {
   addError.value = undefined;
   const raw = value.value.trim();
+  const cookies = sendCookies.value;
   try {
     adding.value = true;
     if (kind.value === 'rss') {
@@ -146,7 +157,7 @@ const add = async () => {
       if (isAdded({ kind: 'rss', value: url })) throw new Error(ALREADY_ADDED);
       // Must be requested synchronously within the submit gesture, before any other await.
       if (!(await requestPermissions({ origins: originsFor([url]) }))) throw new Error('Access to that site was not granted');
-      addSource(source('rss', url, await feedTitle(url)));
+      addSource({ ...source('rss', url, await feedTitle(url, cookies)), ...(cookies && { sendCookies: true }) });
     } else if (kind.value === 'reddit') {
       const subs = raw
         .replace(/^\/?r\//i, '')
@@ -162,6 +173,7 @@ const add = async () => {
       addSource(source(kind.value, raw, list && list !== 'Front page' && list !== 'Hottest' ? `${label} · ${list}` : label));
     }
     value.value = DEFAULT_VALUE[kind.value];
+    sendCookies.value = false;
   } catch (error) {
     addError.value = errorMessage(error);
   } finally {
@@ -192,6 +204,10 @@ const addFilter = () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cookies-row {
+  border-top: 1px solid var(--border);
 }
 
 .add-row {

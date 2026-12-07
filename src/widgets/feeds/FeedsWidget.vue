@@ -102,7 +102,12 @@ const fetchAll = async (previous: FeedData | undefined): Promise<FeedData> => {
 };
 
 const resource = useResource<FeedData>({
-  key: () => (config.value.sources.length ? `feeds:v2:${hashKey([config.value.sources.map(({ kind, value }) => [kind, value]), config.value.limit])}` : null),
+  key: () => {
+    const { sources, limit } = config.value;
+    return sources.length
+      ? `feeds:v2:${hashKey([sources.map(({ kind, value, sendCookies }) => (sendCookies ? [kind, value, true] : [kind, value])), limit])}`
+      : null;
+  },
   fetcher: fetchAll,
   ttl: 15 * MINUTE,
 });

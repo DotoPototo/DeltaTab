@@ -35,6 +35,8 @@ Delta Tab talks directly to the services below. Nothing goes through a Delta Tab
 
 A feed or status address is sent exactly as you entered it. If it contains something private, such as a key in a private feed's link, that goes to the site it belongs to, and to wherever that site redirects the request.
 
+Requests carry none of your cookies, so each site sees a signed-out visitor. The one exception is a feed you add with "Send cookies" turned on, for a private feed that needs you signed in: requests for that feed carry your cookies for its site.
+
 Each service receives your IP address and browser details, as with any web request, and handles them under its own privacy policy.
 
 **Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Browsing history and top sites use the browser's own permission prompt, and you can revoke them in the browser's extension settings.

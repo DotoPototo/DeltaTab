@@ -1,6 +1,7 @@
-import { describe, test, expect } from 'bun:test';
+import { describe, test, expect, afterEach } from 'bun:test';
+import feeds, { source } from '@/widgets/feeds';
 import { filterMatcher, mergeFeeds, normaliseUrl } from '@/widgets/feeds/merge';
-import type { FeedItem } from '@/widgets/feeds/sources';
+import { fetchSource, type FeedItem } from '@/widgets/feeds/sources';
 
 const item = (id: string, url: string, title = id): FeedItem => ({ id, source: id[0]!, title, url });
 
@@ -48,5 +49,37 @@ describe('mergeFeeds', () => {
       ['election']
     );
     expect(merged.map((i) => i.id)).toEqual(['a1']);
+  });
+});
+
+describe('cookies', () => {
+  const original = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = original;
+  });
+
+  const credentialsFor = async (sendCookies?: boolean) => {
+    let sent: RequestCredentials | undefined;
+    globalThis.fetch = (async (_: string, init: RequestInit) => ((sent = init.credentials), new Response('<rss><channel></channel></rss>'))) as typeof fetch;
+    await fetchSource({ ...source('rss', 'https://a.dev/feed', 'A'), sendCookies }, 10);
+    return sent;
+  };
+
+  test('a feed is read signed out unless its source opts in', async () => {
+    expect(await credentialsFor()).toBe('omit');
+    expect(await credentialsFor(true)).toBe('include');
+  });
+
+  test('sanitise keeps only a true opt-in', () => {
+    const rss = source('rss', 'https://a.dev/feed', 'A');
+    const sanitised = feeds.sanitise!({
+      ...feeds.defaults(),
+      sources: [
+        { ...rss, sendCookies: true },
+        { ...rss, id: 'b', sendCookies: 'yes' as unknown as boolean },
+      ],
+    });
+    expect(sanitised.sources.map((s) => s.sendCookies)).toEqual([true, undefined]);
+    expect('sendCookies' in sanitised.sources[1]!).toBe(false);
   });
 });
