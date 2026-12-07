@@ -57,7 +57,7 @@ import { cacheStats, clearCache } from '@/libs/cache';
 import { backupSections, downloadBackup, parseBackup, resetPreferences, restoreBackup } from '@/libs/backup';
 import { DATA_FEATURES, hasConsent, revokeConsent, type DataFeature } from '@/libs/dataConsent';
 import { undoReplacement, type Replacement } from '@/libs/persist';
-import { describeError, formatBytes, joinList, plural } from '@/libs/text';
+import { formatBytes, joinList, plural } from '@/libs/text';
 import { useDashboardStore } from '@/stores/dashboard';
 
 const { confirm } = useConfirm();
@@ -99,29 +99,25 @@ const clear = toast.attempt('Couldn’t clear cached data', async () => {
   toast.success('Cached data cleared', 'Widgets are fetching fresh data.');
 });
 
-const onImport = async (event: Event) => {
+const onImport = toast.attempt('Couldn’t import that file', async (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
   input.value = '';
   if (!file) return;
-  try {
-    const backup = parseBackup(await file.text());
-    const exportedAt = Date.parse(backup.exportedAt);
-    const from = Number.isNaN(exportedAt) ? '' : ` from ${new Date(exportedAt).toLocaleString()}`;
-    const ok = await confirm({
-      title: 'Import this backup?',
-      message: `Your current ${joinList(backupSections(backup))} will be replaced with the ones in the backup${from}.`,
-      confirmLabel: 'Import',
-    });
-    if (!ok) return;
-    // An open layout draft would otherwise overwrite the restored layout.
-    dashboard.cancelEdit();
-    const previous = await restoreBackup(backup);
-    toast.add({ severity: 'success', summary: 'Backup imported', action: undoTo(previous), life: 10_000 });
-  } catch (error) {
-    toast.error('Couldn’t import that file', describeError(error));
-  }
-};
+  const backup = parseBackup(await file.text());
+  const exportedAt = Date.parse(backup.exportedAt);
+  const from = Number.isNaN(exportedAt) ? '' : ` from ${new Date(exportedAt).toLocaleString()}`;
+  const ok = await confirm({
+    title: 'Import this backup?',
+    message: `Your current ${joinList(backupSections(backup))} will be replaced with the ones in the backup${from}.`,
+    confirmLabel: 'Import',
+  });
+  if (!ok) return;
+  // An open layout draft would otherwise overwrite the restored layout.
+  dashboard.cancelEdit();
+  const previous = await restoreBackup(backup);
+  toast.add({ severity: 'success', summary: 'Backup imported', action: undoTo(previous), life: 10_000 });
+});
 
 const reset = toast.attempt('Couldn’t reset your settings', async () => {
   const ok = await confirm({
