@@ -1,5 +1,4 @@
-import { clamp01 } from '@/libs/accent/colour';
-import { srgbToLinear } from '@/libs/colour';
+import { clamp01, srgbToLinear } from '@/libs/colour';
 import type { ClockPlacement, Contrast } from '@/libs/settings';
 
 // How the wallpaper looks where the clock sits, as relative luminance from 0 to 1.

@@ -1,8 +1,9 @@
 // Hue families ranked by saturation-weighted energy and objectness (compact central blob vs edge-touching
 // wash), so a compact patch of 0.3% can beat a 99% grey wash. Skin-like material and grey never win.
 
+import { clamp01 } from '@/libs/colour';
 import { compactnessOf, maxSpreadOf, addRarity, type Bucket, type Region } from '../measure';
-import { clamp01, hueDiff, hueFamily, type HueFamily } from '../colour';
+import { hueDiff, hueFamily, type HueFamily } from '../colour';
 import type { Stage } from './types';
 
 // [from, to) in degrees; wraps through 0° when from > to.

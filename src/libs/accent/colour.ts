@@ -13,8 +13,6 @@ export const hsv = (r: number, g: number, b: number) => {
   return { hue, sat: max === 0 ? 0 : delta / max, v: max };
 };
 
-export const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
-
 // BT.601 luma, 0 to 255.
 export const brightness = (r: number, g: number, b: number) => (r * 299 + g * 587 + b * 114) / 1000;
 

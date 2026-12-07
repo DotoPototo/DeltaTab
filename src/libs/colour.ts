@@ -39,6 +39,8 @@ export const parseHexColour = (input: string) => {
   return isHexColour(hex) ? toHex(hex) : undefined;
 };
 
+export const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
+
 export const srgbToLinear = (channel: number) => {
   const c = channel / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
