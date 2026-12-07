@@ -102,6 +102,9 @@ const timeFormat = (hour12: boolean, { seconds = false, timeZone }: TimeOptions)
 
 export const formatTime = (date: Date | number, hour12: boolean, options: TimeOptions = {}): string => timeFormat(hour12, options).format(date);
 
+export const formatHour = (date: Date | number, hour12: boolean, { timeZone }: Pick<TimeOptions, 'timeZone'> = {}): string =>
+  dateFormat({ hour: 'numeric', hour12, timeZone }).format(date);
+
 export interface TimeSegment {
   text: string;
   // The day period, such as "PM", with the space that parts it from the digits.

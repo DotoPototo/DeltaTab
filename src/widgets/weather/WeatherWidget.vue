@@ -74,7 +74,7 @@ import { storeToRefs } from 'pinia';
 import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
-import { dateFormat, formatTime } from '@/libs/time';
+import { dateFormat, formatHour, formatTime } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';
 import { nextRain, nextSunEvent } from './api';
 import { weatherIcon, weatherLabel } from './codes';
@@ -101,7 +101,7 @@ const sunEvent = computed(() => {
 });
 
 const upcomingHours = computed(() => hours.value.filter((_, i) => i > 0 && i % 3 === 0).slice(0, 8));
-const hourLabel = (time: number) => dateFormat({ hour: 'numeric', hour12: hour12.value, timeZone: timeZone.value }).format(time);
+const hourLabel = (time: number) => formatHour(time, hour12.value, { timeZone: timeZone.value });
 
 const rain = computed(() => {
   const from = nextRain(hours.value, now.value);

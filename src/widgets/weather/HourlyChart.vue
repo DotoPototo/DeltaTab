@@ -28,7 +28,7 @@
 
 <script setup lang="ts">
 import { computed, useId } from 'vue';
-import { dateFormat } from '@/libs/time';
+import { formatHour } from '@/libs/time';
 import type { HourPoint } from './api';
 import { monotonePath } from './curve';
 
@@ -71,7 +71,7 @@ const ticks = computed(() =>
         align,
         temp: `${Math.round(p.hour.temp)}°`,
         precip: p.hour.precip,
-        time: i === 0 ? 'Now' : dateFormat({ hour: 'numeric', hour12: props.hour12, timeZone: props.timeZone }).format(p.hour.time),
+        time: i === 0 ? 'Now' : formatHour(p.hour.time, props.hour12, { timeZone: props.timeZone }),
       };
     })
 );
