@@ -3,15 +3,10 @@ import { isRecord } from '@/libs/guards';
 
 // localStorage is synchronous, so first-frame values are mirrored here and applied before Vue mounts.
 
-export interface BootWallpaper {
-  id: string;
-  accent: string;
-}
-
 export interface BootCache {
   theme?: string;
   accent?: string;
-  next?: BootWallpaper;
+  next?: { id: string };
 }
 
 const KEY = 'deltatab:boot';

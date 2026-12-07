@@ -95,10 +95,7 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
     // With hourly/daily rotation the next tab most likely shows this same image.
     else if (rotation.value !== 'tab') upcoming.value = current.value;
     else upcoming.value = await fromQueue(current.value?.id);
-    if (upcoming.value) {
-      const { id, accent } = upcoming.value;
-      writeBoot({ next: { id, accent } });
-    }
+    if (upcoming.value) writeBoot({ next: { id: upcoming.value.id } });
   };
 
   const requestDaily = async (src: DailySource) => {
