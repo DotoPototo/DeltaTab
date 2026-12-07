@@ -9,14 +9,16 @@
     @keydown="record"
     @blur="stop"
   >
-    <span v-if="recording" class="hint" aria-live="polite">{{ hint }}</span>
+    <span v-if="recording" class="hint">{{ hint }}</span>
     <KeyCombo v-else :keys="shortcutKeys(model)" />
   </button>
   <AppButton v-if="!sameShortcut(model, defaultShortcut)" size="sm" variant="ghost" label="Reset" @click="reset" />
+  <!-- Always present: a live region added along with its text often goes unannounced. -->
+  <span class="visually-hidden" role="status">{{ status }}</span>
 </template>
 
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue';
+import { nextTick, ref, useTemplateRef } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import KeyCombo from '@/components/base/KeyCombo.vue';
 import { formatShortcut, isModifier, modifierLabels, sameShortcut, shortcutFromKey, shortcutKeys, type Shortcut } from '@/libs/shortcut';
@@ -30,12 +32,21 @@ const { ctrl, alt, meta } = modifierLabels();
 
 const recording = ref(false);
 const hint = ref(PROMPT);
+const status = ref('');
+
+// Cleared first, so the same text twice is still read out.
+const announce = async (text: string) => {
+  status.value = '';
+  await nextTick();
+  status.value = text;
+};
 
 const start = () => {
   hint.value = PROMPT;
   recording.value = true;
   // Firefox on macOS doesn't focus a clicked button, so its keys would go elsewhere.
   button.value?.focus();
+  announce(PROMPT);
 };
 
 const stop = () => (recording.value = false);
@@ -50,10 +61,12 @@ const record = (event: KeyboardEvent) => {
   const shortcut = shortcutFromKey(event);
   if (!shortcut) {
     hint.value = `Hold ${ctrl}, ${alt} or ${meta} too`;
+    announce(hint.value);
     return;
   }
   model.value = shortcut;
   stop();
+  announce(`Changed to ${formatShortcut(shortcut)}`);
 };
 
 const reset = () => {
