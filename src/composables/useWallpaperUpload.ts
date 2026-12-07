@@ -1,7 +1,7 @@
 import { reactive, readonly } from 'vue';
 import { useToast } from '@/composables/useToast';
 import { storageOptions } from '@/libs/wallpaper/image';
-import { POOL_SIZE, displayTarget, processInWorker } from '@/libs/wallpaper/imageWorker';
+import { POOL_SIZE, displayTarget, processInWorker } from '@/libs/wallpaper/workerPool';
 import { describeError, plural } from '@/libs/text';
 import { addManyToLibrary, libraryItem, type NewWallpaper } from '@/libs/wallpaper/library';
 import { useSettingsStore } from '@/stores/settings';

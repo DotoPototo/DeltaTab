@@ -1,7 +1,7 @@
 import { describe, test, expect, mock, afterEach } from 'bun:test';
 
 mock.module('@/libs/wallpaper/image.worker?worker', () => ({ default: class {} }));
-const { displayTarget } = await import('@/libs/wallpaper/imageWorker');
+const { displayTarget } = await import('@/libs/wallpaper/workerPool');
 
 const withScreen = (width: number, height: number, devicePixelRatio: number) =>
   Object.assign(globalThis, { screen: { width, height }, window: { devicePixelRatio } });

@@ -2,7 +2,7 @@ import { computed, ref, shallowRef, watch } from 'vue';
 import { defineStore } from 'pinia';
 import { readBoot, writeBoot } from '@/libs/boot';
 import { DAILY_SOURCES, isOutdated, refreshDaily } from '@/libs/wallpaper/daily';
-import { displayTarget, processInWorker } from '@/libs/wallpaper/imageWorker';
+import { displayTarget, processInWorker } from '@/libs/wallpaper/workerPool';
 import {
   dailyItem,
   displayItem,

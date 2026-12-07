@@ -69,7 +69,7 @@ import WallpaperSources from '@/components/wallpaper/WallpaperSources.vue';
 import { useShell } from '@/composables/useShell';
 import { useSettingsStore } from '@/stores/settings';
 import { RESOLUTIONS } from '@/libs/wallpaper/image';
-import { displayTarget } from '@/libs/wallpaper/imageWorker';
+import { displayTarget } from '@/libs/wallpaper/workerPool';
 
 const { settings } = storeToRefs(useSettingsStore());
 
