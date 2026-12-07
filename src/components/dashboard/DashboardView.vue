@@ -9,9 +9,9 @@
         </div>
         <div class="topbar-actions">
           <template v-if="editing">
-            <span v-if="hiddenWidgets.length" v-tippy="hiddenHint" class="hidden-note" tabindex="0" :aria-label="hiddenHint">
+            <button v-if="hiddenWidgets.length" v-tippy="hiddenHint" type="button" class="hidden-note" :aria-description="hiddenHint">
               {{ hiddenWidgets.length }} hidden
-            </span>
+            </button>
             <div class="presets">
               <SegmentedControl
                 :model-value="layout.preset"
@@ -272,11 +272,6 @@ const pick = toast.attempt('Couldn’t open the widget picker', async (slot: Slo
   color: var(--text-muted);
   white-space: nowrap;
   cursor: help;
-}
-
-.hidden-note:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .sheet:focus {
