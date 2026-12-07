@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { DARK_TEXT, LIGHT_TEXT, contrast, parseRgb, textColourOn, toHex } from '@/libs/colour';
+import { DARK_TEXT, LIGHT_TEXT, contrast, parseHexColour, parseRgb, textColourOn, toHex } from '@/libs/colour';
 
 describe('parseRgb', () => {
   test('parses 6-char hex', () => {
@@ -69,5 +69,16 @@ describe('contrast', () => {
   test('matches WCAG reference values', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 5);
     expect(contrast('#777777', '#ffffff')).toBeCloseTo(4.48, 2);
+  });
+});
+
+describe('parseHexColour', () => {
+  test('normalises a typed hex colour, with or without #', () => {
+    expect(parseHexColour('#A1B2C3')).toBe('#a1b2c3');
+    expect(parseHexColour(' a1b2c3 ')).toBe('#a1b2c3');
+  });
+
+  test('rejects anything but six hex digits', () => {
+    for (const input of ['#abc', '#a1b2c3d', 'a1b2cg', '', '##a1b2c3', 'red']) expect(parseHexColour(input)).toBeUndefined();
   });
 });

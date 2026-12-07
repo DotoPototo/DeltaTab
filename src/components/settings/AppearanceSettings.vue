@@ -22,7 +22,17 @@
         <label class="custom" :class="{ active: !SWATCHES.includes(settings.accent.custom.toLowerCase()) }" title="Custom colour">
           <input v-model="settings.accent.custom" type="color" aria-label="Custom colour" />
         </label>
-        <span class="hex tabular">{{ settings.accent.custom.toUpperCase() }}</span>
+        <input
+          class="input hex"
+          :value="settings.accent.custom.toUpperCase()"
+          aria-label="Hex colour"
+          maxlength="7"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          enterkeyhint="done"
+          @change="setHex"
+        />
       </div>
     </SettingsRow>
   </SettingsGroup>
@@ -36,6 +46,7 @@ import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
 import ThemePicker from '@/components/settings/ThemePicker.vue';
 import { describeColour } from '@/libs/accent';
+import { parseHexColour } from '@/libs/colour';
 import { useSettingsStore } from '@/stores/settings';
 
 const SWATCHES = ['#c75782', '#bb5dbb', '#7158ca', '#4f54e8', '#458da5', '#718c4d', '#af9346', '#d0783c', '#a54545'];
@@ -46,6 +57,14 @@ const useWallpaper = computed({
   get: () => settings.value.accent.source === 'wallpaper',
   set: (value: boolean) => (settings.value.accent.source = value ? 'wallpaper' : 'custom'),
 });
+
+// Anything that isn't a hex colour puts the current one back.
+const setHex = (event: Event) => {
+  const input = event.target as HTMLInputElement;
+  const colour = parseHexColour(input.value);
+  if (colour) settings.value.accent.custom = colour;
+  input.value = settings.value.accent.custom.toUpperCase();
+};
 </script>
 
 <style scoped>
@@ -111,9 +130,10 @@ const useWallpaper = computed({
 }
 
 .hex {
+  width: 6.5rem;
   margin-left: 0.25rem;
+  padding: 0.3rem 0.5rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  color: var(--text-muted);
 }
 </style>
