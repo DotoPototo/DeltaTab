@@ -2,7 +2,7 @@ import { describe, test, expect } from 'bun:test';
 import feeds, { source } from '@/widgets/feeds';
 import { filterMatcher, mergeFeeds, normaliseUrl } from '@/widgets/feeds/merge';
 import { fetchSource, type FeedItem } from '@/widgets/feeds/sources';
-import { stubFetch } from '../helpers';
+import { stubFetch } from '../../helpers';
 
 const item = (id: string, url: string, title = id): FeedItem => ({ id, source: id[0]!, title, url });
 

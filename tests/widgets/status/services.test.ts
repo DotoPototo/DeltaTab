@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { fetchStatus, summarise, type SummaryResponse } from '@/widgets/status/services';
-import { stubFetch } from '../helpers';
+import { stubFetch } from '../../helpers';
 
 const BASE = 'https://status.example.com';
 const incident = (impact: string, status = 'investigating') => ({ name: `${impact} incident`, impact, status, shortlink: 'https://stspg.io/x' });

@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'bun:test';
 import { dateKey, fetchHolidays, holidayYears, holidaysByDate, isoWeek } from '@/widgets/calendar/holidays';
-import { stubFetch } from '../helpers';
+import { stubFetch } from '../../helpers';
 
 describe('calendar helpers', () => {
   test('dateKey pads and uses local dates', () => {

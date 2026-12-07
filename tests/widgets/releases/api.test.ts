@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import releases from '@/widgets/releases';
 import { displayTag, fetchReleases, packageOf, parseRepo } from '@/widgets/releases/api';
-import { stubFetch } from '../helpers';
+import { stubFetch } from '../../helpers';
 
 describe('parseRepo', () => {
   test('accepts owner/repo, URLs and .git suffixes', () => {

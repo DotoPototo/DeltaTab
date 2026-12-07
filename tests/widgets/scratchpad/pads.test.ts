@@ -2,7 +2,7 @@ import { describe, test, expect } from 'bun:test';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { flushAll } from '@/libs/persist';
 import { WELCOME, usePads } from '@/widgets/scratchpad/pads';
-import { tick } from '../helpers';
+import { tick } from '../../helpers';
 
 describe('usePads', () => {
   test('each widget keeps its own selection; the shared one only seeds new widgets', async () => {

@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import { fetchSummary, type GitHubSummary, type PullRequest } from '@/widgets/github/api';
 import { glanceInfo } from '@/widgets/github/glance';
-import { stubFetch } from '../helpers';
+import { stubFetch } from '../../helpers';
 
 describe('fetchSummary', () => {
   test('stops before the next request once consent is withdrawn mid-fetch', async () => {
