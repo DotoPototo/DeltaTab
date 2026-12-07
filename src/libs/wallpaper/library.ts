@@ -131,8 +131,9 @@ export const addManyToLibrary = async (entries: NewWallpaper[]): Promise<Wallpap
   return wallpapers;
 };
 
-export const addToLibrary = async (processed: ProcessedImage, extra: Partial<Wallpaper> = {}): Promise<Wallpaper> =>
-  (await addManyToLibrary([{ processed, extra }]))[0]!;
+// Undefined when the same file is already in the library.
+export const addToLibrary = async (processed: ProcessedImage, extra: Partial<Wallpaper> = {}): Promise<Wallpaper | undefined> =>
+  (await addManyToLibrary([{ processed, extra }]))[0];
 
 // Blobs stay until the orphan sweep so `restoreToLibrary` can undo this.
 export const removeFromLibrary = (ids: string[]) =>
