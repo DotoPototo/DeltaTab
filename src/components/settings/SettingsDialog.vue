@@ -36,11 +36,10 @@ import Icon from '@/components/base/AppIcon.vue';
 import AppDialog from '@/components/base/AppDialog.vue';
 import IconButton from '@/components/base/IconButton.vue';
 import AppearanceSettings from '@/components/settings/AppearanceSettings.vue';
-import BackgroundSettings from '@/components/settings/BackgroundSettings.vue';
 import BehaviourSettings from '@/components/settings/BehaviourSettings.vue';
 import TimeSettings from '@/components/settings/TimeSettings.vue';
 import DataSettings from '@/components/settings/DataSettings.vue';
-import StartScreenSettings from '@/components/settings/StartScreenSettings.vue';
+import HomeScreenSettings from '@/components/settings/HomeScreenSettings.vue';
 import { useShell } from '@/composables/useShell';
 import { useToast } from '@/composables/useToast';
 import { useWallpaperUpload } from '@/composables/useWallpaperUpload';
@@ -48,8 +47,7 @@ import type { IconName } from '@/libs/icons';
 
 const SECTIONS: { id: string; title: string; icon: IconName; component: Component }[] = [
   { id: 'appearance', title: 'Appearance', icon: 'material-symbols:palette-outline-rounded', component: AppearanceSettings },
-  { id: 'background', title: 'Background', icon: 'material-symbols:wallpaper-rounded', component: BackgroundSettings },
-  { id: 'start', title: 'Home Screen', icon: 'material-symbols:space-dashboard-outline-rounded', component: StartScreenSettings },
+  { id: 'home', title: 'Home Screen', icon: 'material-symbols:wallpaper-rounded', component: HomeScreenSettings },
   { id: 'time', title: 'Time & Units', icon: 'material-symbols:schedule-outline-rounded', component: TimeSettings },
   { id: 'behaviour', title: 'Behaviour', icon: 'material-symbols:tune-rounded', component: BehaviourSettings },
   { id: 'data', title: 'Data & Privacy', icon: 'material-symbols:database-outline-rounded', component: DataSettings },

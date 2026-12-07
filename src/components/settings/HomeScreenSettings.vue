@@ -1,4 +1,17 @@
 <template>
+  <SettingsGroup title="Look" description="Changed live, on the home screen itself.">
+    <div class="customise-cards">
+      <CustomiseCard
+        title="Clock and extras"
+        description="Position, size, date, summaries and credit."
+        action="Customise"
+        :values="homeValues"
+        @open="preview('home')"
+      />
+      <CustomiseCard title="Wallpaper" description="Dim, blur and slow drift." action="Adjust" :values="lookValues" @open="preview('look')" />
+    </div>
+  </SettingsGroup>
+
   <SettingsGroup title="Source">
     <WallpaperSources v-model="settings.wallpaper.source" />
   </SettingsGroup>
@@ -14,17 +27,6 @@
           { value: 'day', label: 'Daily' },
         ]"
       />
-    </SettingsRow>
-  </SettingsGroup>
-
-  <SettingsGroup title="Look">
-    <SettingsRow v-slot="{ context }" title="Dim, blur and drift" description="Adjust while seeing the home screen.">
-      <ul class="value-chips" aria-label="Current look">
-        <li v-for="value in lookValues" :key="value.name" :class="{ off: !value.on }">
-          {{ value.name }} <strong>{{ value.text }}</strong>
-        </li>
-      </ul>
-      <AppButton size="sm" label="Adjust" v-bind="context" @click="preview('look')" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -57,11 +59,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import AppButton from '@/components/base/AppButton.vue';
 import RangeSlider from '@/components/base/RangeSlider.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
+import CustomiseCard, { type CurrentValue } from '@/components/settings/CustomiseCard.vue';
 import WallpaperLibrary from '@/components/wallpaper/WallpaperLibrary.vue';
 import WallpaperSources from '@/components/wallpaper/WallpaperSources.vue';
 import { useShell } from '@/composables/useShell';
@@ -71,7 +73,25 @@ import { useSettingsStore } from '@/stores/settings';
 const { settings } = storeToRefs(useSettingsStore());
 
 const { preview } = useShell();
-const lookValues = computed(() => {
+const PLACEMENT = { centre: 'Centre', 'top-left': 'Top left', 'top-right': 'Top right' } as const;
+const SIZE = { sm: 'Small', md: 'Medium', lg: 'Large' } as const;
+const WEIGHT = { bold: 'Bold', light: 'Light' } as const;
+const toggle = (name: string, on: boolean): CurrentValue => ({ name, on, text: on ? 'On' : 'Off' });
+
+const homeValues = computed<CurrentValue[]>(() => {
+  const { start, clock } = settings.value;
+  if (!start.clock) return [{ name: 'Clock', on: false, text: 'Off' }, toggle('Summaries', start.glances), toggle('Credit', start.credit)];
+  return [
+    { name: 'Clock', on: true, text: `${SIZE[start.clockSize]} ${WEIGHT[start.clockWeight].toLowerCase()}` },
+    { name: 'Position', on: true, text: PLACEMENT[start.clockPlacement] },
+    toggle('Seconds', clock.seconds),
+    toggle('Date', start.date),
+    toggle('Summaries', start.glances),
+    toggle('Credit', start.credit),
+  ];
+});
+
+const lookValues = computed<CurrentValue[]>(() => {
   const { dim, blur, motion } = settings.value.wallpaper;
   return [
     { name: 'Dim', on: dim > 0, text: dim ? `${Math.round(dim * 100)}%` : 'Off' },
@@ -101,3 +121,11 @@ const qualityDescription = computed(() => {
   return 'Smallest files and fastest tabs; visible artefacts.';
 });
 </script>
+
+<style scoped>
+.customise-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+</style>
