@@ -1,4 +1,5 @@
 import { storage } from 'wxt/utils/storage';
+import { isHexColour } from '@/libs/colour';
 import { mergeDefaults } from '@/libs/persist';
 import { DEFAULT_DASHBOARD_SHORTCUT, sanitiseShortcut, type Shortcut } from '@/libs/shortcut';
 import { DEFAULT_QUALITY, DEFAULT_RESOLUTION, RESOLUTIONS, type ImageResolution } from '@/libs/wallpaper/image';
@@ -87,7 +88,7 @@ export const sanitiseSettings = (settings: Settings): Settings => {
     ),
     accent: {
       source: oneOf(accent.source, ['wallpaper', 'custom'], d.accent.source),
-      custom: /^#[0-9a-f]{6}$/i.test(accent.custom) ? accent.custom : d.accent.custom,
+      custom: isHexColour(accent.custom) ? accent.custom : d.accent.custom,
     },
     wallpaper: {
       ...wallpaper,
