@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
-import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import { describeError } from '@/libs/text';
+import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 
 export interface ImageJob {
   id: number;

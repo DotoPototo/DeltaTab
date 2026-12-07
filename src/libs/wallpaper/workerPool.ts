@@ -1,5 +1,5 @@
-import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import { MINUTE, SECOND } from '@/libs/time';
+import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import type { ImageJob, ImageJobResult } from '@/libs/wallpaper/image.worker';
 import ImageWorker from '@/libs/wallpaper/image.worker?worker';
 

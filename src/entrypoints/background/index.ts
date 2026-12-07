@@ -1,13 +1,13 @@
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { pruneCache } from '@/libs/cache';
-import { refreshDaily } from '@/libs/wallpaper/daily';
 import { migrateLegacyWallpapers, stripLegacyFields } from '@/libs/migrations/wallpapers';
 import { SETTINGS_KEY, readSettings, settingsFrom } from '@/libs/settings';
 import { DAY } from '@/libs/time';
-import { welcomePending } from '@/libs/welcome';
+import { refreshDaily } from '@/libs/wallpaper/daily';
 import { REFRESH_ANALYSIS_MESSAGE, sweepOrphans } from '@/libs/wallpaper/library';
 import { refreshStaleAnalysesOnce } from '@/libs/wallpaper/refresh';
+import { welcomePending } from '@/libs/welcome';
 
 const REFRESH_ALARM = 'daily-wallpaper';
 const REFRESH_PERIOD_MINUTES = 3 * 60;

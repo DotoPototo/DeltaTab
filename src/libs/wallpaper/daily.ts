@@ -1,8 +1,8 @@
 import { storage } from 'wxt/utils/storage';
 import { fetchBlob, fetchJson } from '@/libs/http';
 import { readSettings } from '@/libs/settings';
-import { processImage, storageOptions } from '@/libs/wallpaper/image';
 import { MINUTE, dateKey } from '@/libs/time';
+import { processImage, storageOptions } from '@/libs/wallpaper/image';
 import { dailyItem, displayItem, setDaily, sweepOrphans, toWallpaper, type DailySource, type Wallpaper } from '@/libs/wallpaper/library';
 
 interface DailyImage {

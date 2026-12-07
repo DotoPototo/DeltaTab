@@ -3,7 +3,6 @@ import { defineStore } from 'pinia';
 import { readBoot, writeBoot } from '@/libs/boot';
 import { DAILY_SOURCES, isOutdated, refreshDaily } from '@/libs/wallpaper/daily';
 import { displayTarget } from '@/libs/wallpaper/image';
-import { processInWorker } from '@/libs/wallpaper/workerPool';
 import {
   dailyItem,
   displayItem,
@@ -21,6 +20,7 @@ import {
   type Wallpaper,
   type WallpaperSource,
 } from '@/libs/wallpaper/library';
+import { processInWorker } from '@/libs/wallpaper/workerPool';
 import { useSettingsStore } from '@/stores/settings';
 
 const OLD_URL_GRACE = 2000;

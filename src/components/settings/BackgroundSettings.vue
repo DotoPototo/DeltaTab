@@ -67,8 +67,8 @@ import SettingsRow from '@/components/base/SettingsRow.vue';
 import WallpaperLibrary from '@/components/wallpaper/WallpaperLibrary.vue';
 import WallpaperSources from '@/components/wallpaper/WallpaperSources.vue';
 import { useShell } from '@/composables/useShell';
-import { useSettingsStore } from '@/stores/settings';
 import { RESOLUTIONS, displayTarget } from '@/libs/wallpaper/image';
+import { useSettingsStore } from '@/stores/settings';
 
 const { settings } = storeToRefs(useSettingsStore());
 

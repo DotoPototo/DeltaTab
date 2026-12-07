@@ -1,9 +1,9 @@
 import { reactive, readonly } from 'vue';
 import { useToast } from '@/composables/useToast';
-import { displayTarget, storageOptions } from '@/libs/wallpaper/image';
-import { POOL_SIZE, processInWorker } from '@/libs/wallpaper/workerPool';
 import { describeError, plural } from '@/libs/text';
+import { displayTarget, storageOptions } from '@/libs/wallpaper/image';
 import { addManyToLibrary, libraryItem, type NewWallpaper } from '@/libs/wallpaper/library';
+import { POOL_SIZE, processInWorker } from '@/libs/wallpaper/workerPool';
 import { useSettingsStore } from '@/stores/settings';
 
 // Module-level state: closing Settings mid-import doesn't stop it, and reopening shows progress.
