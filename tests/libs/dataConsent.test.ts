@@ -37,3 +37,15 @@ describe('data consent', () => {
     expect(left.filter((key) => /^cache:(github|releases):/.test(key))).toEqual([]);
   });
 });
+
+describe('withdrawal', () => {
+  test('withdrawing Reddit takes its site access and only its cached posts', async () => {
+    await ready;
+    await requestConsent('reddit', { permissions: [], origins: ['https://api.reddit.com/*'] });
+    expect(await fakeBrowser.permissions.contains({ origins: ['https://api.reddit.com/*'] })).toBe(true);
+    await fakeBrowser.storage.local.set({ 'cache:feeds:reddit:a': {}, 'cache:feeds:hn:b': {} });
+    await revokeConsent('reddit');
+    expect(await fakeBrowser.permissions.contains({ origins: ['https://api.reddit.com/*'] })).toBe(false);
+    expect(Object.keys(await fakeBrowser.storage.local.get(null)).filter((k) => k.startsWith('cache:'))).toEqual(['cache:feeds:hn:b']);
+  });
+});

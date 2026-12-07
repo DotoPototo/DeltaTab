@@ -83,7 +83,12 @@ export const ready = (async () => {
     native = false;
   }
   await refresh();
-  recorded.watch(refresh);
+  // Applied before the re-read: a withdrawal in another tab also clears caches, and an emptied cache
+  // refetches at once, which must already see the consent gone.
+  recorded.watch((features) => {
+    allowedFeatures.value = new Set(features ?? []);
+    refresh();
+  });
   if (native) {
     browser.permissions.onAdded.addListener(refresh);
     browser.permissions.onRemoved.addListener(refresh);
@@ -119,9 +124,12 @@ export const clearSharedData = async (feature: DataFeature) => {
 };
 
 // Firefox's category grant is left alone: categories are shared, so removing one could undo
-// another feature's grant, and the per-feature record already stops the sending.
+// another feature's grant, and the per-feature record already stops the sending. The feature's own
+// sites go with it, as nothing else asks for them.
 export const revokeConsent = async (feature: DataFeature) => {
   await update((features) => features.filter((f) => f !== feature));
   await refresh();
+  const { origins } = DATA_FEATURES[feature];
+  if (origins) await browser.permissions.remove({ origins }).catch((error: unknown) => console.warn('[consent] Site access stayed:', error));
   await clearSharedData(feature);
 };
