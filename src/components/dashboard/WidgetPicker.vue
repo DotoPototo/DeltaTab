@@ -40,7 +40,7 @@ import { computed, watch } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import AppDialog from '@/components/base/AppDialog.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import { requestPermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { useDashboardStore, type SlotRef } from '@/stores/dashboard';

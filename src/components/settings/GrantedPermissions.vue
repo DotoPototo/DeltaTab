@@ -17,8 +17,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { useGrantedPermissions, type Grant } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { joinList } from '@/libs/text';

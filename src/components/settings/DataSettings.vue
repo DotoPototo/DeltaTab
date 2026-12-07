@@ -41,10 +41,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import GrantedPermissions from '@/components/settings/GrantedPermissions.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { requestPermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';

@@ -34,8 +34,8 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { useNow } from '@/composables/useNow';
 import { formatTime } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';

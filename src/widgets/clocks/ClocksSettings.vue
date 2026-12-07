@@ -36,8 +36,8 @@ import { computed, ref } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import EditableList from '@/components/base/EditableList.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import { zoneCity, type ClocksConfig } from './index';
 

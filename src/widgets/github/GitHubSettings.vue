@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import type { GitHubConfig } from './index';
 import TokenField from './TokenField.vue';

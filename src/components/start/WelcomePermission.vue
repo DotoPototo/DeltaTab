@@ -9,7 +9,7 @@
 import { computed } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { usePermissions } from '@/composables/usePermissions';
 import { DATA_FEATURES } from '@/libs/dataConsent';
 import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';

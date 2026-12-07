@@ -21,9 +21,9 @@
 <script setup lang="ts">
 import { computed, provide } from 'vue';
 import AppDialog from '@/components/base/AppDialog.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { MAX_TITLE, useDashboardStore } from '@/stores/dashboard';
 import { widgetDefinition } from '@/widgets';
 import { WIDGET_CONTEXT } from '@/widgets/context';

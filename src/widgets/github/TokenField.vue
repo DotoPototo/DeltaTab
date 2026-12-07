@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { requestPermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { DATA_FEATURES, clearSharedData, hasConsent } from '@/libs/dataConsent';

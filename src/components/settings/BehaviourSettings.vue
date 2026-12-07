@@ -21,9 +21,9 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import KeyCombo from '@/components/base/KeyCombo.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
 import ShortcutRecorder from '@/components/settings/ShortcutRecorder.vue';
 import { DEFAULT_DASHBOARD_SHORTCUT } from '@/libs/shortcut';
 import { useSettingsStore } from '@/stores/settings';

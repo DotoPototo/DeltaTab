@@ -40,9 +40,9 @@
 import { computed } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useResource } from '@/composables/useResource';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';

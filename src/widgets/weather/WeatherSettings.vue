@@ -9,8 +9,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import SettingsGroup from '@/components/settings/SettingsGroup.vue';
-import SettingsRow from '@/components/settings/SettingsRow.vue';
+import SettingsGroup from '@/components/base/SettingsGroup.vue';
+import SettingsRow from '@/components/base/SettingsRow.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import type { WeatherConfig } from './index';
 import LocationSearch from './LocationSearch.vue';
