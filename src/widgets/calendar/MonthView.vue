@@ -56,7 +56,7 @@ import { isoWeek, weekdayName } from './week';
 
 const holidayText = (holidays: Holiday[], separator = '\n') => holidays.map((h) => h.name + (h.national ? '' : ' (regional)')).join(separator);
 
-const props = defineProps<{ now: number; firstDay: number; weekend: Set<number>; holidays: Map<string, Holiday[]>; weekNumbers: boolean }>();
+const props = defineProps<{ month: Date; now: number; firstDay: number; weekend: Set<number>; holidays: Map<string, Holiday[]>; weekNumbers: boolean }>();
 const offset = defineModel<number>('offset', { default: 0 });
 const direction = ref(1);
 
@@ -67,15 +67,10 @@ const weekdays = computed(() =>
   })
 );
 
-const anchor = computed(() => {
-  const d = new Date(props.now);
-  return new Date(d.getFullYear(), d.getMonth() + offset.value, 1);
-});
-
-const title = computed(() => dateFormat({ month: 'long', year: 'numeric' }).format(anchor.value));
+const title = computed(() => dateFormat({ month: 'long', year: 'numeric' }).format(props.month));
 
 const rows = computed(() => {
-  const first = anchor.value;
+  const first = props.month;
   const start = addDays(first, -((first.getDay() - props.firstDay + 7) % 7));
   return Array.from({ length: 6 }, (_, r) => {
     const cells = Array.from({ length: 7 }, (_, c) => {

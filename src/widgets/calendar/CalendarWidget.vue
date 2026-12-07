@@ -3,6 +3,7 @@
     <div class="calendar-widget">
       <MonthView
         v-model:offset="offset"
+        :month="viewed"
         :now="now"
         :first-day="firstDay"
         :weekend="weekend"
@@ -36,7 +37,7 @@ import { dateKey, daysBetween, formatDayLabel, parseLocalDate } from '@/libs/tim
 import MonthView from './MonthView.vue';
 import { useCalendar } from './useCalendar';
 
-const { config, firstDay, weekend, holidays, now, offset, resource, failed } = useCalendar();
+const { config, firstDay, weekend, holidays, now, offset, viewed, resource, failed } = useCalendar();
 
 const nextHoliday = computed(() => {
   const today = dateKey(new Date(now.value));

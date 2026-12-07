@@ -35,5 +35,5 @@ export const useCalendar = () => {
   const holidays = computed(() => holidaysByDate(resources.flatMap((r) => r.data ?? [])));
   const failed = computed(() => resources.find((r) => r.error));
 
-  return { config, country, firstDay, weekend, holidays, resource, failed, now, offset };
+  return { config, country, firstDay, weekend, holidays, resource, failed, now, offset, viewed };
 };
