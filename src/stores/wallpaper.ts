@@ -164,7 +164,8 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
 
     await show(readBoot().next?.id);
 
-    watch(source, () => show());
+    // Keeps an image of yours that's already up, picked while a daily source was chosen.
+    watch(source, () => show(current.value?.id));
     watch(daily, (value) => dailyWantsShow(value) && show());
     watch(library, (value) => libraryWantsShow(value) && show());
     // Changes that landed during the first show; checked once so they can't take two queue entries.
@@ -185,8 +186,10 @@ export const useWallpaperStore = defineStore('wallpaper', () => {
       const wallpaper = library.value.find((w) => w.id === id);
       if (!wallpaper) return;
       await shownItem.setValue({ id, at: Date.now() });
-      await display(wallpaper);
-      await prepareUpcoming();
+      if ((await display(wallpaper)) === 'gone') return;
+      // Otherwise the next tab would go back to the daily image.
+      if (source.value !== 'library') settingsStore.settings.wallpaper.source = 'library';
+      else await prepareUpcoming();
     },
     saveCurrent: () => (current.value ? saveToLibrary(current.value) : Promise.reject(new Error('Nothing to save'))),
   };
