@@ -29,8 +29,8 @@ const maintenance = async () => {
   await Promise.allSettled([sweepOrphans(), pruneCache(7 * DAY), stripPlaceholders(), refreshStaleAnalysesOnce(), refreshActive()]);
 };
 
-// Listeners register synchronously so a woken service worker sees the event that woke it.
-export default defineBackground(() => {
+// Listeners register synchronously so a woken service worker or event page sees the event that woke it.
+const main = () => {
   browser.runtime.onInstalled.addListener(({ reason }) => {
     if (reason === 'install') welcomePending.setValue(true);
     maintenance();
@@ -57,4 +57,6 @@ export default defineBackground(() => {
   });
 
   (browser.action ?? browser.browserAction).onClicked.addListener(() => browser.tabs.create({}));
-});
+};
+
+export default defineBackground({ persistent: false, main });
