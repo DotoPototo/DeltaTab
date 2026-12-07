@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'bun:test';
-import { coverScale, fitWithin, keepsOriginal, storageOptions } from '@/libs/wallpaper/image';
+import { describe, test, expect, afterEach } from 'bun:test';
+import { coverScale, displayTarget, fitWithin, keepsOriginal, storageOptions } from '@/libs/wallpaper/image';
 
 describe('coverScale', () => {
   test('scales down to cover the target box', () => {
@@ -54,5 +54,23 @@ describe('keepsOriginal', () => {
   test('re-encodes formats that are not worth keeping even when asked to', () => {
     expect(keepsOriginal(file('image/bmp'), 1, 1, true)).toBe(false);
     expect(keepsOriginal(file('image/gif'), 1, 1, true)).toBe(false);
+  });
+});
+
+const withScreen = (width: number, height: number, devicePixelRatio: number) =>
+  Object.assign(globalThis, { screen: { width, height }, window: { devicePixelRatio } });
+
+describe('displayTarget', () => {
+  const saved = { screen: globalThis.screen, window: globalThis.window };
+  afterEach(() => Object.assign(globalThis, saved));
+
+  test('keeps the screen shape when capping a 5K display at 4K', () => {
+    withScreen(2560, 1440, 2);
+    expect(displayTarget()).toEqual({ width: 3840, height: 2160 });
+  });
+
+  test('leaves a smaller screen at its physical size', () => {
+    withScreen(1920, 1080, 1.5);
+    expect(displayTarget()).toEqual({ width: 2880, height: 1620 });
   });
 });

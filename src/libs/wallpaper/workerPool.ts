@@ -1,4 +1,4 @@
-import { fitWithin, processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
+import { processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import { MINUTE, SECOND } from '@/libs/time';
 import type { ImageJob, ImageJobResult } from '@/libs/wallpaper/image.worker';
 import ImageWorker from '@/libs/wallpaper/image.worker?worker';
@@ -78,10 +78,4 @@ export const processInWorker = (blob: Blob, options: ProcessOptions): Promise<Pr
     queue.push({ blob, options, resolve, reject });
     dispatch();
   });
-};
-
-export const displayTarget = () => {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const [width, height] = fitWithin(Math.round(screen.width * dpr), Math.round(screen.height * dpr), 3840);
-  return { width, height };
 };

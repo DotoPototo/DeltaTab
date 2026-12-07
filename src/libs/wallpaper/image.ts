@@ -80,6 +80,12 @@ export const fitWithin = (width: number, height: number, size: number): [number,
   return [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
 };
 
+export const displayTarget = () => {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const [width, height] = fitWithin(Math.round(screen.width * dpr), Math.round(screen.height * dpr), 3840);
+  return { width, height };
+};
+
 const canvasFor = (source: ImageBitmap, width: number, height: number) => {
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext('2d');
