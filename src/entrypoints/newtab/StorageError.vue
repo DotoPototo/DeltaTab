@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import AppButton from '@/components/base/AppButton.vue';
 
-// Editing defaults that can't be saved would look like it worked, then lose everything next tab.
+// Shown instead of the app: editing defaults that can't be saved would look like it worked, then lose everything next tab.
 const retry = () => location.reload();
 </script>
 
@@ -30,12 +30,10 @@ const retry = () => location.reload();
 }
 
 h1 {
-  margin: 0;
   font-size: var(--text-lg);
 }
 
 p {
-  margin: 0;
   color: var(--text-muted);
   line-height: 1.55;
 }
