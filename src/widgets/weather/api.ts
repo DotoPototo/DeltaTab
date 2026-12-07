@@ -1,5 +1,5 @@
 import { fetchJson } from '@/libs/http';
-import { HOUR } from '@/libs/time';
+import { HOUR, userLocale } from '@/libs/time';
 
 export interface WeatherLocation {
   name: string;
@@ -113,7 +113,7 @@ export interface PlaceResult extends WeatherLocation {
 }
 
 export const searchPlaces = async (query: string, signal?: AbortSignal): Promise<PlaceResult[]> => {
-  const params = new URLSearchParams({ name: query, count: '6', language: navigator.language.split('-')[0] ?? 'en' });
+  const params = new URLSearchParams({ name: query, count: '6', language: userLocale()?.language ?? 'en' });
   const { results = [] } = await fetchJson<GeocodeResponse>(`https://geocoding-api.open-meteo.com/v1/search?${params}`, { signal });
   return results.map((r) => ({
     id: r.id,
