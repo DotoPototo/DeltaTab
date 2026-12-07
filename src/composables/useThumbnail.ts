@@ -40,9 +40,13 @@ dailyItem.watch(release);
 
 export const useThumbnail = (id: () => string | undefined) => {
   const url = ref(resolved.get(id() ?? ''));
-  watchEffect(async () => {
+  watchEffect(async (onCleanup) => {
     const current = id();
-    if (current) url.value = resolved.get(current) ?? (await load(current));
+    if (!current) return;
+    let stale = false;
+    onCleanup(() => (stale = true));
+    const next = resolved.get(current) ?? (await load(current));
+    if (!stale) url.value = next;
   });
   return url;
 };
