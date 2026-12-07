@@ -1,7 +1,8 @@
 import { describe, test, expect } from 'bun:test';
 import { effectScope, nextTick, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { optionalGrants, originPattern, originsFor, usePermissions } from '@/composables/usePermissions';
+import { browserAccess, optionalGrants, originPattern, originsFor, requestPermissions, usePermissions } from '@/composables/usePermissions';
+import { revokeConsent } from '@/libs/dataConsent';
 import { tick } from '../helpers';
 
 describe('originPattern', () => {
@@ -106,5 +107,23 @@ describe('usePermissions', () => {
         scope.stop();
       }
     );
+  });
+});
+
+describe('data features with sites of their own', () => {
+  test('consent to Reddit asks for its API site too, and needs both', async () => {
+    const scope = effectScope();
+    const { granted } = scope.run(() => usePermissions({ consent: 'reddit' }))!;
+    await tick();
+    expect(granted.value).toBe(false);
+    expect(browserAccess({ consent: 'reddit' }).origins).toEqual(['https://api.reddit.com/*']);
+    expect(await requestPermissions({ consent: 'reddit' })).toBe(true);
+    await tick();
+    expect(granted.value).toBe(true);
+    await fakeBrowser.permissions.remove({ origins: ['https://api.reddit.com/*'] });
+    await tick();
+    expect(granted.value).toBe(false); // site access revoked, consent alone isn't enough
+    scope.stop();
+    await revokeConsent('reddit');
   });
 });

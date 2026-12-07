@@ -23,7 +23,7 @@
           v-else
           v-model="value"
           class="input"
-          :placeholder="kind === 'reddit' ? 'rust+golang+webdev' : 'https://example.com/feed.xml'"
+          :placeholder="kind === 'reddit' ? 'rust golang webdev' : 'https://example.com/feed.xml'"
           :aria-label="kind === 'reddit' ? 'Subreddits' : 'Feed address'"
         />
         <AppButton type="submit" icon="material-symbols:add-rounded" label="Add" :loading="adding" :disabled="!value.trim()" />
@@ -82,6 +82,7 @@ import type { IconName } from '@/libs/icons';
 import { toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import { HN_LISTS, LOBSTERS_LISTS, LOBSTERS_ORIGIN, source, sourceKey, type FeedKind, type FeedSource, type FeedsConfig } from './index';
+import { parseSubreddits } from './reddit';
 import { feedTitle } from './sources';
 
 const config = useWidgetConfig<FeedsConfig>();
@@ -118,7 +119,8 @@ const hint = computed(
   () =>
     ({
       hn: 'Stories via the Algolia HN API.',
-      reddit: 'One or more subreddits joined with “+”.',
+      reddit:
+        'Subreddits, or a link to one. Reddit only serves signed-in readers, so it’s read from api.reddit.com with your reddit.com sign-in in this browser, and Reddit sees these requests as you. Read only: nothing is posted or voted on.',
       lobsters: 'lobste.rs: a programming link community, like a smaller, invite-only Hacker News.',
       rss: 'Blogs, YouTube channels, GitHub releases (…/releases.atom), Mastodon (…/@user.rss) and more.',
     })[kind.value]
@@ -155,12 +157,12 @@ const add = async () => {
       if (!(await requestPermissions({ origins: originsFor([url]) }))) throw new Error('Access to that site was not granted');
       addSource({ ...source('rss', url, await feedTitle(url, cookies)), ...(cookies && { sendCookies: true }) });
     } else if (kind.value === 'reddit') {
-      const subs = raw
-        .replace(/^\/?r\//i, '')
-        .split(/[\s+,]+/)
-        .filter(Boolean);
-      if (!subs.length) throw new Error('Enter a subreddit');
-      addSource(source('reddit', subs.join('+'), subs.length === 1 ? `r/${subs[0]}` : 'Reddit'));
+      const subs = parseSubreddits(raw);
+      const next = source('reddit', subs.join('+'), subs.length === 1 ? `r/${subs[0]}` : 'Reddit');
+      if (isAdded(next)) throw new Error(ALREADY_ADDED);
+      // Asks for the sign-in and the site together, within the submit gesture; already allowed, it asks nothing.
+      if (!(await requestPermissions({ consent: 'reddit' }))) throw new Error('Reddit wasn’t allowed, so it can’t be read');
+      addSource(next);
     } else {
       // Lobsters blocks cross-origin reads: ask for the site now, inside the submit gesture.
       if (kind.value === 'lobsters' && !(await requestPermissions({ origins: [LOBSTERS_ORIGIN] }))) throw new Error('Access to lobste.rs was not granted');

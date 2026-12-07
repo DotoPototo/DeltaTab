@@ -32,8 +32,8 @@ export default defineConfig({
     permissions: ['storage', 'unlimitedStorage', 'alarms', ...(browser === 'chrome' ? ['favicon'] : [])],
     // MV2 (Firefox) has no optional_host_permissions.
     optional_permissions: ['history', 'topSites', ...(manifestVersion === 2 ? OPTIONAL_ORIGINS : [])],
-    // Bing and Reddit block cross-origin reads; every other built-in source allows them.
-    host_permissions: ['https://www.bing.com/*', 'https://www.reddit.com/*'],
+    // Bing blocks cross-origin reads; every other built-in source allows them, or is asked for when used.
+    host_permissions: ['https://www.bing.com/*'],
     ...(manifestVersion === 3 && { optional_host_permissions: OPTIONAL_ORIGINS }),
     ...(browser === 'firefox' && {
       browser_specific_settings: {

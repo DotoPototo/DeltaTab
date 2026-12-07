@@ -3,6 +3,7 @@ import { lazy } from '@/libs/lazy';
 import { uniqueBy } from '@/libs/list';
 import { mergeDefaults } from '@/libs/persist';
 import { defineWidget, hasStrings, isString } from '@/widgets/types';
+import { normaliseSubreddits } from './reddit';
 
 export const LOBSTERS_ORIGIN = 'https://lobste.rs/*';
 
@@ -61,16 +62,21 @@ export default defineWidget<FeedsConfig>({
   // Site access is worked out from each source, so a malformed one would break the whole card.
   sanitise: ({ sources, ...config }) => {
     const c = mergeDefaults(defaults(), config);
-    const valid = uniqueBy(uniqueBy(Array.isArray(sources) ? sources.filter(isSource) : [], sourceKey), (s) => s.id);
+    const valid = (Array.isArray(sources) ? sources.filter(isSource) : []).flatMap(({ sendCookies, ...s }): FeedSource[] => {
+      // Subreddits go into Reddit links and requests, so only real names are kept.
+      const value = s.kind === 'reddit' ? normaliseSubreddits(s.value) : s.value;
+      return value ? [{ ...s, value, ...(sendCookies === true && { sendCookies }) }] : [];
+    });
     return {
       ...c,
-      sources: valid.map(({ sendCookies, ...s }) => ({ ...s, ...(sendCookies === true && { sendCookies }) })),
+      sources: uniqueBy(uniqueBy(valid, sourceKey), (s) => s.id),
       filters: uniqueBy(c.filters.filter(isString)),
     };
   },
   view: lazy(() => import('./FeedsWidget.vue')),
   settings: lazy(() => import('./FeedsSettings.vue')),
-  // HN allows cross-origin reads and Reddit is an install-time permission; other sites are asked for when added.
+  // HN allows cross-origin reads; other sites are asked for when added. Reddit is asked for on its own,
+  // so Hacker News and the rest work without it.
   permissions: (config) => ({
     origins: [
       ...originsFor(config.sources.filter((s) => s.kind === 'rss').map((s) => s.value)),
@@ -78,4 +84,5 @@ export default defineWidget<FeedsConfig>({
     ],
   }),
   permissionReason: 'Feeds reads your custom feeds (and Lobsters, if added) straight from their sites. Nothing is sent to them but the request.',
+  partialPermissions: (config) => (config.sources.some((s) => s.kind === 'reddit') ? { consent: 'reddit' } : {}),
 });

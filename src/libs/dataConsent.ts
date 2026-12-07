@@ -5,7 +5,7 @@ import { clearCache } from '@/libs/cache';
 
 // Consent is per feature. Firefox 140+ also has built-in consent by data category
 // (`data_collection_permissions`), so there a feature needs both.
-export type DataFeature = 'weather' | 'calendar' | 'github';
+export type DataFeature = 'weather' | 'calendar' | 'github' | 'reddit';
 
 type DataCategory = 'locationInfo' | 'searchTerms' | 'authenticationInfo';
 
@@ -35,6 +35,14 @@ export const DATA_FEATURES: Record<DataFeature, DataFeatureInfo> = {
     detail: 'Sends your access token to GitHub, and only GitHub, to read your pull requests and notifications (Release Radar uses it for private repos).',
     categories: ['authenticationInfo'],
     caches: ['github:', 'releases:'],
+  },
+  reddit: {
+    title: 'Reddit',
+    detail:
+      'Sends your reddit.com sign-in with Feeds’ requests to Reddit (api.reddit.com), which no longer serves signed-out readers, so Reddit sees them as you. Read only: nothing is posted, voted on or changed.',
+    categories: ['authenticationInfo'],
+    origins: ['https://api.reddit.com/*'],
+    caches: ['feeds:reddit:'],
   },
 };
 

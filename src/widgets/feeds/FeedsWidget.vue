@@ -1,13 +1,27 @@
 <template>
-  <WidgetCard :resource="resource">
+  <WidgetCard :resource="card">
     <template #actions>
       <SegmentedControl v-if="config.sources.length > 1" v-model="tab" size="sm" label="Feed source" :options="tabs" />
     </template>
 
-    <p v-if="partialErrors" class="feed-warning">
-      <Icon icon="material-symbols:warning-outline-rounded" />
-      {{ partialErrors }}
-    </p>
+    <ul v-if="minorNotices.length" class="feed-notices">
+      <li v-for="notice in minorNotices" :key="notice.text" class="feed-notice">
+        <Icon :icon="notice.icon" class="feed-notice-icon" />
+        <span>{{ notice.text }}</span>
+        <!-- Signing in is done in a tab of its own, so this one is still here to come back to. -->
+        <a
+          v-if="notice.action?.href"
+          :href="notice.action.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="feed-notice-action"
+          @click="notice.action.run?.()"
+          @auxclick.middle="notice.action.run?.()"
+          >{{ notice.action.label }}</a
+        >
+        <button v-else-if="notice.action" type="button" class="feed-notice-action" @click="notice.action.run?.()">{{ notice.action.label }}</button>
+      </li>
+    </ul>
 
     <EmptyState
       v-if="!config.sources.length"
@@ -17,12 +31,15 @@
     >
       <AppButton size="sm" label="Add sources" @click="openSettings" />
     </EmptyState>
+    <EmptyState v-else-if="lead?.action" compact :icon="lead.icon" :title="lead.text">
+      <AppButton size="sm" variant="primary" :label="lead.action.label" @click="act(lead.action)" />
+    </EmptyState>
     <EmptyState
       v-else-if="!items.length && resource.hydrated && !resource.loading"
       compact
       icon="material-symbols:inbox-outline-rounded"
       title="Nothing to show"
-      :text="resource.error ? undefined : 'All caught up.'"
+      :text="card.error || notices.length ? undefined : 'All caught up.'"
     />
 
     <ol v-else class="tiles" :class="{ compact: config.density === 'compact' }">
@@ -57,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
@@ -69,9 +87,17 @@ import { formatAge, formatCompact } from '@/libs/time';
 import { useWidget } from '@/widgets/context';
 import { markRead, readIds } from './readState';
 import type { FeedItem } from './sources';
-import { ALL, useFeeds } from './useFeeds';
+import { ALL, useFeeds, type FeedNotice } from './useFeeds';
 
-const { config, sources, resource, tab, tabs, items, partialErrors, fresh } = useFeeds();
+const { config, sources, resource, card, tab, tabs, items, notices, fresh } = useFeeds();
+// With nothing to list, the first thing that can be fixed takes the card's place; the rest stay notes above.
+const lead = computed(() => (items.value.length ? undefined : notices.value.find((n) => n.action)));
+const minorNotices = computed(() => notices.value.filter((n) => n !== lead.value));
+
+const act = ({ href, run }: NonNullable<FeedNotice['action']>) => {
+  run?.();
+  if (href) window.open(href, '_blank', 'noopener,noreferrer');
+};
 const { openSettings } = useWidget();
 const now = useNow();
 
@@ -187,12 +213,38 @@ a.feed-domain:hover {
   margin-left: auto;
 }
 
-.feed-warning {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-bottom: 0.5rem;
+.feed-notices {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
   font-size: var(--text-xs);
   color: var(--warning);
+}
+
+.feed-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.feed-notice-icon {
+  flex-shrink: 0;
+}
+
+.feed-notice-action {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feed-notice-action:hover {
+  text-decoration: underline;
 }
 </style>

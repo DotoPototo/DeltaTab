@@ -29,3 +29,18 @@ describe('cookies', () => {
     expect('sendCookies' in sanitised.sources[1]!).toBe(false);
   });
 });
+
+describe('sanitise', () => {
+  test('keeps only real subreddit names, in one form', () => {
+    const sanitised = feeds.sanitise!({
+      ...feeds.defaults(),
+      sources: [
+        { ...source('reddit', 'Rust+golang', 'A'), id: 'a' },
+        { ...source('reddit', 'rust+GOLANG', 'B'), id: 'b' },
+        { ...source('reddit', '../../x', 'C'), id: 'c' },
+        { ...source('reddit', '', 'D'), id: 'd' },
+      ],
+    });
+    expect(sanitised.sources.map((s) => [s.id, s.value])).toEqual([['a', 'rust+golang']]);
+  });
+});

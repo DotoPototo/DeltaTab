@@ -2,6 +2,7 @@ import { hashKey } from '@/libs/cache';
 import { fetchJson, fetchText, type RequestOptions } from '@/libs/http';
 import { sourceKey, type FeedKind, type FeedSource } from './index';
 import { parseFeed } from './parser';
+import { fetchReddit } from './reddit';
 
 export interface FeedItem {
   id: string;
@@ -19,25 +20,6 @@ interface HnResponse {
   hits: { objectID: string; title: string; url: string | null; points: number; num_comments: number; created_at_i: number }[];
 }
 
-interface RedditResponse {
-  data: {
-    children: {
-      data: {
-        id: string;
-        title: string;
-        permalink: string;
-        url: string;
-        is_self: boolean;
-        stickied: boolean;
-        score: number;
-        num_comments: number;
-        created_utc: number;
-        subreddit_name_prefixed: string;
-      };
-    }[];
-  };
-}
-
 type LobstersResponse = {
   short_id: string;
   title: string;
@@ -53,9 +35,11 @@ const withCookies = (send = false): RequestOptions => (send ? { credentials: 'in
 
 const hnItem = (id: string) => `https://news.ycombinator.com/item?id=${id}`;
 
-const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<Omit<FeedItem, 'source'>[]>> = {
-  async hn({ value }, limit) {
-    const { hits } = await fetchJson<HnResponse>(`https://hn.algolia.com/api/v1/search?tags=${encodeURIComponent(value)}&hitsPerPage=${limit}`);
+type Fetcher = (source: FeedSource, limit: number, signal?: AbortSignal) => Promise<Omit<FeedItem, 'source'>[]>;
+
+const FETCHERS: Record<FeedKind, Fetcher> = {
+  async hn({ value }, limit, signal) {
+    const { hits } = await fetchJson<HnResponse>(`https://hn.algolia.com/api/v1/search?tags=${encodeURIComponent(value)}&hitsPerPage=${limit}`, { signal });
     return hits.map((hit) => ({
       id: `hn:${hit.objectID}`,
       title: hit.title,
@@ -67,31 +51,10 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
     }));
   },
 
-  async reddit({ value }, limit) {
-    const subs = value
-      .split(/[\s+,]+/)
-      .filter(Boolean)
-      .map(encodeURIComponent)
-      .join('+');
-    // A few extra make up for the stickied posts that are dropped.
-    const { data } = await fetchJson<RedditResponse>(`https://www.reddit.com/r/${subs}/hot.json?limit=${limit + 5}&raw_json=1`);
-    return data.children
-      .map((c) => c.data)
-      .filter((post) => !post.stickied)
-      .map((post) => ({
-        id: `reddit:${post.id}`,
-        title: post.title,
-        url: post.is_self ? `https://www.reddit.com${post.permalink}` : post.url,
-        discussionUrl: `https://www.reddit.com${post.permalink}`,
-        score: post.score,
-        comments: post.num_comments,
-        time: post.created_utc * 1000,
-        tag: post.subreddit_name_prefixed,
-      }));
-  },
+  reddit: ({ value }, limit, signal) => fetchReddit(value, limit, signal),
 
-  async lobsters({ value }) {
-    const stories = await fetchJson<LobstersResponse>(`https://lobste.rs/${value === 'newest' ? 'newest' : 'hottest'}.json`);
+  async lobsters({ value }, _, signal) {
+    const stories = await fetchJson<LobstersResponse>(`https://lobste.rs/${value === 'newest' ? 'newest' : 'hottest'}.json`, { signal });
     return stories.map((story) => ({
       id: `lobsters:${story.short_id}`,
       title: story.title,
@@ -104,15 +67,15 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
     }));
   },
 
-  async rss({ value, sendCookies }) {
-    const feed = parseFeed(await fetchText(value, withCookies(sendCookies)), value);
+  async rss({ value, sendCookies }, _, signal) {
+    const feed = parseFeed(await fetchText(value, { ...withCookies(sendCookies), signal }), value);
     // GUIDs are only unique within a feed ("1", "2"…), so they're namespaced by it.
     const feedId = hashKey(value);
     return feed.items.map((item) => ({ id: `rss:${feedId}:${item.id}`, title: item.title, url: item.url, discussionUrl: item.commentsUrl, time: item.time }));
   },
 };
 
-export const fetchSource = async (source: FeedSource, limit: number): Promise<FeedItem[]> =>
-  (await FETCHERS[source.kind](source, limit)).slice(0, limit).map((item) => ({ ...item, source: sourceKey(source) }));
+export const fetchSource = async (source: FeedSource, limit: number, signal?: AbortSignal): Promise<FeedItem[]> =>
+  (await FETCHERS[source.kind](source, limit, signal)).slice(0, limit).map((item) => ({ ...item, source: sourceKey(source) }));
 
 export const feedTitle = async (url: string, sendCookies?: boolean) => parseFeed(await fetchText(url, withCookies(sendCookies)), url).title;

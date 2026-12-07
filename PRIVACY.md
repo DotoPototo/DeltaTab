@@ -11,7 +11,7 @@ Delta Tab keeps these in your browser's own extension storage:
 - your settings, dashboard layout and widget settings, including the places, countries, repositories, feed addresses and status pages you choose;
 - your notes (Scratchpad);
 - your wallpapers, and the colours worked out from them;
-- cached copies of what widgets fetched, so new tabs open instantly and work offline. These include feed items, forecasts, holidays, release notes and, if you connect GitHub, your GitHub username and the titles, repositories, authors, links and check status of your pull requests (including those in private repositories);
+- cached copies of what widgets fetched, so new tabs open instantly and work offline. These include feed items (including Reddit posts read with your sign-in, if you allow it), forecasts, holidays, release notes and, if you connect GitHub, your GitHub username and the titles, repositories, authors, links and check status of your pull requests (including those in private repositories);
 - your GitHub access token, if you add one. It is kept apart from your other settings and is never included in a backup.
 
 None of this is sent to the developer. Some of it is sent to the service it is for, as the next section explains. A backup file contains your settings, layout and notes (not your wallpapers or GitHub token), and is only created when you choose to export one.
@@ -30,18 +30,19 @@ Delta Tab talks directly to the services below. Nothing goes through a Delta Tab
 | Calendar settings | Nager.Date | a request for the list of supported countries (nothing about you) | when you open the Calendar's settings |
 | GitHub | [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | your GitHub access token | only after you allow GitHub to share it, then when the widget refreshes |
 | Release Radar | GitHub | the names of the repositories you track, and your access token if you've allowed GitHub to share it | when the widget refreshes |
-| Feeds | Hacker News (through Algolia's search service), Reddit, Lobsters, and the feed addresses you add | a request for each feed, at the address you gave | when you add a feed (to check it works) and when the widget refreshes |
+| Feeds | Hacker News (through Algolia's search service), Lobsters, and the feed addresses you add | a request for each feed, at the address you gave | when you add a feed (to check it works) and when the widget refreshes |
+| Reddit, in Feeds | [Reddit](https://www.reddit.com/policies/privacy-policy) | a request for the subreddits you add, carrying your reddit.com sign-in so Reddit sees it as you; if Reddit refuses one, a check of whether you're signed in | only after you allow Reddit to receive your sign-in, then when the widget refreshes, at most every 15 minutes |
 | Service Status | the status pages you choose | a request for each page | when you add a page (to check it works) and when the widget refreshes |
 
-Built-in sources need no extra access. A feed you add from another site, or Lobsters, needs access to that one site, which the browser asks for when you add it (or when you choose "Allow access" on the widget). Delta Tab only reads the feed there; it never reads or changes the pages you visit. Status pages are read without any extra access.
+Hacker News needs no extra access. Reddit needs access to api.reddit.com, Reddit's site for apps, which is asked for when you allow Reddit. A feed you add from another site, or Lobsters, needs access to that one site, which the browser asks for when you add it (or when you choose "Allow access" on the widget). Delta Tab only reads the feed there; it never reads or changes the pages you visit. Status pages are read without any extra access.
 
 A feed or status address is sent exactly as you entered it. If it contains something private, such as a key in a private feed's link, that goes to the site it belongs to, and to wherever that site redirects the request.
 
-Requests carry none of your cookies, so each site sees a signed-out visitor. The one exception is a feed you add with "Send cookies" turned on, for a private feed that needs you signed in: requests for that feed carry your cookies for its site.
+Requests carry none of your cookies, so each site sees a signed-out visitor, with two exceptions. Once you allow Reddit, requests to Reddit carry your reddit.com cookies, because Reddit no longer serves signed-out readers; Delta Tab only reads subreddits with them and never posts, votes or changes anything. And a feed you add with "Send cookies" turned on, for a private feed that needs you signed in, carries your cookies for its site. The browser attaches these cookies itself: Delta Tab never reads or stores them.
 
 Each service receives your IP address and browser details, as with any web request, and handles them under its own privacy policy.
 
-**Your consent.** Weather, Calendar holidays and GitHub each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Stopping GitHub sharing, or disconnecting GitHub, also deletes the GitHub and Release Radar data cached on this device. Browsing history, top sites and access to a feed's site use the browser's own permission prompt. Settings → Data & Privacy lists each one you've allowed and which widgets use it, and you can revoke it there or in the browser's extension settings.
+**Your consent.** Weather, Calendar holidays, GitHub and Reddit each ask before sending anything about you. They explain what is sent and where, and nothing is sent until you choose Allow. You can stop sharing for each one, separately, at any time in Settings → Data & Privacy; it stops at once, including any request that was waiting to go. Stopping GitHub sharing, or disconnecting GitHub, also deletes the GitHub and Release Radar data cached on this device, and stopping Reddit sharing deletes the Reddit posts cached on it. Browsing history, top sites and access to a feed's site use the browser's own permission prompt. Settings → Data & Privacy lists each one you've allowed and which widgets use it, and you can revoke it there or in the browser's extension settings.
 
 ## What Delta Tab never does
 
