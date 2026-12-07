@@ -18,7 +18,8 @@ const hue = computed(() => [...props.text].reduce((h, c) => (h * 31 + c.charCode
   display: inline-grid;
   place-items: center;
   border-radius: 22%;
-  background: hsl(var(--hue) 45% 38%);
+  /* Even lightness across hues, and chroma low enough to stay in sRGB for all of them: white text gets 5.7:1 or better. */
+  background: oklch(50% 0.08 var(--hue));
   color: #fff;
   font-weight: 700;
 }
