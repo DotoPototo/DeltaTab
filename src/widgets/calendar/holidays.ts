@@ -49,14 +49,14 @@ export const holidaysByDate = (holidays: Holiday[]) => {
   return byDate;
 };
 
-// This year and next (for "Next holiday"), plus every year the on-screen six-week grid touches.
+// This year and next (for "Next holiday"), plus any other year the on-screen six-week grid touches.
+// Browsed years go in a slot by parity, so a year stays in its slot while it's on screen.
 export const holidayYears = (now: Date, viewed: Date) => {
   const year = viewed.getFullYear();
   const month = viewed.getMonth();
-  const years = new Set([now.getFullYear(), now.getFullYear() + 1, year]);
-  if (month === 0) years.add(year - 1);
-  if (month === 11) years.add(year + 1);
-  return [...years].sort((a, b) => a - b);
+  const current = [now.getFullYear(), now.getFullYear() + 1];
+  const grid = [...(month === 0 ? [year - 1] : []), year, ...(month === 11 ? [year + 1] : [])].filter((y) => !current.includes(y));
+  return { current, browsed: [0, 1].map((parity) => grid.filter((y) => y % 2 === parity)) };
 };
 
 export const fetchCountries = async (): Promise<Country[]> =>

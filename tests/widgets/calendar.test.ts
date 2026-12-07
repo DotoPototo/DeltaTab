@@ -14,12 +14,24 @@ describe('calendar helpers', () => {
 });
 
 describe('holidayYears', () => {
-  test('covers this year, next year and every year the month grid shows', () => {
+  test('covers this year and next, plus every other year the month grid shows', () => {
     const now = new Date(2026, 10, 9);
-    expect(holidayYears(now, new Date(2026, 10, 1))).toEqual([2026, 2027]);
-    expect(holidayYears(now, new Date(2026, 0, 1))).toEqual([2025, 2026, 2027]); // January shows late December
-    expect(holidayYears(now, new Date(2028, 11, 1))).toEqual([2026, 2027, 2028, 2029]); // December shows early January
-    expect(holidayYears(now, new Date(2024, 5, 1))).toEqual([2024, 2026, 2027]);
+    const years = (viewed: Date) => holidayYears(now, viewed);
+    expect(years(new Date(2026, 10, 1))).toEqual({ current: [2026, 2027], browsed: [[], []] });
+    expect(years(new Date(2026, 0, 1)).browsed).toEqual([[], [2025]]); // January shows late December
+    expect(years(new Date(2028, 11, 1)).browsed).toEqual([[2028], [2029]]); // December shows early January
+    expect(years(new Date(2024, 5, 1)).browsed).toEqual([[2024], []]);
+  });
+
+  test('a browsed year keeps its slot while it stays on screen', () => {
+    const now = new Date(2026, 10, 9);
+    const months = [10, 11, 12, 13].map((m) => holidayYears(now, new Date(2028, m, 1)).browsed);
+    expect(months).toEqual([
+      [[2028], []],
+      [[2028], [2029]],
+      [[2028], [2029]],
+      [[], [2029]],
+    ]);
   });
 });
 

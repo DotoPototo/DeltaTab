@@ -10,9 +10,9 @@
         :week-numbers="config.weekNumbers"
         class="month"
       />
-      <p v-if="config.country && resource.error" class="holidays-note" role="status">
-        Holidays unavailable{{ resource.data ? ' (showing the last ones loaded)' : '' }}.
-        <button type="button" class="link-btn" @click="resource.refresh()">Retry</button>
+      <p v-if="config.country && failed" class="holidays-note" role="status">
+        Holidays unavailable{{ failed.data ? ' (showing the last ones loaded)' : '' }}.
+        <button type="button" class="link-btn" @click="failed.refresh()">Retry</button>
       </p>
       <p v-if="nextHoliday" class="next fade-in">
         <Icon icon="fa6-solid:star" class="next-icon" />
@@ -37,7 +37,7 @@ import { dateKey } from './holidays';
 import MonthView from './MonthView.vue';
 import { useCalendar } from './useCalendar';
 
-const { config, firstDay, weekend, holidays, now, offset, resource } = useCalendar();
+const { config, firstDay, weekend, holidays, now, offset, resource, failed } = useCalendar();
 
 const nextHoliday = computed(() => {
   const today = dateKey(new Date(now.value));

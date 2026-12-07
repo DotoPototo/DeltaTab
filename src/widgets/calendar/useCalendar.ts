@@ -21,13 +21,18 @@ export const useCalendar = () => {
   });
   const years = computed(() => holidayYears(new Date(now.value), viewed.value));
 
-  const resource = useResource({
-    key: () => (country.value && hasConsent('calendar') ? `holidays:${country.value}:${years.value.join(',')}` : null),
-    fetcher: () => fetchHolidays(country.value, years.value),
-    ttl: 7 * DAY,
-  });
+  // Separate resources, so browsing months never refetches (or blanks) the years already shown.
+  const holidayResource = (yearsOf: () => number[]) =>
+    useResource({
+      key: () => (country.value && yearsOf().length && hasConsent('calendar') ? `holidays:${country.value}:${yearsOf().join(',')}` : null),
+      fetcher: () => fetchHolidays(country.value, yearsOf()),
+      ttl: 7 * DAY,
+    });
+  const resource = holidayResource(() => years.value.current);
+  const resources = [resource, ...[0, 1].map((slot) => holidayResource(() => years.value.browsed[slot]!))];
 
-  const holidays = computed(() => holidaysByDate(resource.data ?? []));
+  const holidays = computed(() => holidaysByDate(resources.flatMap((r) => r.data ?? [])));
+  const failed = computed(() => resources.find((r) => r.error));
 
-  return { config, country, firstDay, weekend, holidays, resource, now, offset };
+  return { config, country, firstDay, weekend, holidays, resource, failed, now, offset };
 };
