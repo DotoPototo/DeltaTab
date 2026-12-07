@@ -61,12 +61,38 @@ if (typeof navigator !== 'undefined' && !navigator.locks) {
   Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
 }
 
+// Optional permissions: granted on request unless a test says otherwise; nothing granted at the start of each test.
+const granted = { permissions: new Set<string>(), origins: new Set<string>() };
+type Request = { permissions?: string[]; origins?: string[] };
+const permissionEvents = { added: new Set<(p: Request) => void>(), removed: new Set<(p: Request) => void>() };
+const event = (listeners: Set<(p: Request) => void>) => ({
+  addListener: (fn: (p: Request) => void) => listeners.add(fn),
+  removeListener: (fn: (p: Request) => void) => listeners.delete(fn),
+  hasListener: (fn: (p: Request) => void) => listeners.has(fn),
+});
+const holds = ({ permissions = [], origins = [] }: Request) =>
+  permissions.every((p) => granted.permissions.has(p)) && origins.every((o) => granted.origins.has(o));
+const change = (request: Request, add: boolean) => {
+  for (const kind of ['permissions', 'origins'] as const) for (const value of request[kind] ?? []) granted[kind][add ? 'add' : 'delete'](value);
+  for (const fn of permissionEvents[add ? 'added' : 'removed']) fn(request);
+};
+Object.assign(fakeBrowser.permissions, {
+  contains: async (request: Request) => holds(request),
+  request: async (request: Request) => (change(request, true), true),
+  remove: async (request: Request) => (change(request, false), true),
+  getAll: async () => ({ permissions: [...granted.permissions], origins: [...granted.origins] }),
+  onAdded: event(permissionEvents.added),
+  onRemoved: event(permissionEvents.removed),
+});
+
 // Each test starts as a fresh page would: empty storage, and no stores loaded or registered.
 const { afterEach, beforeEach, mock } = await import('bun:test');
 const { createPinia, setActivePinia } = await import('pinia');
 const { resetPersistence } = await import('@/libs/persist');
 beforeEach(() => {
   fakeBrowser.reset();
+  granted.permissions.clear();
+  granted.origins.clear();
   resetPersistence();
   setActivePinia(createPinia());
 });

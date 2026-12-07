@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
 import { browser } from 'wxt/browser';
-import { hasConsent, requestConsent, type DataFeature } from '@/libs/dataConsent';
+import { DATA_FEATURES, hasConsent, requestConsent, type DataFeature } from '@/libs/dataConsent';
 
 // Browsers only allow `request()` during a user gesture, so call it from a click.
 
@@ -23,18 +23,26 @@ export const originsFor = (urls: string[]): string[] => [...new Set(urls.map(ori
 
 type BrowserPermissions = Parameters<typeof browser.permissions.request>[0];
 
-const normalise = (spec: PermissionSpec) => ({ permissions: spec.permissions ?? [], origins: spec.origins ?? [] }) as BrowserPermissions;
+// What the browser must grant, including the sites a data feature sends to.
+export const browserAccess = (spec: PermissionSpec) =>
+  ({
+    permissions: spec.permissions ?? [],
+    origins: [...new Set([...(spec.origins ?? []), ...((spec.consent && DATA_FEATURES[spec.consent].origins) || [])])],
+  }) as BrowserPermissions & { permissions: string[]; origins: string[] };
 
-const needsBrowser = (spec: PermissionSpec) => !!(spec.permissions?.length || spec.origins?.length);
+const needsBrowser = (spec: PermissionSpec) => {
+  const { permissions, origins } = browserAccess(spec);
+  return !!(permissions.length || origins.length);
+};
 
 export const asksAnything = (spec: PermissionSpec) => !!spec.consent || needsBrowser(spec);
 
 const hasBrowserPermissions = async (spec: PermissionSpec): Promise<boolean> =>
-  !needsBrowser(spec) || browser.permissions.contains(normalise(spec)).catch(() => false);
+  !needsBrowser(spec) || browser.permissions.contains(browserAccess(spec)).catch(() => false);
 
 export const requestPermissions = (spec: PermissionSpec): Promise<boolean> => {
-  if (spec.consent) return requestConsent(spec.consent, normalise(spec));
-  return needsBrowser(spec) ? browser.permissions.request(normalise(spec)) : Promise.resolve(true);
+  if (spec.consent) return requestConsent(spec.consent, browserAccess(spec));
+  return needsBrowser(spec) ? browser.permissions.request(browserAccess(spec)) : Promise.resolve(true);
 };
 
 // An async check that lands after a newer check or a request is discarded.
@@ -117,7 +125,7 @@ export const useGrantedPermissions = () => {
   });
 
   const revoke = async (grant: Grant) => {
-    await browser.permissions.remove(normalise({ [grant.kind]: [grant.value] }));
+    await browser.permissions.remove(browserAccess({ [grant.kind]: [grant.value] }));
     await load();
   };
 

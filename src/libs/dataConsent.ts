@@ -13,6 +13,8 @@ interface DataFeatureInfo {
   title: string;
   detail: string;
   categories: DataCategory[];
+  // Sites the feature sends to that need the browser's permission, asked for with the consent.
+  origins?: string[];
   // Cached responses fetched with what was shared, purged when sharing stops.
   caches?: string[];
 }
