@@ -132,6 +132,7 @@ const hide = (url: string) => config.value.hidden.push(url);
 
 .site-wrap {
   position: relative;
+  transition: transform var(--duration-fast);
 }
 
 .site {
@@ -141,11 +142,11 @@ const hide = (url: string) => config.value.hidden.push(url);
   border-radius: var(--radius-lg);
   transition:
     background var(--duration-fast),
-    border-color var(--duration-fast),
-    transform var(--duration-fast);
+    border-color var(--duration-fast);
 }
 
-.site:hover {
+/* Keyed on the wrapper, so the tile stays lit, and its hide button moves with it, while that button is hovered. */
+.site-wrap:hover .site {
   background: var(--surface-hover);
 }
 
@@ -170,12 +171,12 @@ const hide = (url: string) => config.value.hidden.push(url);
   background: var(--surface-raised);
 }
 
-.sites-tiles .site:hover,
-.sites-icons .site:hover {
+.sites-tiles .site-wrap:hover,
+.sites-icons .site-wrap:hover {
   transform: translateY(-2px);
 }
 
-.sites-tiles .site:hover {
+.sites-tiles .site-wrap:hover .site {
   border-color: var(--accent);
 }
 
@@ -297,12 +298,12 @@ const hide = (url: string) => config.value.hidden.push(url);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site {
+  .site-wrap {
     transition: none;
   }
 
-  .sites-tiles .site:hover,
-  .sites-icons .site:hover {
+  .sites-tiles .site-wrap:hover,
+  .sites-icons .site-wrap:hover {
     transform: none;
   }
 }
