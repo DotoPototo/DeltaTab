@@ -146,7 +146,7 @@ const onBackdropClick = (event: MouseEvent) => {
 }
 
 .dialog-animated {
-  transition: height 260ms var(--ease-out);
+  transition: height var(--duration) var(--ease-out);
 }
 
 .dialog[open] {

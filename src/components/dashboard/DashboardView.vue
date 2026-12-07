@@ -248,7 +248,7 @@ const pick = toast.attempt('Couldn’t open the widget picker', async (slot: Slo
   background: var(--scrim);
   backdrop-filter: blur(var(--blur));
   transform: translateY(calc(-100% + var(--dashboard-handle)));
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--duration-slow) var(--ease-out);
   will-change: transform;
 }
 
@@ -299,8 +299,8 @@ const pick = toast.attempt('Couldn’t open the widget picker', async (slot: Slo
   font-size: 2rem;
   cursor: grab;
   transition:
-    border-color 0.6s var(--ease-in-out),
-    color 0.6s var(--ease-in-out);
+    border-color var(--duration-slow) var(--ease-in-out),
+    color var(--duration-slow) var(--ease-in-out);
 }
 
 .handle.hovered .handle-icon {

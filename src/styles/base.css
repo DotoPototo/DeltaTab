@@ -210,8 +210,8 @@ html {
   border: 1px solid var(--border);
   background: var(--surface-raised);
   transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
+    border-color var(--duration-fast),
+    background var(--duration-fast);
 }
 
 a.tile:hover,

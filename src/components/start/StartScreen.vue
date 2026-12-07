@@ -92,7 +92,7 @@ const save = toast.attempt('Couldn’t save the wallpaper', async () => {
   position: fixed;
   inset: 0;
   z-index: 1;
-  transition: --start-shown 0.6s var(--ease-out);
+  transition: --start-shown var(--duration-slow) var(--ease-out);
 }
 
 /* Behind an open dashboard the big clock would show through translucent cards. */
