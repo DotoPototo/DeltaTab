@@ -80,12 +80,11 @@ const toggle = (name: string, on: boolean): CurrentValue => ({ name, on, text: o
 
 const homeValues = computed<CurrentValue[]>(() => {
   const { start, clock } = settings.value;
-  if (!start.clock) return [{ name: 'Clock', on: false, text: 'Off' }, toggle('Summaries', start.glances), toggle('Credit', start.credit)];
   return [
-    { name: 'Clock', on: true, text: `${SIZE[start.clockSize]} ${WEIGHT[start.clockWeight].toLowerCase()}` },
-    { name: 'Position', on: true, text: PLACEMENT[start.clockPlacement] },
-    toggle('Seconds', clock.seconds),
-    toggle('Date', start.date),
+    start.clock ? { name: 'Clock', on: true, text: `${SIZE[start.clockSize]} ${WEIGHT[start.clockWeight].toLowerCase()}` } : toggle('Clock', false),
+    // Position places the summaries too, so it's shown while either is.
+    ...(start.clock || start.glances ? [{ name: 'Position', on: true, text: PLACEMENT[start.clockPlacement] }] : []),
+    ...(start.clock ? [toggle('Seconds', clock.seconds), toggle('Date', start.date)] : []),
     toggle('Summaries', start.glances),
     toggle('Credit', start.credit),
   ];
