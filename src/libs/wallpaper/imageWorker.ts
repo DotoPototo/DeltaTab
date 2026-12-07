@@ -1,7 +1,7 @@
 import { fitWithin, processImage, type ProcessOptions, type ProcessedImage } from '@/libs/wallpaper/image';
 import { MINUTE, SECOND } from '@/libs/time';
-import type { ImageJob, ImageJobResult } from '@/workers/image.worker';
-import ImageWorker from '@/workers/image.worker?worker';
+import type { ImageJob, ImageJobResult } from '@/libs/wallpaper/image.worker';
+import ImageWorker from '@/libs/wallpaper/image.worker?worker';
 
 // Dev builds process on the main thread: Vite serves workers cross-origin to the extension page,
 // and Chromium 150+ kills the renderer for that before any catchable error.

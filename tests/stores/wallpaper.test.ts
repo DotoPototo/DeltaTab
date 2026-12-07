@@ -7,7 +7,7 @@ import { TONE_VERSION } from '@/libs/wallpaper/tone';
 import { dailyItem, libraryItem, type Wallpaper } from '@/libs/wallpaper/library';
 import { stubFetch, tick } from '../helpers';
 
-mock.module('@/workers/image.worker?worker', () => ({ default: class {} }));
+mock.module('@/libs/wallpaper/image.worker?worker', () => ({ default: class {} }));
 mock.module('@/libs/wallpaper/idb', () => ({ idbGet: async () => new Blob() }));
 const { useWallpaperStore } = await import('@/stores/wallpaper');
 

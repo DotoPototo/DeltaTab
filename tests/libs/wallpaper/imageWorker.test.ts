@@ -1,6 +1,6 @@
 import { describe, test, expect, mock, afterEach } from 'bun:test';
 
-mock.module('@/workers/image.worker?worker', () => ({ default: class {} }));
+mock.module('@/libs/wallpaper/image.worker?worker', () => ({ default: class {} }));
 const { displayTarget } = await import('@/libs/wallpaper/imageWorker');
 
 const withScreen = (width: number, height: number, devicePixelRatio: number) =>
