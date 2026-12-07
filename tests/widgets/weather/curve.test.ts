@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { monotonePath, type Point } from '@/libs/curve';
+import { monotonePath, type Point } from '@/widgets/weather/curve';
 
 const at = (ys: number[]): Point[] => ys.map((y, i) => ({ x: i * 10, y }));
 

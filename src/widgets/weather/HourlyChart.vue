@@ -28,9 +28,9 @@
 
 <script setup lang="ts">
 import { computed, useId } from 'vue';
-import { monotonePath } from '@/libs/curve';
 import { dateFormat } from '@/libs/time';
 import type { HourPoint } from './api';
+import { monotonePath } from './curve';
 
 const props = defineProps<{ hours: HourPoint[]; hour12: boolean; timeZone?: string }>();
 
