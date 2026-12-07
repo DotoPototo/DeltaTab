@@ -28,6 +28,7 @@
 
 <script setup lang="ts">
 import { computed, useId } from 'vue';
+import { monotonePath } from '@/libs/curve';
 import { dateFormat } from '@/libs/time';
 import type { HourPoint } from './api';
 
@@ -49,7 +50,7 @@ const points = computed(() => {
   return props.hours.map((h, i) => ({ x: i * step, y: TOP + (1 - (h.temp - min) / span) * (H - TOP - BOTTOM), hour: h }));
 });
 
-const line = computed(() => points.value.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' '));
+const line = computed(() => monotonePath(points.value));
 
 const area = computed(() => `${line.value} L${W},${H} L0,${H} Z`);
 
