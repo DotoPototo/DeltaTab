@@ -29,17 +29,3 @@ describe('cookies', () => {
     expect('sendCookies' in sanitised.sources[1]!).toBe(false);
   });
 });
-
-describe('reddit', () => {
-  test('the Atom fallback ids match the JSON ones, so read state carries over', async () => {
-    stubFetch((url) =>
-      url.includes('.json')
-        ? new Response('', { status: 429 })
-        : new Response(
-            '<feed xmlns="http://www.w3.org/2005/Atom"><title>r/rust</title><entry><id>t3_abc12</id><title>Post</title><link href="https://www.reddit.com/r/rust/comments/abc12/post/"/></entry></feed>'
-          )
-    );
-    const [item] = await fetchSource(source('reddit', 'rust', 'r/rust'), 10);
-    expect(item?.id).toBe('reddit:abc12');
-  });
-});

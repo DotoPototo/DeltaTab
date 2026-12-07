@@ -1,5 +1,5 @@
 import { hashKey } from '@/libs/cache';
-import { HttpError, fetchJson, fetchText, type RequestOptions } from '@/libs/http';
+import { fetchJson, fetchText, type RequestOptions } from '@/libs/http';
 import { sourceKey, type FeedKind, type FeedSource } from './index';
 import { parseFeed } from './parser';
 
@@ -73,35 +73,21 @@ const FETCHERS: Record<FeedKind, (source: FeedSource, limit: number) => Promise<
       .filter(Boolean)
       .map(encodeURIComponent)
       .join('+');
-    try {
-      // A few extra make up for the stickied posts that are dropped.
-      const { data } = await fetchJson<RedditResponse>(`https://www.reddit.com/r/${subs}/hot.json?limit=${limit + 5}&raw_json=1`);
-      return data.children
-        .map((c) => c.data)
-        .filter((post) => !post.stickied)
-        .map((post) => ({
-          id: `reddit:${post.id}`,
-          title: post.title,
-          url: post.is_self ? `https://www.reddit.com${post.permalink}` : post.url,
-          discussionUrl: `https://www.reddit.com${post.permalink}`,
-          score: post.score,
-          comments: post.num_comments,
-          time: post.created_utc * 1000,
-          tag: post.subreddit_name_prefixed,
-        }));
-    } catch (error) {
-      // Reddit throttles the JSON API aggressively; the Atom feed is a scoreless but reliable fallback.
-      if (!(error instanceof HttpError) || ![403, 429].includes(error.status)) throw error;
-      const feed = parseFeed(await fetchText(`https://www.reddit.com/r/${subs}/.rss`));
-      // Atom ids carry the "t3_" type prefix the JSON ids lack; stripped so read state carries over.
-      return feed.items.map((item) => ({
-        id: `reddit:${item.id.replace(/^t3_/, '')}`,
-        title: item.title,
-        url: item.url,
-        discussionUrl: item.url,
-        time: item.time,
+    // A few extra make up for the stickied posts that are dropped.
+    const { data } = await fetchJson<RedditResponse>(`https://www.reddit.com/r/${subs}/hot.json?limit=${limit + 5}&raw_json=1`);
+    return data.children
+      .map((c) => c.data)
+      .filter((post) => !post.stickied)
+      .map((post) => ({
+        id: `reddit:${post.id}`,
+        title: post.title,
+        url: post.is_self ? `https://www.reddit.com${post.permalink}` : post.url,
+        discussionUrl: `https://www.reddit.com${post.permalink}`,
+        score: post.score,
+        comments: post.num_comments,
+        time: post.created_utc * 1000,
+        tag: post.subreddit_name_prefixed,
       }));
-    }
   },
 
   async lobsters({ value }) {
