@@ -7,8 +7,6 @@
         <slot name="actions" />
         <IconButton
           v-if="resource"
-          class="card-refresh"
-          :class="{ refreshing: resource.loading }"
           size="sm"
           icon="material-symbols:refresh-rounded"
           :label="refreshLabel"
@@ -17,7 +15,6 @@
         />
         <IconButton
           v-if="widget.definition.settings"
-          class="card-settings"
           size="sm"
           icon="material-symbols:tune-rounded"
           :label="`${cardTitle} settings`"
@@ -130,25 +127,6 @@ const refreshLabel = computed(() => {
   gap: 0.25rem;
   min-width: 0;
   margin-left: auto;
-}
-
-.card-refresh,
-.card-settings {
-  opacity: 0;
-  transition: opacity var(--duration-fast);
-}
-
-.card:hover :is(.card-refresh, .card-settings),
-.card:focus-within :is(.card-refresh, .card-settings),
-.card-refresh.refreshing {
-  opacity: 1;
-}
-
-@media (hover: none) {
-  .card-refresh,
-  .card-settings {
-    opacity: 1;
-  }
 }
 
 .card-body {
