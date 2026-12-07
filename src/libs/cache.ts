@@ -9,6 +9,10 @@ export interface CacheEntry<T> {
   ttl?: number;
   error?: string;
   failedAt?: number;
+  // From errorCode(), for a failure the UI offers a fix for.
+  errorCode?: string;
+  // A rate limit's reset time: no retry before it.
+  retryAt?: number;
 }
 
 const CACHE_PREFIX = 'cache:';

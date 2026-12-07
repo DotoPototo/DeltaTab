@@ -2,7 +2,7 @@ import { computed, effectScope, onScopeDispose, reactive, ref, shallowRef, toVal
 import { storage } from 'wxt/utils/storage';
 import { useEventListener } from '@/composables/useEventListener';
 import { cacheStorageKey, type CacheEntry } from '@/libs/cache';
-import { errorMessage } from '@/libs/http';
+import { HttpError, errorCode, errorMessage } from '@/libs/http';
 import { MINUTE } from '@/libs/time';
 
 // Stale-while-revalidate cache in extension storage. A Web Lock per key means ten tabs opened at
@@ -10,7 +10,8 @@ import { MINUTE } from '@/libs/time';
 
 export interface ResourceOptions<T> {
   key: MaybeRefOrGetter<string | null | undefined>;
-  fetcher: (previous: T | undefined) => Promise<T>;
+  // `signal` aborts once the result can no longer land: the key changed or the resource was disposed.
+  fetcher: (previous: T | undefined, signal: AbortSignal) => Promise<T>;
   ttl: number;
   retryAfter?: number;
 }
@@ -19,6 +20,7 @@ const MAX_RETRY_DELAY = 2 * MINUTE;
 const MAX_REVALIDATE_INTERVAL = 5 * MINUTE;
 
 export const isStale = <T>(entry: CacheEntry<T>, ttl: number, retryAfter: number, now = Date.now()): boolean => {
+  if (entry.retryAt && now < entry.retryAt) return false;
   if (entry.failedAt && now - entry.failedAt < retryAfter) return false;
   return !entry.fetchedAt || now - entry.fetchedAt >= ttl;
 };
@@ -31,11 +33,18 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
   let unwatch: (() => void) | undefined;
   // Bumped on key change or dispose, so work for a superseded config never lands, even after A → B → A.
   let generation = 0;
+  let aborter = new AbortController();
   let disposed = false;
+  const supersede = () => {
+    generation++;
+    aborter.abort();
+    aborter = new AbortController();
+  };
 
   const refresh = async (force = false) => {
     const key = currentKey;
     const started = generation;
+    const { signal } = aborter;
     const current = () => started === generation;
     if (!key || disposed) return;
     // Waits rather than skips: a holder that closes mid-fetch never writes, and the re-read below
@@ -51,10 +60,12 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
       inFlight.value++;
       let next: CacheEntry<T>;
       try {
-        next = { data: await fetcher(latest.data), fetchedAt: Date.now(), ttl };
+        next = { data: await fetcher(latest.data, signal), fetchedAt: Date.now(), ttl };
       } catch (error) {
+        if (!current()) return;
         console.warn(`[resource] ${key}:`, error);
-        next = { ...latest, error: errorMessage(error), failedAt: Date.now() };
+        const retryAt = error instanceof HttpError ? error.retryAt : undefined;
+        next = { ...latest, error: errorMessage(error), failedAt: Date.now(), errorCode: errorCode(error), retryAt };
       } finally {
         inFlight.value--;
       }
@@ -72,7 +83,8 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
   watch(
     () => toValue(key) || null,
     async (next) => {
-      const started = ++generation;
+      supersede();
+      const started = generation;
       unwatch?.();
       unwatch = undefined;
       currentKey = next;
@@ -99,16 +111,19 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
   useEventListener(document, 'visibilitychange', revalidate);
   onScopeDispose(() => {
     disposed = true;
-    generation++;
+    supersede();
     currentKey = null;
     unwatch?.();
     clearInterval(interval);
   });
 
+  const failing = computed(() => !!entry.value.failedAt && entry.value.failedAt >= (entry.value.fetchedAt ?? 0));
+
   // Reactive, not a bag of refs, so it can be handed straight to <WidgetCard :resource>.
   return reactive({
     data: computed(() => entry.value.data),
-    error: computed(() => (entry.value.failedAt && entry.value.failedAt >= (entry.value.fetchedAt ?? 0) ? entry.value.error : undefined)),
+    error: computed(() => (failing.value ? entry.value.error : undefined)),
+    errorCode: computed(() => (failing.value ? entry.value.errorCode : undefined)),
     updatedAt: computed(() => entry.value.fetchedAt),
     loading: computed(() => inFlight.value > 0),
     hydrated,

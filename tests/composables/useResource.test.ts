@@ -2,8 +2,10 @@ import { describe, test, expect } from 'bun:test';
 import { effectScope, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { isStale, useResource, useResources } from '@/composables/useResource';
+import type { CacheEntry } from '@/libs/cache';
+import { fetchText } from '@/libs/http';
 import { MINUTE } from '@/libs/time';
-import { settle, tick } from '../helpers';
+import { settle, stubFetch, tick } from '../helpers';
 
 describe('isStale', () => {
   const now = 1_000_000;
@@ -14,6 +16,11 @@ describe('isStale', () => {
   test('fresh within ttl', () => {
     expect(isStale({ fetchedAt: now - 500 }, 1000, 100, now)).toBe(false);
     expect(isStale({ fetchedAt: now - 1500 }, 1000, 100, now)).toBe(true);
+  });
+
+  test('waits out a rate limit, however long ago the failure was', () => {
+    expect(isStale({ fetchedAt: now - 5000, failedAt: now - 500, retryAt: now + 1 }, 1000, 100, now)).toBe(false);
+    expect(isStale({ fetchedAt: now - 5000, failedAt: now - 500, retryAt: now }, 1000, 100, now)).toBe(true);
   });
 
   test('backs off after a recent failure', () => {
@@ -112,6 +119,57 @@ describe('useResource lifecycle', () => {
     await tick();
     expect(calls).toHaveLength(1); // no second fetch for an abandoned resource
     expect((await fakeBrowser.storage.local.get('cache:disposal'))['cache:disposal']).toBeUndefined();
+  });
+});
+
+describe('useResource failures', () => {
+  test('a fetch for a superseded key is aborted', async () => {
+    // Keys of their own: a lock another test's endless fetch holds is never released.
+    const key = ref('abort-a');
+    const signals: AbortSignal[] = [];
+    const scope = effectScope();
+    scope.run(() => useResource({ key, fetcher: (_, signal) => (signals.push(signal), new Promise<number>(() => {})), ttl: MINUTE }));
+    await settle();
+    expect(signals[0]?.aborted).toBe(false);
+    key.value = 'abort-b';
+    await settle();
+    expect(signals[0]?.aborted).toBe(true);
+    expect(signals).toHaveLength(2);
+    scope.stop();
+    expect(signals[1]?.aborted).toBe(true);
+  });
+
+  test('an error’s code and rate-limit reset are kept, and cleared by a success', async () => {
+    let fail = true;
+    const scope = effectScope();
+    const resource = scope.run(() =>
+      useResource({
+        key: 'coded',
+        fetcher: async () => {
+          if (fail) throw Object.assign(new Error('Sign in'), { code: 'signedOut' });
+          return 1;
+        },
+        ttl: MINUTE,
+      })
+    )!;
+    await settle();
+    expect(resource.error).toBe('Sign in');
+    expect(resource.errorCode).toBe('signedOut');
+    fail = false;
+    await resource.refresh();
+    expect(resource.errorCode).toBeUndefined();
+    scope.stop();
+  });
+
+  test('a rate limit holds off retries until it lifts', async () => {
+    stubFetch(() => new Response('', { status: 429, headers: { 'retry-after': '600' } }));
+    const scope = effectScope();
+    scope.run(() => useResource({ key: 'limited', fetcher: () => fetchText('https://a.dev/'), ttl: MINUTE }));
+    await settle();
+    const stored = (await fakeBrowser.storage.local.get('cache:limited'))['cache:limited'] as CacheEntry<string>;
+    expect(stored.retryAt).toBeGreaterThan(Date.now() + 9 * MINUTE);
+    expect(isStale(stored, MINUTE, 0, Date.now() + 5 * MINUTE)).toBe(false);
+    scope.stop();
   });
 });
 
