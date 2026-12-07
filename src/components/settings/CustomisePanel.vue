@@ -17,6 +17,7 @@ import AppButton from '@/components/base/AppButton.vue';
 import HomeScreenControls from '@/components/settings/HomeScreenControls.vue';
 import WallpaperLookControls from '@/components/settings/WallpaperLookControls.vue';
 import { useEventListener } from '@/composables/useEventListener';
+import { openModals } from '@/composables/useModals';
 import { useShell } from '@/composables/useShell';
 import { useSettingsStore } from '@/stores/settings';
 
@@ -28,7 +29,10 @@ const side = computed(() => (settings.value.start.clockPlacement === 'top-right'
 
 const panel = useTemplateRef('panel');
 onMounted(() => panel.value?.querySelector<HTMLElement>('input, button')?.focus());
-useEventListener(document, 'keydown', (event: KeyboardEvent) => event.key === 'Escape' && !event.isComposing && endPreview());
+// Left to a dialog open over the panel, or whatever already handled the key.
+useEventListener(document, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented && !openModals.value.length) endPreview();
+});
 </script>
 
 <style scoped>
