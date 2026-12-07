@@ -10,20 +10,26 @@
       <AppButton size="sm" label="Add repositories" @click="openSettings" />
     </EmptyState>
     <ul class="releases">
-      <li v-for="row in rows" :key="row.repo">
+      <li
+        v-for="row in rows"
+        :key="row.repo"
+        class="release"
+        :class="{ fresh: row.shown && now - row.shown.publishedAt < FRESH, unchecked: row.shown && row.error }"
+      >
         <ExternalLink
           :href="row.shown?.url"
-          class="release"
-          :class="{ fresh: row.shown && now - row.shown.publishedAt < FRESH, unchecked: row.shown && row.error }"
+          class="release-main"
           :title="row.shown && row.error ? `Couldn’t check for newer releases: ${row.error}` : undefined"
         >
           <MonogramIcon :text="ownerName(row.repo)" :size="18" />
           <span class="release-repo">{{ repoName(row.repo) }}</span>
           <span v-if="row.latest" class="release-tag tabular">{{ displayTag(row.repo, row.latest.tag) }}</span>
-          <span v-if="row.pre" class="release-pre tabular" :title="`Prerelease ${row.pre.tag}`">{{ displayTag(row.repo, row.pre.tag) }}</span>
-          <span v-if="row.shown" class="release-age tabular">{{ formatAge(row.shown.publishedAt, now) }}</span>
-          <span v-else class="release-age">{{ row.error ?? 'No releases' }}</span>
         </ExternalLink>
+        <ExternalLink v-if="row.pre" :href="row.pre.url" class="release-pre tabular" :title="`Prerelease ${row.pre.tag}`">
+          {{ displayTag(row.repo, row.pre.tag) }}
+        </ExternalLink>
+        <span v-if="row.shown" class="release-age tabular">{{ formatAge(row.shown.publishedAt, now) }}</span>
+        <span v-else class="release-age">{{ row.error ?? 'No releases' }}</span>
       </li>
     </ul>
   </WidgetCard>
@@ -52,6 +58,7 @@ const now = useNow();
 }
 
 .release {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -59,8 +66,33 @@ const now = useNow();
   transition: background var(--duration-fast);
 }
 
-a.release:hover {
+.release:has(a.release-main:hover) {
   background: var(--surface-raised);
+}
+
+.release-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+/* The whole row opens the release; the prerelease badge, above this, opens its own. */
+a.release-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+a.release-main:focus-visible {
+  outline: none;
+}
+
+a.release-main:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-xs);
 }
 
 .release-repo {
@@ -84,9 +116,19 @@ a.release:hover {
 }
 
 .release-pre {
+  position: relative;
+  z-index: 1;
   background: transparent;
   border: 1px dashed var(--border-strong);
   color: var(--text-muted);
+  transition:
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+a.release-pre:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .fresh .release-tag {
