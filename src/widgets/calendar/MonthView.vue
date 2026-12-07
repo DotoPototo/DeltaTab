@@ -117,7 +117,7 @@ const go = (delta: number) => {
   font-size: 1rem;
   font-weight: 600;
   color: var(--text);
-  transition: color 0.2s ease;
+  transition: color var(--duration-fast);
 }
 
 .month-year:disabled {
@@ -133,7 +133,9 @@ const go = (delta: number) => {
   padding: 0.4rem;
   border-radius: var(--radius);
   color: var(--text-muted);
-  transition: all 0.2s ease;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast);
 }
 
 .nav-btn:hover {
@@ -189,7 +191,7 @@ const go = (delta: number) => {
   border-radius: var(--radius);
   font-size: 0.85rem;
   color: var(--text);
-  transition: background 0.2s ease;
+  transition: background var(--duration-fast);
 }
 
 .calendar-day:hover {
@@ -267,7 +269,9 @@ const go = (delta: number) => {
 .slide-right-leave-active {
   position: absolute;
   inset: 0;
-  transition: all 0.25s ease-out;
+  transition:
+    transform var(--duration) var(--ease-out),
+    opacity var(--duration) var(--ease-out);
 }
 
 .slide-left-enter-from,

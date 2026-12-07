@@ -89,7 +89,10 @@ const toggleWeekend = (day: number) => {
   border: 1px solid var(--border);
   font-size: var(--text-xs);
   color: var(--text-muted);
-  transition: all var(--duration-fast);
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
 }
 
 .day:hover {
