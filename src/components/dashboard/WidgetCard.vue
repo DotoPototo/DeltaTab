@@ -134,9 +134,11 @@ const refreshLabel = computed(() => {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  /* The scrollbar sits in the card's padding, so content keeps its full width without one. */
-  margin-right: -0.5rem;
-  padding-right: 0.5rem;
+  /* Room for focus rings and hover lifts, which the scroll box would otherwise clip; the scrollbar sits in the
+     card's padding, so content keeps its full width without one. */
+  --bleed: 4px;
+  margin: calc(var(--bleed) * -1) -0.5rem calc(var(--bleed) * -1) calc(var(--bleed) * -1);
+  padding: var(--bleed) 0.5rem var(--bleed) var(--bleed);
 }
 
 /* Content fades out at an edge it continues past, rather than being cut off flat. Without scroll timelines the fades
