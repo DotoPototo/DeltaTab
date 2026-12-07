@@ -3,12 +3,12 @@ import { useResources } from '@/composables/useResource';
 import { hashKey } from '@/libs/cache';
 import { sharedGithubToken } from '@/libs/github';
 import { secrets } from '@/libs/secrets';
-import { HOUR, MINUTE } from '@/libs/time';
+import { DAY, HOUR, MINUTE } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
 import { fetchReleases } from './api';
 import type { ReleasesConfig } from './index';
 
-export const FRESH = 3 * 24 * HOUR;
+export const FRESH = 3 * DAY;
 
 export const useReleases = () => {
   const config = useWidgetConfig<ReleasesConfig>();
