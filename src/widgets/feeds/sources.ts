@@ -1,7 +1,7 @@
 import { hashKey } from '@/libs/cache';
-import { parseFeed } from '@/libs/feedParser';
 import { HttpError, fetchJson, fetchText, type RequestOptions } from '@/libs/http';
 import { sourceKey, type FeedKind, type FeedSource } from './index';
+import { parseFeed } from './parser';
 
 export interface FeedItem {
   id: string;

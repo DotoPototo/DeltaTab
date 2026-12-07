@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { parseFeed } from '@/libs/feedParser';
+import { parseFeed } from '@/widgets/feeds/parser';
 
 const RSS = `<?xml version="1.0"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
