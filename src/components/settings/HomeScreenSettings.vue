@@ -1,5 +1,5 @@
 <template>
-  <SettingsGroup title="Look" description="Changed live, on the home screen itself.">
+  <SettingsGroup title="Look" description="Changed live, on the home screen itself." plain>
     <div class="customise-cards">
       <CustomiseCard
         title="Clock and extras"

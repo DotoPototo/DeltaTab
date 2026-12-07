@@ -7,14 +7,15 @@
       </div>
       <slot name="aside" />
     </header>
-    <div v-if="$slots.default" class="group-body">
+    <div v-if="$slots.default" class="group-body" :class="{ plain }">
       <slot />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-defineProps<{ title?: string; description?: string }>();
+// `plain` for content that brings its own surfaces, such as cards.
+defineProps<{ title?: string; description?: string; plain?: boolean }>();
 </script>
 
 <style scoped>
@@ -43,7 +44,7 @@ defineProps<{ title?: string; description?: string }>();
   line-height: 1.45;
 }
 
-.group-body {
+.group-body:not(.plain) {
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   background: var(--surface-raised);

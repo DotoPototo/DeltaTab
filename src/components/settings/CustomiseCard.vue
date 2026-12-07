@@ -35,10 +35,11 @@ const descriptionId = useId();
 .customise-card {
   display: flex;
   flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem 1.1rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface-raised);
-  overflow: hidden;
 }
 
 .card-head {
@@ -46,7 +47,6 @@ const descriptionId = useId();
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 1rem;
 }
 
 .card-title {
@@ -56,7 +56,7 @@ const descriptionId = useId();
 }
 
 .card-description {
-  margin-top: 0.15rem;
+  margin-top: 0.2rem;
   font-size: var(--text-xs);
   color: var(--text-muted);
   line-height: 1.45;
@@ -64,30 +64,33 @@ const descriptionId = useId();
 
 .card-values {
   display: flex;
-  flex: 1;
   flex-wrap: wrap;
-  align-content: flex-start;
   gap: 0.35rem;
   list-style: none;
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--border);
-  background: var(--surface-sunken);
 }
+
 .card-values li {
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
   border-radius: var(--radius-pill);
-  background: var(--surface-raised);
+  background: color-mix(in oklab, var(--text) 7%, transparent);
   color: var(--text-muted);
   font-size: var(--text-xs);
 }
 
 .card-values strong {
+  margin-left: 0.15rem;
   color: var(--text);
   font-weight: 600;
 }
 
 .card-values .off strong {
-  color: var(--text-faint);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+@media (forced-colors: active) {
+  .card-values li {
+    border: 1px solid CanvasText;
+  }
 }
 </style>
