@@ -21,8 +21,8 @@
         <span class="faint tz">{{ item.tz }}</span>
       </template>
       <template #add>
-        <input v-model="query" class="input" list="tz-options" placeholder="Add a time zone…" aria-label="Time zone" />
-        <datalist id="tz-options">
+        <input v-model="query" class="input" :list="optionsId" placeholder="Add a time zone…" aria-label="Time zone" />
+        <datalist :id="optionsId">
           <option v-for="tz in TIME_ZONES" :key="tz" :value="tz" />
         </datalist>
         <AppButton type="submit" icon="material-symbols:add-rounded" label="Add" :disabled="!match" />
@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import EditableList from '@/components/base/EditableList.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
@@ -45,6 +45,7 @@ const config = useWidgetConfig<ClocksConfig>();
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone');
 const query = ref('');
+const optionsId = useId();
 
 const match = computed(() => {
   const q = query.value.trim().toLowerCase().replaceAll(' ', '_');
