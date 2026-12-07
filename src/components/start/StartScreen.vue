@@ -1,9 +1,9 @@
 <template>
   <section
     class="start"
-    :class="{ covered: open, frost: legibility.frost }"
+    :class="{ covered: open && !previewing, frost: legibility.frost }"
     :style="{ '--shade': legibility.shade, '--glow': legibility.glow, '--wallpaper-average': current?.average }"
-    :inert="open"
+    :inert="open || !!previewing"
     @wheel.passive="onWheel"
   >
     <div class="start-panel" :class="`at-${placement}`">
@@ -44,7 +44,7 @@ import { useWallpaperStore } from '@/stores/wallpaper';
 const { settings } = storeToRefs(useSettingsStore());
 const wallpaper = useWallpaperStore();
 const { current, library, source, error } = storeToRefs(wallpaper);
-const { open } = useShell();
+const { open, previewing } = useShell();
 const toast = useToast();
 
 const GLANCE_ALIGN = { centre: 'center', 'top-left': 'start', 'top-right': 'end' } as const;

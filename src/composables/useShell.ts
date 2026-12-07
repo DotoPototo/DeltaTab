@@ -1,9 +1,13 @@
 import { ref } from 'vue';
 
+// What's being customised live on the home screen, and the settings section it was opened from.
+export type Preview = 'look' | 'home';
+const PREVIEW_SECTIONS: Record<Preview, string> = { look: 'background', home: 'start' };
+
 const open = ref(false);
 const settingsOpen = ref(false);
 const settingsSection = ref<string>();
-const previewingLook = ref(false);
+const previewing = ref<Preview | null>(null);
 
 const openSettings = (section?: string) => {
   settingsSection.value = section;
@@ -14,17 +18,18 @@ export const useShell = () => ({
   open,
   settingsOpen,
   settingsSection,
-  previewingLook,
+  previewing,
   toggle: () => {
     open.value = !open.value;
   },
   openSettings,
-  previewLook: () => {
-    previewingLook.value = true;
+  preview: (kind: Preview) => {
+    previewing.value = kind;
     settingsOpen.value = false;
   },
-  endLookPreview: () => {
-    previewingLook.value = false;
-    openSettings('background');
+  endPreview: () => {
+    const kind = previewing.value;
+    previewing.value = null;
+    if (kind) openSettings(PREVIEW_SECTIONS[kind]);
   },
 });

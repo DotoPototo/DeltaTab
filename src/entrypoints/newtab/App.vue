@@ -1,8 +1,8 @@
 <template>
   <WallpaperLayer />
-  <StartScreen v-show="!previewingLook" />
-  <DashboardView v-show="!previewingLook" />
-  <WallpaperLookPanel v-if="previewingLook" />
+  <StartScreen />
+  <DashboardView v-show="!previewing" />
+  <CustomisePanel v-if="previewing" />
   <SettingsDialog v-if="settingsLoaded" />
   <ConfirmDialog />
   <AppToast />
@@ -31,12 +31,12 @@ import { useSettingsStore } from '@/stores/settings';
 
 useAppearance();
 const dashboard = useDashboardStore();
-const { open, toggle, settingsOpen, previewingLook, endLookPreview } = useShell();
+const { open, toggle, settingsOpen, previewing, endPreview } = useShell();
 const toast = useToast();
 
-// Lazy routes keep Settings, the look panel and Welcome out of the bundle each new tab parses.
+// Lazy routes keep Settings, the customise panel and Welcome out of the bundle each new tab parses.
 const SettingsDialog = lazy(() => import('@/components/settings/SettingsDialog.vue'));
-const WallpaperLookPanel = lazy(() => import('@/components/wallpaper/WallpaperLookPanel.vue'));
+const CustomisePanel = lazy(() => import('@/components/settings/CustomisePanel.vue'));
 const WelcomeDialog = lazy(() => import('@/components/welcome/WelcomeDialog.vue'));
 
 // A route whose code won't load is closed again, so it can be retried, rather than left showing nothing.
@@ -55,7 +55,7 @@ watch(
   closeIfUnloadable(SettingsDialog, 'Couldn’t open settings', () => (settingsOpen.value = false)),
   { immediate: true }
 );
-watch(previewingLook, closeIfUnloadable(WallpaperLookPanel, 'Couldn’t preview the wallpaper', endLookPreview));
+watch(previewing, (kind) => closeIfUnloadable(CustomisePanel, 'Couldn’t open customising', endPreview)(!!kind));
 
 const welcome = ref(false);
 welcomePending.getValue().then((pending) => (welcome.value = pending));
@@ -69,7 +69,7 @@ if (settings.value.openDashboard) open.value = true;
 
 useEventListener(document, 'keydown', (event: KeyboardEvent) => {
   // A dialog owns the keyboard while it's open, and so do an input method mid-composition and whatever already handled this key.
-  if (previewingLook.value || openModals.value.length || event.defaultPrevented || event.isComposing) return;
+  if (previewing.value || openModals.value.length || event.defaultPrevented || event.isComposing) return;
   if (matchesShortcut(event, settings.value.dashboardShortcut)) {
     event.preventDefault();
     if (!event.repeat) toggle();

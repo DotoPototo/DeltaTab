@@ -126,6 +126,32 @@ html {
   white-space: nowrap;
 }
 
+/* Current values summed up beside a settings button that changes them elsewhere. */
+.value-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+}
+
+.value-chips li {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.value-chips strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.value-chips .off strong {
+  color: var(--text-faint);
+}
+
 /* Loaded content arrives with a fade rather than a cut. */
 .fade-in {
   animation: fade-in var(--duration) var(--ease-out);

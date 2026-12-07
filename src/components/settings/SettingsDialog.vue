@@ -55,12 +55,12 @@ const SECTIONS: { id: string; title: string; icon: IconName; component: Componen
   { id: 'data', title: 'Data & Privacy', icon: 'material-symbols:database-outline-rounded', component: DataSettings },
 ];
 
-const { settingsOpen, settingsSection, previewingLook } = useShell();
+const { settingsOpen, settingsSection, previewing } = useShell();
 
 const { state: upload } = useWallpaperUpload();
 const toast = useToast();
 watch(settingsOpen, (open) => {
-  if (!open && upload.busy && !previewingLook.value)
+  if (!open && upload.busy && !previewing.value)
     toast.info('Still adding wallpapers', `${upload.done} of ${upload.total} done. Keep this tab open; you’ll see a message when it finishes.`);
 });
 

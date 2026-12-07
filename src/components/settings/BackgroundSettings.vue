@@ -18,13 +18,13 @@
   </SettingsGroup>
 
   <SettingsGroup title="Look">
-    <SettingsRow v-slot="{ context }" title="Dim, blur and drift" description="Adjust while seeing the whole wallpaper.">
-      <ul class="look-values" aria-label="Current look">
+    <SettingsRow v-slot="{ context }" title="Dim, blur and drift" description="Adjust while seeing the home screen.">
+      <ul class="value-chips" aria-label="Current look">
         <li v-for="value in lookValues" :key="value.name" :class="{ off: !value.on }">
           {{ value.name }} <strong>{{ value.text }}</strong>
         </li>
       </ul>
-      <AppButton size="sm" label="Adjust" v-bind="context" @click="previewLook" />
+      <AppButton size="sm" label="Adjust" v-bind="context" @click="preview('look')" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -70,7 +70,7 @@ import { useSettingsStore } from '@/stores/settings';
 
 const { settings } = storeToRefs(useSettingsStore());
 
-const { previewLook } = useShell();
+const { preview } = useShell();
 const lookValues = computed(() => {
   const { dim, blur, motion } = settings.value.wallpaper;
   return [
@@ -101,30 +101,3 @@ const qualityDescription = computed(() => {
   return 'Smallest files and fastest tabs; visible artefacts.';
 });
 </script>
-
-<style scoped>
-.look-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  list-style: none;
-}
-
-.look-values li {
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  background: var(--surface-sunken);
-  border: 1px solid var(--border);
-}
-
-.look-values strong {
-  font-weight: 600;
-  color: var(--text);
-}
-
-.look-values .off strong {
-  color: var(--text-faint);
-}
-</style>
