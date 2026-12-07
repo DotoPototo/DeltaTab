@@ -54,12 +54,10 @@ export interface Settings {
   accent: { source: AccentSource; custom: string };
   wallpaper: {
     source: WallpaperSource;
-    // 0 to 0.7
     dim: number;
     blur: number;
     motion: boolean;
     resolution: ImageResolution;
-    // 0.5 to 1
     quality: number;
     rotate: Rotation;
   };
