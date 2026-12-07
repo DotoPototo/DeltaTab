@@ -3,6 +3,7 @@ export const parseRgb = (colour: string) => {
 
   if (colour.startsWith('#')) {
     const hex = colour.slice(1);
+    if (!/^[0-9a-f]*$/i.test(hex)) throw new Error('Invalid hex colour format');
     if (hex.length === 3) {
       r = parseInt(hex[0]! + hex[0]!, 16);
       g = parseInt(hex[1]! + hex[1]!, 16);

@@ -22,6 +22,11 @@ describe('parseRgb', () => {
     expect(() => parseRgb('#abcd')).toThrow('Invalid hex colour format');
   });
 
+  test('throws on non-hex digits', () => {
+    expect(() => parseRgb('#ggg')).toThrow('Invalid hex colour format');
+    expect(() => parseRgb('#12345z')).toThrow('Invalid hex colour format');
+  });
+
   test('throws on unrecognised format', () => {
     expect(() => parseRgb('hsl(0, 100%, 50%)')).toThrow('Invalid colour format');
   });
