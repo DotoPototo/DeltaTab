@@ -1,6 +1,6 @@
+import { githubHeaders } from '@/libs/github';
 import { fetchJson } from '@/libs/http';
 import { escapeRegExp } from '@/libs/text';
-import { githubHeaders } from '@/widgets/github/api';
 
 export interface Release {
   repo: string;

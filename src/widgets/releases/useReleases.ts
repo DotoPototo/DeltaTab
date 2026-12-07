@@ -1,7 +1,7 @@
 import { computed } from 'vue';
 import { useResources } from '@/composables/useResource';
 import { hashKey } from '@/libs/cache';
-import { hasConsent } from '@/libs/dataConsent';
+import { sharedGithubToken } from '@/libs/github';
 import { secrets } from '@/libs/secrets';
 import { HOUR, MINUTE } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
@@ -12,8 +12,6 @@ export const FRESH = 3 * 24 * HOUR;
 
 export const useReleases = () => {
   const config = useWidgetConfig<ReleasesConfig>();
-  // The token is sent only once agreed to (via the GitHub widget); public repos work without it.
-  const token = computed(() => (hasConsent('github') ? secrets.state.value.github.trim() : ''));
 
   // Cached per repo, so adding one fetches only that one.
   const resource = useResources(
@@ -21,8 +19,9 @@ export const useReleases = () => {
     (repo) => ({
       // A different token can see different (private) repos, so it gets its own, hashed, cache key.
       // Nothing until the token is read, or the first fetch would be an unauthenticated burst.
-      key: () => (secrets.loaded.value ? `releases:${hashKey([repo, config.value.showPrereleases, token.value && hashKey(token.value)])}` : null),
-      fetcher: () => fetchReleases(repo, token.value, config.value.showPrereleases),
+      key: () =>
+        secrets.loaded.value ? `releases:${hashKey([repo, config.value.showPrereleases, sharedGithubToken.value && hashKey(sharedGithubToken.value)])}` : null,
+      fetcher: () => fetchReleases(repo, sharedGithubToken.value, config.value.showPrereleases),
       // One request per repo an hour: unauthenticated GitHub allows 60 an hour. A mistyped repo
       // fails every time, so retries are spaced out too.
       ttl: HOUR,

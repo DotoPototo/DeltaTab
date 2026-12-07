@@ -1,3 +1,4 @@
+import { githubHeaders } from '@/libs/github';
 import { fetchJson } from '@/libs/http';
 
 export type CheckState = 'SUCCESS' | 'FAILURE' | 'ERROR' | 'PENDING' | 'EXPECTED' | null;
@@ -80,11 +81,6 @@ const toPr = (raw: RawPr): PullRequest => ({
   checks: raw.commits.nodes[0]?.commit.statusCheckRollup?.state ?? null,
 });
 
-export const githubHeaders = (token: string): HeadersInit => ({
-  Accept: 'application/vnd.github+json',
-  ...(token ? { Authorization: `Bearer ${token}` } : {}),
-});
-
 // `allowed` is rechecked before each request, so consent withdrawn mid-fetch stops the token being resent.
 export const fetchSummary = async (token: string, allowed: () => boolean): Promise<GitHubSummary> => {
   if (!allowed()) throw new Error(SHARING_OFF);
@@ -111,5 +107,3 @@ export const fetchSummary = async (token: string, allowed: () => boolean): Promi
     notifications,
   };
 };
-
-export const NEW_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=repo,notifications&description=Delta%20Tab';

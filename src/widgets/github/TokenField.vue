@@ -40,11 +40,10 @@ import SettingsRow from '@/components/base/SettingsRow.vue';
 import { requestPermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { DATA_FEATURES, clearSharedData, hasConsent } from '@/libs/dataConsent';
+import { NEW_TOKEN_URL, githubToken as token } from '@/libs/github';
 import { secrets } from '@/libs/secrets';
-import { NEW_TOKEN_URL } from './api';
 
 const toast = useToast();
-const token = computed(() => secrets.state.value.github);
 const shared = computed(() => hasConsent('github'));
 const draft = ref('');
 const allow = () => requestPermissions({ consent: 'github' });
