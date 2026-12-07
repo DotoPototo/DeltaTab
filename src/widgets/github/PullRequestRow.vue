@@ -116,7 +116,7 @@ const badge = computed(() => {
 .pr-badge {
   flex-shrink: 0;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   font-weight: 600;
 }

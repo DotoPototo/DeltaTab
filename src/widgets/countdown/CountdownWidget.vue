@@ -108,7 +108,7 @@ const formatDate = (date: string) => dateFormat({ weekday: 'short', day: 'numeri
 
 .span-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-hover);
   overflow: hidden;
 }

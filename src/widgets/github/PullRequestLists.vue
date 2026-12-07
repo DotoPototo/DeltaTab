@@ -50,7 +50,7 @@ defineProps<{ summary: GitHubSummary; showReviews: boolean; showMine: boolean }>
 
 .count {
   padding: 0 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-hover);
   font-size: 0.95em;
 }

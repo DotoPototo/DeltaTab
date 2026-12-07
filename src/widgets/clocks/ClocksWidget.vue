@@ -220,14 +220,14 @@ const rows = computed(() => {
     display: block;
     height: 6px;
     margin-top: 0.15rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--surface-hover);
   }
 
   .zone-day .work {
     position: absolute;
     inset-block: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in oklab, var(--accent) 35%, transparent);
   }
 

@@ -109,7 +109,7 @@ a.release-main:focus-visible::after {
 .release-pre {
   flex-shrink: 0;
   padding: 0.05rem 0.45rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--surface-hover);
   font-family: var(--font-mono);
   font-size: var(--text-xs);

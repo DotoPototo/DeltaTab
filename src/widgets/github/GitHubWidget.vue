@@ -56,7 +56,7 @@ const unreadCount = computed(() => (unread.value !== undefined && unread.value >
   align-items: center;
   gap: 0.2rem;
   padding: 0.15rem 0.4rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
