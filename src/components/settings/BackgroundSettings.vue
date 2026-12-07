@@ -55,7 +55,7 @@
 
   <SettingsGroup title="Your wallpapers" :description="libraryDescription">
     <template #aside>
-      <AppButton v-if="library.length" size="sm" variant="ghost" label="Remove all" @click="removeAll" />
+      <AppButton v-if="library.length && !upload.busy" size="sm" variant="ghost" label="Remove all" @click="removeAll" />
     </template>
     <div class="library-body">
       <WallpaperDropzone />
