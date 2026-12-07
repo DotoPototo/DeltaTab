@@ -49,10 +49,11 @@ const iso = computed(() => new Date(now.value).toISOString());
   transition: text-shadow var(--duration-slow);
 }
 
+/* Sized by height as well as width: on a short or zoomed window, glances hung below keep clear of the footer. */
 .clock-time {
   display: block;
   white-space: nowrap;
-  font-size: clamp(4rem, 17vw, 10rem);
+  font-size: clamp(4rem, min(17vw, 22dvh), 10rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -66,7 +67,7 @@ const iso = computed(() => new Date(now.value).toISOString());
 
 /* Solid, not faded: translucent text lets the photo through the letters. */
 .clock-date {
-  font-size: clamp(1.1rem, 3.4vw, 2rem);
+  font-size: clamp(1.1rem, min(3.4vw, 4.5dvh), 2rem);
   font-weight: 500;
 }
 
@@ -80,15 +81,15 @@ const iso = computed(() => new Date(now.value).toISOString());
 }
 
 .clock-md .clock-time {
-  font-size: clamp(3.5rem, 12vw, 7rem);
+  font-size: clamp(3.5rem, min(12vw, 16dvh), 7rem);
 }
 
 .clock-md .clock-date {
-  font-size: clamp(1rem, 2.6vw, 1.5rem);
+  font-size: clamp(1rem, min(2.6vw, 3.4dvh), 1.5rem);
 }
 
 .clock-sm .clock-time {
-  font-size: clamp(3rem, 8vw, 4.5rem);
+  font-size: clamp(3rem, min(8vw, 10dvh), 4.5rem);
 }
 
 .clock-sm .clock-date {
@@ -96,7 +97,7 @@ const iso = computed(() => new Date(now.value).toISOString());
 }
 
 .clock-xs .clock-time {
-  font-size: clamp(2.25rem, 5vw, 3rem);
+  font-size: clamp(2.25rem, min(5vw, 7dvh), 3rem);
 }
 
 .clock-xs .clock-date {
