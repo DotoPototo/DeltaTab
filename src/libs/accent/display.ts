@@ -1,7 +1,7 @@
 // Pushes the accent into an HSL window that reads on the dark themes. It's a lightness window, not a
 // contrast guarantee: some accents fall below 4.5:1 as text on the panels.
 import { parseRgb } from '@/libs/colour';
-import { brightness } from './colour';
+import { brightness } from './hue';
 
 const LIMITS = {
   veryDark: 50,

@@ -3,7 +3,7 @@
 
 import { clamp01 } from '@/libs/colour';
 import { compactnessOf, maxSpreadOf, addRarity, type Bucket, type Region } from '../measure';
-import { hueDiff, hueFamily, type HueFamily } from '../colour';
+import { hueDiff, hueFamily, type HueFamily } from '../hue';
 import type { Stage } from './types';
 
 // [from, to) in degrees; wraps through 0° when from > to.

@@ -1,7 +1,7 @@
 // A class fires when it covers its floor share; the highest firing rung wins unless a lower rung dwarfs it.
 import { blend } from '../blend';
 import { baseOf, type ClassStats } from '../classify';
-import { hueFamily } from '../colour';
+import { hueFamily } from '../hue';
 import type { AccentConfig } from '../config';
 import type { Stage, StagePick } from './types';
 

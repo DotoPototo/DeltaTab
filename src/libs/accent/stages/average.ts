@@ -1,5 +1,5 @@
 import { blend } from '../blend';
-import { hueFamily, WARM_FAMILIES } from '../colour';
+import { hueFamily, WARM_FAMILIES } from '../hue';
 import { FALLBACK_COLOUR, type AccentConfig } from '../config';
 import type { Bucket } from '../measure';
 import type { Stage } from './types';

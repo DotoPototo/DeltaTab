@@ -1,4 +1,4 @@
-import { hsv, hueDiff, hueFamily, WARM_FAMILIES } from './colour';
+import { hsv, hueDiff, hueFamily, WARM_FAMILIES } from './hue';
 import type { AccentConfig } from './config';
 import type { Bucket, Region } from './measure';
 import swatches from './swatches.json';

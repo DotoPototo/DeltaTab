@@ -1,5 +1,5 @@
 import { clamp01 } from '@/libs/colour';
-import { brightness, hsv } from './colour';
+import { brightness, hsv } from './hue';
 
 export interface AccentPixels {
   data: Uint8ClampedArray;

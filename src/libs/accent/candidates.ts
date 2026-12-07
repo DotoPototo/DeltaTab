@@ -1,5 +1,5 @@
 import { blend } from './blend';
-import { hueFamily } from './colour';
+import { hueFamily } from './hue';
 import { ACCENT_CONFIG } from './config';
 import { measure, type AccentPixels, type Bucket } from './measure';
 import { smartAverage } from './stages/average';

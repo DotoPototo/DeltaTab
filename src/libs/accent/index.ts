@@ -7,7 +7,7 @@ export type { AccentPixels } from './measure';
 export { pickAccent } from './pipeline';
 export { accentCandidates } from './candidates';
 export { displayColour } from './display';
-export { describeColour } from './colour';
+export { describeColour } from './hue';
 
 // Expects the image squeezed to ACCENT_SAMPLE_SIZE square.
 export const extractAccent = (pixels: AccentPixels): string => pickAccent(pixels).colour;
