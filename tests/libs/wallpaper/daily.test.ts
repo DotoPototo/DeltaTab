@@ -84,6 +84,24 @@ describe('refreshDaily', () => {
     }
   });
 
+  test('waits out the retry interval after a failure even with no image yet', async () => {
+    let calls = 0;
+    stubFetch(async () => {
+      calls++;
+      throw new TypeError('offline');
+    });
+    try {
+      await expect(refreshDaily('bing')).rejects.toThrow();
+      await expect(refreshDaily('bing')).rejects.toThrow();
+      expect(calls).toBe(1);
+      setSystemTime(Date.now() + 61_000);
+      await expect(refreshDaily('bing')).rejects.toThrow();
+      expect(calls).toBe(2);
+    } finally {
+      setSystemTime();
+    }
+  });
+
   test('never downloads a Bing image from another host', async () => {
     const hosts = new Set<string>();
     let urlbase = '';

@@ -120,7 +120,11 @@ export const refreshDaily = (source: DailySource, process: typeof processImage =
   navigator.locks.request(`daily:${source}`, async () => {
     const current = (await dailyItem.getValue())[source];
     const checked = await checkedItem.getValue();
-    if (current && Date.now() - (checked[source] ?? 0) < CHECK_INTERVAL) return current;
+    if (Date.now() - (checked[source] ?? 0) < CHECK_INTERVAL) {
+      if (current) return current;
+      // Only a failed check leaves nothing: offline, every new tab would otherwise retry at once.
+      throw new Error(`Couldn’t reach ${source} a moment ago; retrying shortly`);
+    }
 
     const wallpaper = await latest(source, current, process).catch(async (error: unknown) => {
       await markChecked(source, Date.now() - CHECK_INTERVAL + RETRY_INTERVAL);
