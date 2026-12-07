@@ -37,7 +37,7 @@ const toast = useToast();
 // Lazy routes keep Settings, the look panel and Welcome out of the bundle each new tab parses.
 const SettingsDialog = lazy(() => import('@/components/settings/SettingsDialog.vue'));
 const WallpaperLookPanel = lazy(() => import('@/components/wallpaper/WallpaperLookPanel.vue'));
-const WelcomeDialog = lazy(() => import('@/components/start/WelcomeDialog.vue'));
+const WelcomeDialog = lazy(() => import('@/components/welcome/WelcomeDialog.vue'));
 
 // A route whose code won't load is closed again, so it can be retried, rather than left showing nothing.
 const closeIfUnloadable = (component: LazyComponent, summary: string, close: () => void) => (shown: boolean) => {

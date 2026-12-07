@@ -49,7 +49,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import WallpaperDropzone from '@/components/settings/WallpaperDropzone.vue';
 import WallpaperSources from '@/components/settings/WallpaperSources.vue';
-import WelcomePermission from '@/components/start/WelcomePermission.vue';
+import WelcomePermission from '@/components/welcome/WelcomePermission.vue';
 import { asksAnything } from '@/composables/usePermissions';
 import { hasConsent } from '@/libs/dataConsent';
 import { shortcutKeys } from '@/libs/shortcut';
