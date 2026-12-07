@@ -27,7 +27,7 @@ export const DATA_FEATURES: Record<DataFeature, DataFeatureInfo> = {
   },
   calendar: {
     title: 'Calendar holidays',
-    detail: 'Sends your country to date.nager.at, a free public-holiday service, to mark holidays.',
+    detail: 'Sends your country to Nager.Date (date.nager.at), a free public-holiday service, to mark holidays.',
     categories: ['locationInfo'],
   },
   github: {

@@ -27,7 +27,7 @@ Delta Tab talks directly to the services below. Nothing goes through a Delta Tab
 | Daily wallpaper (on by default) | Wikimedia, or Bing if you choose it | a request for today's image (nothing about you). Bing's request includes your browser language, to pick the regional image. | when a new tab opens, and a few times a day in the background, while a daily source is selected |
 | Weather | [Open-Meteo](https://open-meteo.com/en/terms) | the place you choose (coordinates), and the text you type when searching for it | only after you allow Weather to share it, then when the forecast refreshes |
 | Calendar holidays | [Nager.Date](https://date.nager.at) | your country | only after you allow Calendar holidays to share it, then when the calendar refreshes |
-| Calendar settings | Nager.Date | a request for the list of supported countries (nothing about you) | when you open the Calendar's settings |
+| Calendar settings | [Nager.Date](https://date.nager.at) | a request for the list of supported countries (nothing about you) | only after you allow Calendar holidays to share your country, then when you open the Calendar's settings |
 | GitHub | [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) | your GitHub access token | only after you allow GitHub to share it, then when the widget refreshes |
 | Release Radar | GitHub | the names of the repositories you track, and your access token if you've allowed GitHub to share it | when the widget refreshes |
 | Feeds | Hacker News (through Algolia's search service), Lobsters, and the feed addresses you add | a request for each feed, at the address you gave | when you add a feed (to check it works) and when the widget refreshes |
