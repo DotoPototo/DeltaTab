@@ -4,7 +4,6 @@
       <SegmentedControl
         v-model="config.style"
         size="sm"
-        label="Clock style"
         :options="[
           { value: 'cards', label: 'Cards' },
           { value: 'analog', label: 'Analogue' },

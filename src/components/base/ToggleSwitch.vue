@@ -1,15 +1,17 @@
 <template>
   <label class="toggle">
-    <input :checked="model" type="checkbox" role="switch" class="toggle-input" :aria-label="ariaLabel" @change="onChange" />
+    <input :checked="model" type="checkbox" role="switch" class="toggle-input" v-bind="labelled" @change="onChange" />
     <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb" /></span>
   </label>
 </template>
 
 <script setup lang="ts">
 import { nextTick } from 'vue';
+import { useRowLabel } from '@/composables/useSettingsRow';
 
-defineProps<{ ariaLabel?: string }>();
+const props = defineProps<{ label?: string }>();
 const model = defineModel<boolean>({ required: true });
+const labelled = useRowLabel(() => props.label);
 
 // The parent may decline the change, which leaves the prop as it was and so never re-renders the box.
 const onChange = async (event: Event) => {

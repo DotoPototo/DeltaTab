@@ -4,7 +4,6 @@
       <SegmentedControl
         v-model="settings.clock.format"
         size="sm"
-        label="Time format"
         :options="[
           { value: 'auto', label: 'Auto' },
           { value: '12', label: '12h' },
@@ -19,7 +18,6 @@
       <SegmentedControl
         v-model="settings.units"
         size="sm"
-        label="Temperature units"
         :options="[
           { value: 'auto', label: 'Auto' },
           { value: 'metric', label: '°C' },

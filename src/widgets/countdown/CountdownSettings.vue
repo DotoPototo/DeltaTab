@@ -1,7 +1,7 @@
 <template>
   <SettingsGroup title="Progress bars">
     <SettingsRow v-for="span in SPANS" :key="span.value" :title="span.label">
-      <ToggleSwitch :model-value="config.progress.includes(span.value)" :aria-label="span.label" @update:model-value="toggle(span.value)" />
+      <ToggleSwitch :model-value="config.progress.includes(span.value)" @update:model-value="toggle(span.value)" />
     </SettingsRow>
   </SettingsGroup>
 

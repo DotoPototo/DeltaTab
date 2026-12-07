@@ -1,10 +1,10 @@
 <template>
   <SettingsGroup title="New tabs">
     <SettingsRow title="Open the dashboard straight away" description="Skip the home screen and land on your widgets.">
-      <ToggleSwitch v-model="settings.openDashboard" aria-label="Open the dashboard straight away" />
+      <ToggleSwitch v-model="settings.openDashboard" />
     </SettingsRow>
     <SettingsRow title="Open links in a new tab" description="When off, links replace this page, the same as the browser’s own new tab.">
-      <ToggleSwitch v-model="settings.openLinksInNewTab" aria-label="Open links in a new tab" />
+      <ToggleSwitch v-model="settings.openLinksInNewTab" />
     </SettingsRow>
   </SettingsGroup>
 

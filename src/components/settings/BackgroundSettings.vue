@@ -8,7 +8,6 @@
       <SegmentedControl
         v-model="settings.wallpaper.rotate"
         size="sm"
-        label="Change wallpaper"
         :options="[
           { value: 'tab', label: 'Every tab' },
           { value: 'hour', label: 'Hourly' },
@@ -19,13 +18,13 @@
   </SettingsGroup>
 
   <SettingsGroup title="Look">
-    <SettingsRow title="Dim, blur and drift" description="Adjust while seeing the whole wallpaper.">
+    <SettingsRow v-slot="{ context }" title="Dim, blur and drift" description="Adjust while seeing the whole wallpaper.">
       <ul class="look-values" aria-label="Current look">
         <li v-for="value in lookValues" :key="value.name" :class="{ off: !value.on }">
           {{ value.name }} <strong>{{ value.text }}</strong>
         </li>
       </ul>
-      <AppButton size="sm" label="Adjust" @click="previewLook" />
+      <AppButton size="sm" label="Adjust" v-bind="context" @click="previewLook" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -37,7 +36,6 @@
       <SegmentedControl
         v-model="settings.wallpaper.resolution"
         size="sm"
-        label="Resolution"
         :options="[
           { value: 'auto', label: 'Auto' },
           { value: '720p', label: '720p' },
@@ -49,7 +47,7 @@
       />
     </SettingsRow>
     <SettingsRow title="Quality" :description="qualityDescription">
-      <RangeSlider v-model="qualityPercent" aria-label="Quality" :min="50" :max="100" :step="5" :format="(v) => `${v}%`" />
+      <RangeSlider v-model="qualityPercent" :min="50" :max="100" :step="5" :format="(v) => `${v}%`" />
     </SettingsRow>
   </SettingsGroup>
 

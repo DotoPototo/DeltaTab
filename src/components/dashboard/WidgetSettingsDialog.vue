@@ -2,15 +2,15 @@
   <AppDialog v-model:open="open" :title="definition ? `${definition.name} settings` : 'Settings'" :icon="definition?.icon">
     <template v-if="instance && definition">
       <SettingsGroup title="Card">
-        <SettingsRow title="Title" description="Leave empty to use the default.">
-          <input v-model="instance.title" class="input title-input" :placeholder="definition.name" :maxlength="MAX_TITLE" aria-label="Title" />
+        <SettingsRow v-slot="{ label }" title="Title" description="Leave empty to use the default.">
+          <input v-model="instance.title" class="input title-input" :placeholder="definition.name" :maxlength="MAX_TITLE" v-bind="label" />
         </SettingsRow>
         <SettingsRow
           v-if="definition.glance"
           title="Show on the home screen"
           description="A compact summary under the clock, only when there’s something worth knowing."
         >
-          <ToggleSwitch v-model="instance.glance" aria-label="Show on the home screen" />
+          <ToggleSwitch v-model="instance.glance" />
         </SettingsRow>
       </SettingsGroup>
       <component :is="definition.settings.resolved ?? definition.settings" v-if="definition.settings" />

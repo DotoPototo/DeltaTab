@@ -5,10 +5,10 @@
 
   <SettingsGroup title="Show">
     <SettingsRow title="Review requests" description="Pull requests waiting on your review.">
-      <ToggleSwitch v-model="config.showReviews" aria-label="Review requests" />
+      <ToggleSwitch v-model="config.showReviews" />
     </SettingsRow>
     <SettingsRow title="Your pull requests" description="Open PRs you authored, with CI status.">
-      <ToggleSwitch v-model="config.showMine" aria-label="Your pull requests" />
+      <ToggleSwitch v-model="config.showMine" />
     </SettingsRow>
   </SettingsGroup>
 </template>

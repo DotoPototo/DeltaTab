@@ -1,5 +1,5 @@
 <template>
-  <div class="segmented" :class="`segmented-${size}`" role="radiogroup" :aria-label="label" @keydown="onRadioKeydown">
+  <div class="segmented" :class="`segmented-${size}`" role="radiogroup" v-bind="labelled" @keydown="onRadioKeydown">
     <button
       v-for="(option, i) in options"
       :key="String(option.value)"
@@ -19,6 +19,7 @@
 
 <script setup lang="ts" generic="T extends string | number | boolean">
 import { computed } from 'vue';
+import { useRowLabel } from '@/composables/useSettingsRow';
 import { onRadioKeydown } from '@/libs/radioGroup';
 import Icon from '@/components/base/AppIcon.vue';
 import type { IconName } from '@/libs/icons';
@@ -31,6 +32,7 @@ export interface SegmentOption<V> {
 
 const props = withDefaults(defineProps<{ options: SegmentOption<T>[]; label?: string; size?: 'sm' | 'md' }>(), { label: undefined, size: 'md' });
 const model = defineModel<T>({ required: true });
+const labelled = useRowLabel(() => props.label);
 const matched = computed(() => props.options.some((option) => option.value === model.value));
 </script>
 

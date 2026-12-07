@@ -1,24 +1,30 @@
 <template>
-  <!-- A group, so a screen reader entering the control also hears the row's title and description. -->
-  <div class="row" :class="{ stacked }" role="group" :aria-labelledby="`${uid}-title`" :aria-describedby="description ? `${uid}-description` : undefined">
+  <div class="row" :class="{ stacked }">
     <Icon v-if="icon" :icon="icon" class="row-icon" />
     <div class="row-text">
-      <span :id="`${uid}-title`" class="row-title" :class="{ danger }">{{ title }}</span>
-      <span v-if="description" :id="`${uid}-description`" class="row-description">{{ description }}</span>
+      <span :id="titleId" class="row-title" :class="{ danger }">{{ title }}</span>
+      <span v-if="description" :id="descriptionId" class="row-description">{{ description }}</span>
     </div>
     <div class="row-control">
-      <slot />
+      <!-- `label` for the row's own control; `context` for a button whose name needs the row to make sense. -->
+      <slot :label="label" :context="context" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useId } from 'vue';
+import { computed, useId } from 'vue';
 import Icon from '@/components/base/AppIcon.vue';
+import { provideRowLabel, type RowLabel } from '@/composables/useSettingsRow';
 import type { IconName } from '@/libs/icons';
 
-defineProps<{ title: string; description?: string; icon?: IconName; danger?: boolean; stacked?: boolean }>();
-const uid = useId();
+const props = defineProps<{ title: string; description?: string; icon?: IconName; danger?: boolean; stacked?: boolean }>();
+const titleId = useId();
+const descriptionId = useId();
+
+const label = computed<RowLabel>(() => ({ 'aria-labelledby': titleId, 'aria-describedby': props.description ? descriptionId : undefined }));
+const context = computed(() => ({ 'aria-describedby': props.description ? `${titleId} ${descriptionId}` : titleId }));
+provideRowLabel(label);
 </script>
 
 <style scoped>

@@ -1,32 +1,31 @@
 <template>
   <SettingsRow
     v-if="token && shared"
+    v-slot="{ context }"
     title="GitHub connected"
     description="Using your personal access token. Stored only on this device, never exported; shared by GitHub widgets."
   >
-    <AppButton label="Disconnect" @click="disconnect" />
+    <AppButton label="Disconnect" v-bind="context" @click="disconnect" />
   </SettingsRow>
-  <SettingsRow v-else-if="token" title="Token saved, not shared yet" :description="`${DATA_FEATURES.github.detail} Nothing is sent until you allow it.`">
-    <AppButton variant="primary" label="Allow" @click="allow" />
-    <AppButton label="Disconnect" @click="disconnect" />
+  <SettingsRow
+    v-else-if="token"
+    v-slot="{ context }"
+    title="Token saved, not shared yet"
+    :description="`${DATA_FEATURES.github.detail} Nothing is sent until you allow it.`"
+  >
+    <AppButton variant="primary" label="Allow" v-bind="context" @click="allow" />
+    <AppButton label="Disconnect" v-bind="context" @click="disconnect" />
   </SettingsRow>
   <SettingsRow
     v-else
+    v-slot="{ label }"
     title="Personal access token"
     description="Classic token with “repo” and optionally “notifications” scope. Stored only on this device, never exported; shared by GitHub widgets."
     stacked
   >
     <!-- Saved on Connect, not per keystroke: every partial token would otherwise be tried against GitHub. -->
     <form class="token-form" @submit.prevent="connect">
-      <input
-        v-model.trim="draft"
-        type="password"
-        class="input"
-        placeholder="ghp_… or github_pat_…"
-        aria-label="GitHub token"
-        autocomplete="off"
-        spellcheck="false"
-      />
+      <input v-model.trim="draft" type="password" class="input" placeholder="ghp_… or github_pat_…" v-bind="label" autocomplete="off" spellcheck="false" />
       <AppButton type="submit" variant="primary" label="Connect" :disabled="!draft" />
     </form>
     <AppButton icon="material-symbols:open-in-new-rounded" label="Create token" @click="open" />

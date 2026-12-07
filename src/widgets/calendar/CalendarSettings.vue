@@ -1,15 +1,20 @@
 <template>
   <SettingsGroup title="Public holidays" description="Holidays are marked on the calendar; hover a date for its name.">
-    <SettingsRow title="Country">
-      <select v-model="config.country" class="input select" aria-label="Country">
+    <SettingsRow v-slot="{ label }" title="Country">
+      <select v-model="config.country" class="input select" v-bind="label">
         <option value="auto">Automatic{{ detected ? ` (${detected})` : '' }}</option>
         <option value="">None</option>
         <option v-if="unlisted" :value="config.country">{{ config.country }}</option>
         <option v-for="country in countries" :key="country.code" :value="country.code">{{ country.name }}</option>
       </select>
     </SettingsRow>
-    <SettingsRow v-if="countriesResource.error && !countries.length" title="Couldn’t load the list of countries" :description="countriesResource.error">
-      <AppButton size="sm" label="Retry" @click="countriesResource.refresh()" />
+    <SettingsRow
+      v-if="countriesResource.error && !countries.length"
+      v-slot="{ context }"
+      title="Couldn’t load the list of countries"
+      :description="countriesResource.error"
+    >
+      <AppButton size="sm" label="Retry" v-bind="context" @click="countriesResource.refresh()" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -18,12 +23,11 @@
       <SegmentedControl
         v-model="config.weekStart"
         size="sm"
-        label="Week starts on"
         :options="[{ value: 'auto', label: 'Auto' }, ...[1, 0, 6].map((d) => ({ value: d, label: weekdayName(d) }))]"
       />
     </SettingsRow>
-    <SettingsRow title="Weekend days" :description="config.weekend === 'auto' ? 'Following your region.' : undefined" stacked>
-      <div class="days" role="group" aria-label="Weekend days">
+    <SettingsRow v-slot="{ label }" title="Weekend days" :description="config.weekend === 'auto' ? 'Following your region.' : undefined" stacked>
+      <div class="days" role="group" v-bind="label">
         <button v-for="day in WEEK" :key="day" class="day" :class="{ active: weekend.has(day) }" :aria-pressed="weekend.has(day)" @click="toggleWeekend(day)">
           {{ weekdayName(day) }}
         </button>
@@ -31,7 +35,7 @@
       </div>
     </SettingsRow>
     <SettingsRow title="Week numbers" description="ISO 8601 numbering.">
-      <ToggleSwitch v-model="config.weekNumbers" aria-label="Week numbers" />
+      <ToggleSwitch v-model="config.weekNumbers" />
     </SettingsRow>
   </SettingsGroup>
 </template>

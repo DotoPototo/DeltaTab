@@ -1,7 +1,7 @@
 <template>
   <SettingsGroup title="Services">
     <SettingsRow v-for="preset in PRESETS" :key="preset.id" :title="preset.name" :description="displayUrl(preset.url)">
-      <ToggleSwitch :model-value="config.services.includes(preset.id)" :aria-label="preset.name" @update:model-value="toggle(preset.id)" />
+      <ToggleSwitch :model-value="config.services.includes(preset.id)" @update:model-value="toggle(preset.id)" />
     </SettingsRow>
   </SettingsGroup>
 

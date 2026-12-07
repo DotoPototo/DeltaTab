@@ -1,7 +1,7 @@
 <template>
-  <SettingsRow :icon="definition.icon" :title="definition.name" :description="reason">
+  <SettingsRow v-slot="{ context }" :icon="definition.icon" :title="definition.name" :description="reason">
     <span v-if="granted" class="allowed"><Icon icon="material-symbols:check-rounded" /> {{ allowedLabel }}</span>
-    <AppButton v-else size="sm" label="Allow" :disabled="granted === null" @click="request" />
+    <AppButton v-else size="sm" label="Allow" :disabled="granted === null" v-bind="context" @click="request" />
   </SettingsRow>
 </template>
 

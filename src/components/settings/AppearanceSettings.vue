@@ -5,10 +5,10 @@
 
   <SettingsGroup title="Accent colour" description="Used for highlights, the clock, borders and buttons.">
     <SettingsRow title="Match the wallpaper" description="Pick a colour from each background image automatically.">
-      <ToggleSwitch v-model="useWallpaper" aria-label="Match the wallpaper" />
+      <ToggleSwitch v-model="useWallpaper" />
     </SettingsRow>
-    <SettingsRow v-if="!useWallpaper" title="Colour" stacked>
-      <div class="accent-picker">
+    <SettingsRow v-if="!useWallpaper" v-slot="{ label }" title="Colour" stacked>
+      <div class="accent-picker" role="group" v-bind="label">
         <button
           v-for="colour in SWATCHES"
           :key="colour"

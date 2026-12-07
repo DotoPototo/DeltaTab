@@ -11,7 +11,7 @@
 
   <SettingsGroup title="Add a source" :description="hint">
     <div class="settings-pad">
-      <SegmentedControl v-model="kind" size="sm" :options="KIND_OPTIONS" label="Source type" />
+      <SegmentedControl v-model="kind" size="sm" label="Source type" :options="KIND_OPTIONS" />
       <form class="add-row" @submit.prevent="add">
         <select v-if="kind === 'hn'" v-model="value" class="input" aria-label="Hacker News list">
           <option v-for="list in HN_LISTS" :key="list.value" :value="list.value">{{ list.label }}</option>
@@ -36,7 +36,7 @@
       title="Send cookies"
       description="Only for a private feed that needs you signed in to its site. Otherwise feeds are read as if signed out."
     >
-      <ToggleSwitch v-model="sendCookies" aria-label="Send cookies" />
+      <ToggleSwitch v-model="sendCookies" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -55,7 +55,6 @@
       <SegmentedControl
         v-model="config.density"
         size="sm"
-        label="Density"
         :options="[
           { value: 'comfortable', label: 'Comfortable' },
           { value: 'compact', label: 'Compact' },
@@ -63,7 +62,7 @@
       />
     </SettingsRow>
     <SettingsRow title="Stories per source">
-      <SegmentedControl v-model="config.limit" size="sm" label="Stories per source" :options="[20, 30, 50].map((n) => ({ value: n, label: String(n) }))" />
+      <SegmentedControl v-model="config.limit" size="sm" :options="[20, 30, 50].map((n) => ({ value: n, label: String(n) }))" />
     </SettingsRow>
   </SettingsGroup>
 </template>

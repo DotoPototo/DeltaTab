@@ -1,16 +1,15 @@
 <template>
   <SettingsGroup title="Sites">
     <SettingsRow title="Include most visited" description="Read locally from your browser. Hover a tile to hide it.">
-      <ToggleSwitch v-model="config.topSites" aria-label="Include most visited" />
+      <ToggleSwitch v-model="config.topSites" />
     </SettingsRow>
-    <SettingsRow v-if="config.hidden.length" title="Hidden sites" :description="`${config.hidden.length} hidden from most visited`">
-      <AppButton size="sm" label="Show again" @click="config.hidden = []" />
+    <SettingsRow v-if="config.hidden.length" v-slot="{ context }" title="Hidden sites" :description="`${config.hidden.length} hidden from most visited`">
+      <AppButton size="sm" label="Show again" v-bind="context" @click="config.hidden = []" />
     </SettingsRow>
     <SettingsRow title="Style">
       <SegmentedControl
         v-model="config.style"
         size="sm"
-        label="Style"
         :options="[
           { value: 'tiles', label: 'Tiles' },
           { value: 'icons', label: 'Icons' },
@@ -19,7 +18,7 @@
       />
     </SettingsRow>
     <SettingsRow title="Maximum">
-      <SegmentedControl v-model="config.max" size="sm" label="Maximum" :options="[6, 8, 12, 18].map((n) => ({ value: n, label: String(n) }))" />
+      <SegmentedControl v-model="config.max" size="sm" :options="[6, 8, 12, 18].map((n) => ({ value: n, label: String(n) }))" />
     </SettingsRow>
   </SettingsGroup>
 

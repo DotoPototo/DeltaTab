@@ -1,7 +1,7 @@
 <template>
   <SettingsGroup title="Recognise" description="Which kinds of pages count as work you might want to get back to.">
     <SettingsRow v-for="recipe in RECIPES" :key="recipe.id" :icon="recipe.icon" :title="recipe.label" :description="hostOf(recipe.hostname)">
-      <ToggleSwitch :model-value="!config.disabled.includes(recipe.id)" :aria-label="recipe.label" @update:model-value="toggle(recipe.id)" />
+      <ToggleSwitch :model-value="!config.disabled.includes(recipe.id)" @update:model-value="toggle(recipe.id)" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -22,7 +22,7 @@
 
   <SettingsGroup title="History">
     <SettingsRow title="Look back" description="How far back to search your history.">
-      <SegmentedControl v-model="config.days" size="sm" label="Look back" :options="[7, 14, 30, 90].map((d) => ({ value: d, label: `${d}d` }))" />
+      <SegmentedControl v-model="config.days" size="sm" :options="[7, 14, 30, 90].map((d) => ({ value: d, label: `${d}d` }))" />
     </SettingsRow>
   </SettingsGroup>
 </template>

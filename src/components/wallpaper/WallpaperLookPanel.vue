@@ -1,13 +1,13 @@
 <template>
   <section ref="panel" class="look" role="dialog" aria-label="Wallpaper look">
     <SettingsRow title="Dim" stacked>
-      <RangeSlider v-model="dimPercent" aria-label="Dim" :max="70" :format="(v) => (v ? `${v}%` : 'Off')" />
+      <RangeSlider v-model="dimPercent" :max="70" :format="(v) => (v ? `${v}%` : 'Off')" />
     </SettingsRow>
     <SettingsRow title="Blur" stacked>
-      <RangeSlider v-model="settings.wallpaper.blur" aria-label="Blur" :max="30" :format="(v) => (v ? `${v}px` : 'Off')" />
+      <RangeSlider v-model="settings.wallpaper.blur" :max="30" :format="(v) => (v ? `${v}px` : 'Off')" />
     </SettingsRow>
     <SettingsRow title="Slow drift" description="Off automatically if you prefer reduced motion.">
-      <ToggleSwitch v-model="settings.wallpaper.motion" aria-label="Slow drift" />
+      <ToggleSwitch v-model="settings.wallpaper.motion" />
     </SettingsRow>
     <footer class="look-footer">
       <AppButton variant="primary" size="sm" label="Done" @click="endLookPreview" />

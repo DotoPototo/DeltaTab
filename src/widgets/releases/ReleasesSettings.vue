@@ -14,7 +14,7 @@
 
   <SettingsGroup title="Options">
     <SettingsRow title="Show prereleases" description="Betas and release candidates newer than the latest stable release.">
-      <ToggleSwitch v-model="config.showPrereleases" aria-label="Show prereleases" />
+      <ToggleSwitch v-model="config.showPrereleases" />
     </SettingsRow>
   </SettingsGroup>
 

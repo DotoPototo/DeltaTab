@@ -3,24 +3,29 @@
     title="Backup"
     description="Your settings, layout and notes. Wallpapers, cached data and your GitHub token are left out, but notes and feed addresses can be private, so keep the file somewhere safe."
   >
-    <SettingsRow title="Export" description="Download everything as a JSON file.">
-      <AppButton size="sm" icon="material-symbols:download-rounded" label="Export" @click="exportBackup" />
+    <SettingsRow v-slot="{ context }" title="Export" description="Download everything as a JSON file.">
+      <AppButton size="sm" icon="material-symbols:download-rounded" label="Export" v-bind="context" @click="exportBackup" />
     </SettingsRow>
-    <SettingsRow title="Import" description="Replace your current settings with a backup.">
-      <AppButton size="sm" icon="material-symbols:upload-rounded" label="Choose file" @click="fileInput?.click()" />
+    <SettingsRow v-slot="{ context }" title="Import" description="Replace your current settings with a backup.">
+      <AppButton size="sm" icon="material-symbols:upload-rounded" label="Choose file" v-bind="context" @click="fileInput?.click()" />
       <input ref="fileInput" type="file" accept="application/json,.json" class="visually-hidden" tabindex="-1" @change="onImport" />
     </SettingsRow>
   </SettingsGroup>
 
   <SettingsGroup title="Cached data" description="Feeds, weather, releases and other downloaded data are kept so new tabs open instantly and work offline.">
-    <SettingsRow title="Stored responses" :description="statsText">
-      <AppButton size="sm" label="Clear" :disabled="!stats?.count" @click="clear" />
+    <SettingsRow v-slot="{ context }" title="Stored responses" :description="statsText">
+      <AppButton size="sm" label="Clear" :disabled="!stats?.count" v-bind="context" @click="clear" />
     </SettingsRow>
   </SettingsGroup>
 
   <SettingsGroup title="Reset">
-    <SettingsRow title="Reset to defaults" description="Theme, settings and layout go back to how they were on install. Notes and wallpapers are kept." danger>
-      <AppButton size="sm" variant="danger" label="Reset" @click="reset" />
+    <SettingsRow
+      v-slot="{ context }"
+      title="Reset to defaults"
+      description="Theme, settings and layout go back to how they were on install. Notes and wallpapers are kept."
+      danger
+    >
+      <AppButton size="sm" variant="danger" label="Reset" v-bind="context" @click="reset" />
     </SettingsRow>
   </SettingsGroup>
 
@@ -31,7 +36,7 @@
 
   <SettingsGroup title="Sharing" description="These send something personal to an outside service, and only while switched on.">
     <SettingsRow v-for="feature in dataFeatures" :key="feature.id" :title="feature.title" :description="feature.detail">
-      <ToggleSwitch :model-value="feature.allowed" :aria-label="`Let ${feature.title} share`" @update:model-value="(on) => setSharing(feature.id, on)" />
+      <ToggleSwitch :model-value="feature.allowed" @update:model-value="(on) => setSharing(feature.id, on)" />
     </SettingsRow>
   </SettingsGroup>
 

@@ -6,7 +6,7 @@
       :min="min"
       :max="max"
       :step="step"
-      :aria-label="ariaLabel"
+      v-bind="labelled"
       :aria-valuetext="format(model)"
       :style="{ '--fill': `${((model - min) / (max - min)) * 100}%` }"
     />
@@ -15,14 +15,17 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{ ariaLabel?: string; min?: number; max?: number; step?: number; format?: (value: number) => string }>(), {
-  ariaLabel: undefined,
+import { useRowLabel } from '@/composables/useSettingsRow';
+
+const props = withDefaults(defineProps<{ label?: string; min?: number; max?: number; step?: number; format?: (value: number) => string }>(), {
+  label: undefined,
   min: 0,
   max: 100,
   step: 1,
   format: (value: number) => String(value),
 });
 const model = defineModel<number>({ required: true });
+const labelled = useRowLabel(() => props.label);
 </script>
 
 <style scoped>
