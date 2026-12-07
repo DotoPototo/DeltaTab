@@ -22,6 +22,19 @@ export const safeHref = (url?: string) => {
   }
 };
 
+// A typed web address: "example.com" means https://, and http:// is upgraded unless `keepHttp`
+// (sites that are only ever fetched securely). Throws on anything that isn't an http(s) address.
+export const toHttpsUrl = (input: string, { keepHttp = false } = {}): URL => {
+  const text = keepHttp ? input.trim() : input.trim().replace(/^http:\/\//i, 'https://');
+  try {
+    const url = new URL(/^[a-z][\w+.-]*:\/\//i.test(text) ? text : `https://${text}`);
+    if (['http:', 'https:'].includes(url.protocol)) return url;
+  } catch {
+    // Reported below.
+  }
+  throw new Error('That isn’t a web address');
+};
+
 export const siteName = (url: string) => {
   const name = hostname(url).split('.')[0] || url;
   return name.charAt(0).toUpperCase() + name.slice(1);

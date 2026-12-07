@@ -29,6 +29,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { errorMessage } from '@/libs/http';
+import { toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import type { StatusConfig } from './index';
 import { PRESETS, fetchStatus } from './services';
@@ -50,9 +51,7 @@ const add = async () => {
   error.value = undefined;
   checking.value = true;
   try {
-    // Status pages are only read securely: a typed http:// address is tried over https.
-    const typed = url.value.trim().replace(/^http:\/\//i, 'https://');
-    const page = new URL(/^https:\/\//i.test(typed) ? typed : `https://${typed}`).origin;
+    const page = toHttpsUrl(url.value).origin;
     const service = { id: crypto.randomUUID(), name: name.value.trim() || new URL(page).hostname, url: page };
     await fetchStatus(page); // validates it's really a Statuspage
     config.value.custom.push(service);

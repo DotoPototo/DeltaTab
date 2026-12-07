@@ -47,7 +47,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import SiteIcon from '@/components/base/SiteIcon.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
-import { siteName } from '@/libs/text';
+import { siteName, toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import type { ShortcutsConfig } from './index';
 
@@ -57,7 +57,7 @@ const url = ref('');
 const add = () => {
   const input = url.value.trim();
   try {
-    const href = new URL(/^https?:\/\//i.test(input) ? input : `https://${input}`).toString();
+    const href = toHttpsUrl(input, { keepHttp: true }).toString();
     if (!config.value.pinned.some((s) => s.url === href)) config.value.pinned.push({ url: href, title: siteName(href) });
     url.value = '';
   } catch {

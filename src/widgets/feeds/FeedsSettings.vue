@@ -80,6 +80,7 @@ import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { originsFor, requestPermissions } from '@/composables/usePermissions';
 import { errorMessage } from '@/libs/http';
 import type { IconName } from '@/libs/icons';
+import { toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import { HN_LISTS, LOBSTERS_LISTS, LOBSTERS_ORIGIN, source, sourceKey, type FeedKind, type FeedSource, type FeedsConfig } from './index';
 import { feedTitle } from './sources';
@@ -131,12 +132,8 @@ const describe = (s: FeedSource) => {
   return `${s.value.replace(/^https?:\/\//, '')}${s.sendCookies ? ' · sends cookies' : ''}`;
 };
 
-const normaliseFeedUrl = (input: string) => {
-  // feed:// and feed:https:// are rewritten as text: URL won't switch a non-special scheme to https.
-  // A typed http:// address is tried over https (feeds are only read securely).
-  const text = input.replace(/^feed:(\/\/)?/i, (_, slashes) => (slashes ? 'https://' : '')).replace(/^http:\/\//i, 'https://');
-  return new URL(/^[a-z]+:\/\//i.test(text) ? text : `https://${text}`).toString();
-};
+// feed:// and feed:https:// are rewritten as text: URL won't switch a non-special scheme to https.
+const normaliseFeedUrl = (input: string) => toHttpsUrl(input.replace(/^feed:(\/\/)?/i, (_, slashes) => (slashes ? 'https://' : ''))).toString();
 
 const ALREADY_ADDED = 'That source is already in this widget';
 const isAdded = (next: Pick<FeedSource, 'kind' | 'value'>) => config.value.sources.some((s) => sourceKey(s) === sourceKey(next));
