@@ -1,5 +1,6 @@
 import { computed } from 'vue';
-import { hashKey, useResources } from '@/composables/useResource';
+import { useResources } from '@/composables/useResource';
+import { hashKey } from '@/libs/cache';
 import { hasConsent } from '@/libs/dataConsent';
 import { secrets } from '@/libs/secrets';
 import { HOUR, MINUTE } from '@/libs/time';

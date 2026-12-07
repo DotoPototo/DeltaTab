@@ -1,15 +1,8 @@
 import { describe, test, expect } from 'bun:test';
 import { effectScope, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { clearCache, hashKey, isStale, pruneCache, useResource, useResources } from '@/composables/useResource';
-import { DAY, MINUTE } from '@/libs/time';
-
-describe('hashKey', () => {
-  test('is stable and sensitive to content', () => {
-    expect(hashKey({ a: 1 })).toBe(hashKey({ a: 1 }));
-    expect(hashKey({ a: 1 })).not.toBe(hashKey({ a: 2 }));
-  });
-});
+import { isStale, useResource, useResources } from '@/composables/useResource';
+import { MINUTE } from '@/libs/time';
 
 describe('isStale', () => {
   const now = 1_000_000;
@@ -25,27 +18,6 @@ describe('isStale', () => {
   test('backs off after a recent failure', () => {
     expect(isStale({ fetchedAt: now - 5000, failedAt: now - 50 }, 1000, 100, now)).toBe(false);
     expect(isStale({ fetchedAt: now - 5000, failedAt: now - 150 }, 1000, 100, now)).toBe(true);
-  });
-});
-
-describe('pruneCache', () => {
-  test('drops old entries but keeps ones whose own ttl is longer', async () => {
-    fakeBrowser.reset();
-    const old = Date.now() - 10 * DAY;
-    await fakeBrowser.storage.local.set({ 'cache:short': { fetchedAt: old }, 'cache:long': { fetchedAt: old, ttl: 30 * DAY }, other: { fetchedAt: old } });
-    await pruneCache(7 * DAY);
-    expect(Object.keys(await fakeBrowser.storage.local.get(null)).sort()).toEqual(['cache:long', 'other']);
-  });
-});
-
-describe('clearCache', () => {
-  test('clears every entry, or only those under the given prefixes', async () => {
-    fakeBrowser.reset();
-    await fakeBrowser.storage.local.set({ 'cache:github:a': {}, 'cache:releases:b': {}, 'cache:weather:c': {}, github: 'kept' });
-    await clearCache('github:', 'releases:');
-    expect(Object.keys(await fakeBrowser.storage.local.get(null)).sort()).toEqual(['cache:weather:c', 'github']);
-    await clearCache();
-    expect(Object.keys(await fakeBrowser.storage.local.get(null))).toEqual(['github']);
   });
 });
 

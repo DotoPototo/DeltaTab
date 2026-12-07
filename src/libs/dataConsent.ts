@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
-import { clearCache } from '@/composables/useResource';
+import { clearCache } from '@/libs/cache';
 
 // Consent is per feature. Firefox 140+ also has built-in consent by data category
 // (`data_collection_permissions`), so there a feature needs both.

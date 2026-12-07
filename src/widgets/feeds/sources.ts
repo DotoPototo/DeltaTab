@@ -1,4 +1,4 @@
-import { hashKey } from '@/composables/useResource';
+import { hashKey } from '@/libs/cache';
 import { parseFeed } from '@/libs/feedParser';
 import { HttpError, fetchJson, fetchText, type RequestOptions } from '@/libs/http';
 import { sourceKey, type FeedKind, type FeedSource } from './index';

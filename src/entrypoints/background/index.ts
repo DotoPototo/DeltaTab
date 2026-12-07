@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
-import { pruneCache } from '@/composables/useResource';
+import { pruneCache } from '@/libs/cache';
 import { refreshDaily } from '@/libs/wallpaper/daily';
 import { migrateLegacyWallpapers } from '@/libs/migrations/wallpapers';
 import { SETTINGS_KEY, readSettings, settingsFrom } from '@/libs/settings';

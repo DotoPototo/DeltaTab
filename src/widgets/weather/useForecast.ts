@@ -1,6 +1,7 @@
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import { hashKey, useResource } from '@/composables/useResource';
+import { useResource } from '@/composables/useResource';
+import { hashKey } from '@/libs/cache';
 import { hasConsent } from '@/libs/dataConsent';
 import { MINUTE } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';

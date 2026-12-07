@@ -1,5 +1,6 @@
 import { computed } from 'vue';
-import { hashKey, useResource } from '@/composables/useResource';
+import { useResource } from '@/composables/useResource';
+import { hashKey } from '@/libs/cache';
 import { errorMessage, settleAll } from '@/libs/http';
 import { MINUTE } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';

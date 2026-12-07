@@ -1,21 +1,12 @@
 import { computed, effectScope, onScopeDispose, reactive, ref, shallowRef, toValue, watch, type EffectScope, type MaybeRefOrGetter } from 'vue';
-import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { useEventListener } from '@/composables/useEventListener';
+import { cacheStorageKey, type CacheEntry } from '@/libs/cache';
 import { errorMessage } from '@/libs/http';
 import { MINUTE } from '@/libs/time';
 
 // Stale-while-revalidate cache in extension storage. A Web Lock per key means ten tabs opened at
 // once make one request; storage.onChanged fans the result out.
-
-export interface CacheEntry<T> {
-  data?: T;
-  fetchedAt?: number;
-  // Stored so pruning never drops a long-lived entry early.
-  ttl?: number;
-  error?: string;
-  failedAt?: number;
-}
 
 export interface ResourceOptions<T> {
   key: MaybeRefOrGetter<string | null | undefined>;
@@ -23,19 +14,6 @@ export interface ResourceOptions<T> {
   ttl: number;
   retryAfter?: number;
 }
-
-const CACHE_PREFIX = 'cache:';
-const storageKey = (key: string) => `local:${CACHE_PREFIX}${key}` as const;
-
-export const hashKey = (value: unknown): string => {
-  const text = JSON.stringify(value);
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < text.length; i++) {
-    hash ^= text.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return (hash >>> 0).toString(36);
-};
 
 const MAX_RETRY_DELAY = 2 * MINUTE;
 const MAX_REVALIDATE_INTERVAL = 5 * MINUTE;
@@ -64,7 +42,7 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
     // stops waiters refetching what a holder did write.
     await navigator.locks.request(`resource:${key}`, async () => {
       if (!current()) return;
-      const latest = (await storage.getItem<CacheEntry<T>>(storageKey(key))) ?? {};
+      const latest = (await storage.getItem<CacheEntry<T>>(cacheStorageKey(key))) ?? {};
       if (!current()) return;
       if (!force && !isStale(latest, ttl, retryAfter)) {
         entry.value = latest;
@@ -81,7 +59,7 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
         inFlight.value--;
       }
       if (!current()) return;
-      await storage.setItem(storageKey(key), next);
+      await storage.setItem(cacheStorageKey(key), next);
       if (current()) entry.value = next;
     });
   };
@@ -103,11 +81,11 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
         entry.value = {};
         return;
       }
-      const cached = (await storage.getItem<CacheEntry<T>>(storageKey(next))) ?? {};
+      const cached = (await storage.getItem<CacheEntry<T>>(cacheStorageKey(next))) ?? {};
       if (started !== generation) return;
       entry.value = cached;
       hydrated.value = true;
-      unwatch = storage.watch<CacheEntry<T>>(storageKey(next), (value) => {
+      unwatch = storage.watch<CacheEntry<T>>(cacheStorageKey(next), (value) => {
         entry.value = value ?? {};
         // Cleared from settings: refetch straight away.
         if (!value) revalidate();
@@ -180,41 +158,4 @@ export const useResources = <T>(items: MaybeRefOrGetter<string[]>, options: (ite
     }),
     refresh: () => Promise.all(resources.value.map((r) => r.refresh())),
   });
-};
-
-// getKeys, where the browser has it, avoids reading every value (notes, wallpaper metadata…).
-const cacheKeys = async (): Promise<string[]> => {
-  const local = browser.storage.local as typeof browser.storage.local & { getKeys?: () => Promise<string[]> };
-  let keys: string[] | undefined;
-  try {
-    keys = await local.getKeys?.();
-  } catch {
-    // Unsupported: fall back to reading everything.
-  }
-  keys ??= Object.keys(await local.get(null));
-  return keys.filter((key) => key.startsWith(CACHE_PREFIX));
-};
-
-const cacheEntries = async () => {
-  const keys = await cacheKeys();
-  return keys.length ? Object.entries(await browser.storage.local.get(keys)) : [];
-};
-
-export const cacheStats = async () => {
-  const entries = await cacheEntries();
-  const encoder = new TextEncoder();
-  return { count: entries.length, bytes: entries.reduce((sum, [, value]) => sum + encoder.encode(JSON.stringify(value)).length, 0) };
-};
-
-// Everything, or only the entries whose resource key starts with one of `prefixes`.
-export const clearCache = async (...prefixes: string[]) => {
-  const keys = (await cacheKeys()).filter((key) => !prefixes.length || prefixes.some((prefix) => key.startsWith(CACHE_PREFIX + prefix)));
-  if (keys.length) await browser.storage.local.remove(keys);
-};
-
-export const pruneCache = async (maxAge: number) => {
-  const now = Date.now();
-  const expired = (entry: CacheEntry<unknown> | undefined) => now - (entry?.fetchedAt ?? 0) > Math.max(maxAge, entry?.ttl ?? 0);
-  const stale = (await cacheEntries()).filter(([, v]) => expired(v as CacheEntry<unknown>)).map(([k]) => k);
-  if (stale.length) await browser.storage.local.remove(stale);
 };

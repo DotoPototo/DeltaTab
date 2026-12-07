@@ -48,7 +48,7 @@ import SettingsRow from '@/components/settings/SettingsRow.vue';
 import { useConfirm } from '@/composables/useConfirm';
 import { requestPermissions } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
-import { cacheStats, clearCache } from '@/composables/useResource';
+import { cacheStats, clearCache } from '@/libs/cache';
 import { backupSections, downloadBackup, parseBackup, resetPreferences, restoreBackup } from '@/libs/backup';
 import { DATA_FEATURES, hasConsent, revokeConsent, type DataFeature } from '@/libs/dataConsent';
 import { undoReplacement, type Replacement } from '@/libs/persist';
