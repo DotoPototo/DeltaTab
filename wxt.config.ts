@@ -33,8 +33,8 @@ export default defineConfig({
     // MV2 (Firefox) has no optional_host_permissions.
     optional_permissions: ['history', 'topSites', ...(manifestVersion === 2 ? OPTIONAL_ORIGINS : [])],
     // Bing and Reddit block cross-origin reads; every other built-in source allows them.
-    host_permissions: ['https://www.bing.com/', 'https://www.reddit.com/'],
-    optional_host_permissions: OPTIONAL_ORIGINS,
+    host_permissions: ['https://www.bing.com/*', 'https://www.reddit.com/*'],
+    ...(manifestVersion === 3 && { optional_host_permissions: OPTIONAL_ORIGINS }),
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
