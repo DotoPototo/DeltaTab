@@ -30,6 +30,8 @@
 
   /* The strip along the top that pulls the dashboard down. */
   --dashboard-handle: 24px;
+  /* Between dashboard panes; the resize gutters fill it. */
+  --layout-gap: 14px;
 
   --accent: #718c4d;
   --accent-text: #fff;

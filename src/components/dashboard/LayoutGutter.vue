@@ -96,26 +96,26 @@ const onKeydown = (event: KeyboardEvent) => {
 }
 
 .column {
-  width: 14px;
+  width: var(--layout-gap);
   cursor: col-resize;
 }
 
 .column::after {
   top: 30%;
   bottom: 30%;
-  left: 5px;
+  left: calc((var(--layout-gap) - 4px) / 2);
   width: 4px;
 }
 
 .row {
-  height: 14px;
+  height: var(--layout-gap);
   cursor: row-resize;
 }
 
 .row::after {
   left: 30%;
   right: 30%;
-  top: 5px;
+  top: calc((var(--layout-gap) - 4px) / 2);
   height: 4px;
 }
 </style>

@@ -191,12 +191,12 @@ const drop = (event: DragEvent, target: SlotRef) => {
 }
 
 .gap-column {
-  width: 14px;
+  width: var(--layout-gap);
   flex-shrink: 0;
 }
 
 .gap-row {
-  height: 14px;
+  height: var(--layout-gap);
   flex-shrink: 0;
 }
 
