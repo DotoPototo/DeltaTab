@@ -1,5 +1,6 @@
 import { storage } from 'wxt/utils/storage';
 import { mergeDefaults } from '@/libs/persist';
+import { DEFAULT_DASHBOARD_SHORTCUT, sanitiseShortcut, type Shortcut } from '@/libs/shortcut';
 import { DEFAULT_QUALITY, DEFAULT_RESOLUTION, RESOLUTIONS, type ImageResolution } from '@/libs/wallpaper/image';
 import type { WallpaperSource } from '@/libs/wallpaper/library';
 
@@ -55,6 +56,7 @@ export interface Settings {
   };
   units: 'auto' | 'metric' | 'imperial';
   openDashboard: boolean;
+  dashboardShortcut: Shortcut;
   openLinksInNewTab: boolean;
 }
 
@@ -66,6 +68,7 @@ export const defaultSettings = (): Settings => ({
   start: { clock: true, clockSize: 'lg', clockWeight: 'bold', clockPlacement: 'centre', date: true, contrast: 'auto', glances: true, credit: true },
   units: 'auto',
   openDashboard: false,
+  dashboardShortcut: { ...DEFAULT_DASHBOARD_SHORTCUT },
   openLinksInNewTab: false,
 });
 
@@ -104,6 +107,7 @@ export const sanitiseSettings = (settings: Settings): Settings => {
       contrast: oneOf(start.contrast, ['subtle', 'auto', 'strong'], d.start.contrast),
     },
     units: oneOf(settings.units, ['auto', 'metric', 'imperial'], d.units),
+    dashboardShortcut: sanitiseShortcut(settings.dashboardShortcut, d.dashboardShortcut),
   };
 };
 

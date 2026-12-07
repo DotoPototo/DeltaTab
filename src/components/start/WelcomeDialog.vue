@@ -2,8 +2,7 @@
   <AppDialog v-model:open="open" title="Welcome to Delta Tab" icon="material-symbols:waving-hand-outline-rounded" :dismissible="false">
     <SettingsGroup title="Dashboard">
       <SettingsRow title="Open and close" description="Or pull down the bar at the top.">
-        <kbd>Ctrl</kbd>
-        <kbd>Space</kbd>
+        <KeyCombo :keys="shortcutKeys(settings.dashboardShortcut)" />
       </SettingsRow>
       <SettingsRow title="New tabs open with">
         <SegmentedControl
@@ -44,6 +43,7 @@ import { computed, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import AppButton from '@/components/base/AppButton.vue';
 import AppDialog from '@/components/base/AppDialog.vue';
+import KeyCombo from '@/components/base/KeyCombo.vue';
 import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
@@ -52,6 +52,7 @@ import WallpaperSources from '@/components/settings/WallpaperSources.vue';
 import WelcomePermission from '@/components/start/WelcomePermission.vue';
 import { asksAnything } from '@/composables/usePermissions';
 import { hasConsent } from '@/libs/dataConsent';
+import { shortcutKeys } from '@/libs/shortcut';
 import { welcomePending } from '@/libs/welcome';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useSettingsStore } from '@/stores/settings';
@@ -97,15 +98,5 @@ watch(open, (value) => value || welcomePending.removeValue());
 
 .welcome-dropzone {
   margin: 0 1rem 1rem;
-}
-
-kbd {
-  padding: 0.05rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid var(--border-strong);
-  border-bottom-width: 2px;
-  font: inherit;
-  font-size: var(--text-xs);
-  color: var(--text);
 }
 </style>

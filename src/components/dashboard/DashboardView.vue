@@ -46,7 +46,7 @@
     <button
       class="handle"
       :class="{ hovered, pressed, away }"
-      :aria-label="open ? 'Close dashboard' : 'Open dashboard (Ctrl+Space)'"
+      :aria-label="open ? 'Close dashboard' : `Open dashboard (${formatShortcut(settings.dashboardShortcut)})`"
       :aria-expanded="open"
       @pointerenter="onHandlePointer"
       @pointermove="onHandlePointer"
@@ -74,6 +74,7 @@ import { openModals } from '@/composables/useModals';
 import { useShell } from '@/composables/useShell';
 import { useNow } from '@/composables/useNow';
 import { useToast } from '@/composables/useToast';
+import { formatShortcut } from '@/libs/shortcut';
 import { joinList } from '@/libs/text';
 import { dateFormat, formatTime } from '@/libs/time';
 import { PRESETS, useDashboardStore, type SlotRef } from '@/stores/dashboard';
@@ -85,7 +86,7 @@ const { open, toggle, openSettings } = useShell();
 const dashboard = useDashboardStore();
 const toast = useToast();
 const { layout, editing } = storeToRefs(dashboard);
-const { hour12 } = storeToRefs(useSettingsStore());
+const { settings, hour12 } = storeToRefs(useSettingsStore());
 const now = useNow();
 
 const mounted = ref(open.value);

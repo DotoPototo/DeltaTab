@@ -9,33 +9,24 @@
   </SettingsGroup>
 
   <SettingsGroup title="Keyboard shortcuts">
-    <SettingsRow title="Open or close the dashboard"> <kbd>Ctrl</kbd><kbd>Space</kbd> </SettingsRow>
+    <SettingsRow title="Open or close the dashboard" description="Click, then press the new keys. Avoid ones your system already uses.">
+      <ShortcutRecorder v-model="settings.dashboardShortcut" :default-shortcut="DEFAULT_DASHBOARD_SHORTCUT" />
+    </SettingsRow>
     <SettingsRow title="Close the dashboard or a window">
-      <kbd>Esc</kbd>
+      <KeyCombo :keys="['Esc']" />
     </SettingsRow>
   </SettingsGroup>
 </template>
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import KeyCombo from '@/components/base/KeyCombo.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import SettingsGroup from '@/components/settings/SettingsGroup.vue';
 import SettingsRow from '@/components/settings/SettingsRow.vue';
+import ShortcutRecorder from '@/components/settings/ShortcutRecorder.vue';
+import { DEFAULT_DASHBOARD_SHORTCUT } from '@/libs/shortcut';
 import { useSettingsStore } from '@/stores/settings';
 
 const { settings } = storeToRefs(useSettingsStore());
 </script>
-
-<style scoped>
-kbd {
-  min-width: 1.6rem;
-  padding: 0.15rem 0.45rem;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--border-strong);
-  border-bottom-width: 2px;
-  background: var(--surface-solid);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  text-align: center;
-}
-</style>

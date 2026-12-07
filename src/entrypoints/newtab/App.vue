@@ -11,6 +11,7 @@
 
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue';
+import { storeToRefs } from 'pinia';
 import { useEventListener } from '@/composables/useEventListener';
 import { openModals } from '@/composables/useModals';
 import AppToast from '@/components/base/AppToast.vue';
@@ -20,6 +21,7 @@ import StartScreen from '@/components/start/StartScreen.vue';
 import WallpaperLayer from '@/components/wallpaper/WallpaperLayer.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import { useShell } from '@/composables/useShell';
+import { matchesShortcut } from '@/libs/shortcut';
 import { welcomePending } from '@/libs/welcome';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useSettingsStore } from '@/stores/settings';
@@ -39,12 +41,13 @@ const WelcomeDialog = defineAsyncComponent(() => import('@/components/start/Welc
 const welcome = ref(false);
 welcomePending.getValue().then((pending) => (welcome.value = pending));
 
-if (useSettingsStore().settings.openDashboard) open.value = true;
+const { settings } = storeToRefs(useSettingsStore());
+if (settings.value.openDashboard) open.value = true;
 
 useEventListener(document, 'keydown', (event: KeyboardEvent) => {
   // A dialog owns the keyboard while it's open, and so do an input method mid-composition and whatever already handled this key.
   if (previewingLook.value || openModals.value.length || event.defaultPrevented || event.isComposing) return;
-  if (event.ctrlKey && event.code === 'Space') {
+  if (matchesShortcut(event, settings.value.dashboardShortcut)) {
     event.preventDefault();
     if (!event.repeat) toggle();
   } else if (event.key === 'Escape' && open.value) {
