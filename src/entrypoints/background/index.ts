@@ -23,10 +23,17 @@ const refreshActive = async () => {
 };
 
 const refreshAnalyses = (first?: string) => refreshStaleAnalysesOnce(first).catch((error) => console.warn('[wallpaper] Analysis failed:', error));
+const sweep = () => sweepOrphans().catch((error) => console.warn('[wallpaper] Sweep failed:', error));
 
 const maintenance = async () => {
   await migrateLegacyWallpapers().catch((error) => console.error('[migrate] Wallpaper migration failed:', error));
-  await Promise.allSettled([sweepOrphans(), pruneCache(7 * DAY), stripPlaceholders(), refreshStaleAnalysesOnce(), refreshActive()]);
+  await Promise.all([
+    sweep(),
+    pruneCache(7 * DAY).catch((error) => console.warn('[cache] Prune failed:', error)),
+    stripPlaceholders().catch((error) => console.warn('[migrate] Placeholder cleanup failed:', error)),
+    refreshAnalyses(),
+    refreshActive(),
+  ]);
 };
 
 // Listeners register synchronously so a woken service worker or event page sees the event that woke it.
@@ -49,7 +56,7 @@ const main = () => {
     if (name !== REFRESH_ALARM) return;
     refreshActive();
     refreshAnalyses();
-    sweepOrphans().catch((error) => console.warn('[wallpaper] Sweep failed:', error));
+    sweep();
   });
 
   storage.watch(SETTINGS_KEY, (next, previous) => {
