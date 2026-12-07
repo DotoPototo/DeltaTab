@@ -1,4 +1,4 @@
-import { computed, inject, type ComputedRef, type InjectionKey } from 'vue';
+import { computed, inject, provide, type ComputedRef, type InjectionKey } from 'vue';
 import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';
 
 export interface WidgetContext {
@@ -8,6 +8,18 @@ export interface WidgetContext {
 }
 
 export const WIDGET_CONTEXT: InjectionKey<WidgetContext> = Symbol('widget');
+
+// Getters, so the context follows whatever instance and definition are current.
+export const provideWidget = (instance: () => WidgetInstance, definition: () => AnyWidgetDefinition, openSettings: () => void) =>
+  provide(WIDGET_CONTEXT, {
+    get instance() {
+      return instance();
+    },
+    get definition() {
+      return definition();
+    },
+    openSettings,
+  });
 
 // Read `instance` and `definition` where they're used rather than destructuring: a remote update
 // can replace the instance object, and a destructured copy would go stale.

@@ -19,14 +19,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, provide } from 'vue';
+import { computed } from 'vue';
 import AppDialog from '@/components/base/AppDialog.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { MAX_TITLE, useDashboardStore } from '@/stores/dashboard';
 import { widgetDefinition } from '@/widgets';
-import { WIDGET_CONTEXT } from '@/widgets/context';
+import { provideWidget } from '@/widgets/context';
 
 const props = defineProps<{ instanceId?: string }>();
 const open = defineModel<boolean>('open', { required: true });
@@ -35,15 +35,11 @@ const dashboard = useDashboardStore();
 const instance = computed(() => (props.instanceId ? dashboard.find(props.instanceId) : undefined));
 const definition = computed(() => (instance.value ? widgetDefinition(instance.value.type) : undefined));
 
-provide(WIDGET_CONTEXT, {
-  get instance() {
-    return instance.value!;
-  },
-  get definition() {
-    return definition.value!;
-  },
-  openSettings: () => {},
-});
+provideWidget(
+  () => instance.value!,
+  () => definition.value!,
+  () => {}
+);
 </script>
 
 <style scoped>

@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onErrorCaptured, provide, ref, watch } from 'vue';
+import { computed, onErrorCaptured, ref, watch } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import Icon from '@/components/base/AppIcon.vue';
 import EmptyState from '@/components/base/EmptyState.vue';
@@ -42,21 +42,17 @@ import IconButton from '@/components/base/IconButton.vue';
 import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { usePermissions } from '@/composables/usePermissions';
 import { describeError } from '@/libs/text';
-import { WIDGET_CONTEXT } from '@/widgets/context';
+import { provideWidget } from '@/widgets/context';
 import type { AnyWidgetDefinition, WidgetInstance } from '@/widgets/types';
 
 const props = defineProps<{ instance: WidgetInstance; definition: AnyWidgetDefinition; editing: boolean; dragging: boolean }>();
 const emit = defineEmits<{ settings: []; change: []; remove: []; dragStart: []; dragEnd: [] }>();
 
-provide(WIDGET_CONTEXT, {
-  get instance() {
-    return props.instance;
-  },
-  get definition() {
-    return props.definition;
-  },
-  openSettings: () => emit('settings'),
-});
+provideWidget(
+  () => props.instance,
+  () => props.definition,
+  () => emit('settings')
+);
 
 // Every frame's buttons are on screen at once in edit mode, so each names its widget.
 const name = computed(() => props.instance.title?.trim() || props.definition.name);
