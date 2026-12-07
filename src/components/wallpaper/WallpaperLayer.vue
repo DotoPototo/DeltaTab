@@ -22,7 +22,7 @@ const { url } = storeToRefs(useWallpaperStore());
 
 const wallpaper = computed(() => settings.value.wallpaper);
 const drift = Math.random() < 0.5 ? '-5%' : '5%';
-const style = computed(() => ({ '--dim': wallpaper.value.dim, '--blur': `${wallpaper.value.blur}px`, '--drift': drift }));
+const style = computed(() => ({ '--wallpaper-dim': wallpaper.value.dim, '--wallpaper-blur': `${wallpaper.value.blur}px`, '--wallpaper-drift': drift }));
 
 // A hidden tab keeps advancing the drift but doesn't recalculate styles, so a class can't pause it
 // in time: pause the animations directly.
@@ -57,12 +57,12 @@ watch([url, () => wallpaper.value.motion], syncPlayback, { flush: 'post' });
 /* Overhangs the screen by twice the blur, or the blur fades its edges into the page background. */
 .wallpaper-image {
   position: absolute;
-  inset: calc(var(--blur) * -2);
-  width: calc(100% + var(--blur) * 4);
-  height: calc(100% + var(--blur) * 4);
+  inset: calc(var(--wallpaper-blur) * -2);
+  width: calc(100% + var(--wallpaper-blur) * 4);
+  height: calc(100% + var(--wallpaper-blur) * 4);
   object-fit: cover;
   user-select: none;
-  filter: blur(var(--blur));
+  filter: blur(var(--wallpaper-blur));
   backface-visibility: hidden;
 }
 
@@ -74,7 +74,7 @@ watch([url, () => wallpaper.value.motion], syncPlayback, { flush: 'post' });
 
 @keyframes slow-zoom {
   from {
-    transform: scale(1.15) translateY(var(--drift));
+    transform: scale(1.15) translateY(var(--wallpaper-drift));
   }
   to {
     transform: scale(1);
@@ -84,12 +84,12 @@ watch([url, () => wallpaper.value.motion], syncPlayback, { flush: 'post' });
 .wallpaper-dim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(0 0 0 / calc(var(--dim) * 0.45)), rgb(0 0 0 / var(--dim)));
-  transition: --dim var(--duration-slow);
+  background: linear-gradient(to bottom, rgb(0 0 0 / calc(var(--wallpaper-dim) * 0.45)), rgb(0 0 0 / var(--wallpaper-dim)));
+  transition: --wallpaper-dim var(--duration-slow);
 }
 
 /* Registered so the dim animates: gradients themselves don't interpolate. */
-@property --dim {
+@property --wallpaper-dim {
   syntax: '<number>';
   inherits: true;
   initial-value: 0;
