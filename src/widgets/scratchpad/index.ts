@@ -7,5 +7,10 @@ export default defineWidget<Record<string, never>>({
   description: 'Quick notes and checklists in Markdown. Click to edit, tick boxes in place, keep several pads.',
   icon: 'material-symbols:sticky-note-2-outline-rounded',
   defaults: () => ({}),
-  view: lazy(() => import('./ScratchpadWidget.vue')),
+  // Waits for the notes too, so the welcome pad never shows in their place.
+  view: lazy(async () => {
+    const [view, { usePadsStore }] = await Promise.all([import('./ScratchpadWidget.vue'), import('./pads')]);
+    await usePadsStore().ready;
+    return view;
+  }),
 });

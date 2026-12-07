@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue';
+import { defineStore, storeToRefs } from 'pinia';
 import { persistent } from '@/libs/persist';
 
 export interface Pad {
@@ -30,15 +31,21 @@ const sanitiseScratchpad = (state: ScratchpadState): ScratchpadState => {
   return { pads: pads.length ? pads : [createPad()], active: state.active };
 };
 
-// A pad edited in two tabs at once keeps both texts: the one saved second becomes a copy.
-const store = persistent<ScratchpadState>('local:scratchpad', () => ({ pads: [{ ...welcome }], active: welcome.id }), {
-  debounce: 400,
-  sanitise: sanitiseScratchpad,
-  merge: { entityConflict: (merged, local, remote) => (local.content === remote.content ? [merged] : [merged, { ...remote, id: crypto.randomUUID() }]) },
+// A store, not module state, so the notes are only read once a scratchpad is shown.
+export const usePadsStore = defineStore('scratchpad', () => {
+  // A pad edited in two tabs at once keeps both texts: the one saved second becomes a copy.
+  const { state, ready, status } = persistent<ScratchpadState>('local:scratchpad', () => ({ pads: [{ ...welcome }], active: welcome.id }), {
+    debounce: 400,
+    sanitise: sanitiseScratchpad,
+    merge: { entityConflict: (merged, local, remote) => (local.content === remote.content ? [merged] : [merged, { ...remote, id: crypto.randomUUID() }]) },
+  });
+  return { state, ready, status };
 });
 
 export const usePads = () => {
-  const { state, ready, status } = store;
+  const store = usePadsStore();
+  const { state, status } = storeToRefs(store);
+  const { ready } = store;
   // Local to this widget: selecting a pad here must never switch the pad being edited elsewhere.
   const selected = ref(state.value.active);
   const active = computed(() => {
