@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'bun:test';
 import { effectScope, ref } from 'vue';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
-import { clearCache, hashKey, isStale, pruneCache, useResource } from '@/composables/useResource';
+import { clearCache, hashKey, isStale, pruneCache, useResource, useResources } from '@/composables/useResource';
 import { DAY, MINUTE } from '@/libs/time';
 
 describe('hashKey', () => {
@@ -144,5 +144,69 @@ describe('useResource lifecycle', () => {
     await tick();
     expect(calls).toHaveLength(1); // no second fetch for an abandoned resource
     expect((await fakeBrowser.storage.local.get('cache:disposal'))['cache:disposal']).toBeUndefined();
+  });
+});
+
+describe('useResources', () => {
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await tick();
+  };
+
+  test('adding an item fetches only that one; removing one stops it', async () => {
+    fakeBrowser.reset();
+    const items = ref(['a', 'b']);
+    const fetched: string[] = [];
+    const scope = effectScope();
+    const resources = scope.run(() =>
+      useResources(items, (item) => ({
+        key: `list:${item}`,
+        fetcher: async () => (fetched.push(item), item.toUpperCase()),
+        ttl: MINUTE,
+      }))
+    )!;
+    await settle();
+    expect(fetched.sort()).toEqual(['a', 'b']);
+    items.value = ['a', 'b', 'c'];
+    await settle();
+    expect(fetched.sort()).toEqual(['a', 'b', 'c']);
+    expect(resources.list.map(({ item, resource }) => [item, resource.data])).toEqual([
+      ['a', 'A'],
+      ['b', 'B'],
+      ['c', 'C'],
+    ]);
+    items.value = ['c'];
+    await settle();
+    expect(resources.list.map(({ item }) => item)).toEqual(['c']);
+    await fakeBrowser.storage.local.remove(['cache:list:a', 'cache:list:c']);
+    await settle();
+    expect(fetched.filter((item) => item === 'a')).toHaveLength(1); // stopped
+    expect(fetched.filter((item) => item === 'c')).toHaveLength(2); // still live: refetched once cleared
+    scope.stop();
+  });
+
+  test('reports an error only when every item failed', async () => {
+    fakeBrowser.reset();
+    const failing = ref(['bad']);
+    const scope = effectScope();
+    const resources = scope.run(() =>
+      useResources(failing, (item) => ({
+        key: `status:${item}`,
+        fetcher: async () => {
+          if (item === 'bad') throw new Error('nope');
+          return 1;
+        },
+        ttl: MINUTE,
+      }))
+    )!;
+    await settle();
+    expect(resources.error).toBe('nope');
+    expect(resources.updatedAt).toBeUndefined();
+    failing.value = ['bad', 'good'];
+    await settle();
+    expect(resources.error).toBeUndefined();
+    expect(resources.list.map(({ resource }) => resource.error)).toEqual(['nope', undefined]);
+    expect(resources.updatedAt).toBeNumber();
+    scope.stop();
   });
 });

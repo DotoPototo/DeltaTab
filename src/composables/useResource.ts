@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, reactive, ref, shallowRef, toValue, watch, type MaybeRefOrGetter } from 'vue';
+import { computed, effectScope, onScopeDispose, reactive, ref, shallowRef, toValue, watch, type EffectScope, type MaybeRefOrGetter } from 'vue';
 import { browser } from 'wxt/browser';
 import { storage } from 'wxt/utils/storage';
 import { useEventListener } from '@/composables/useEventListener';
@@ -136,6 +136,49 @@ export const useResource = <T>({ key, fetcher, ttl, retryAfter = Math.min(ttl, M
     hydrated,
     pending: computed(() => !!toValue(key) && !entry.value.fetchedAt && !entry.value.failedAt),
     refresh: () => refresh(true),
+  });
+};
+
+export type Resource<T> = ReturnType<typeof useResource<T>>;
+
+// One resource per item, so adding an item fetches only that one. Each item shows its own error;
+// the combined status (for <WidgetCard :resource>) reports one only when every item failed.
+export const useResources = <T>(items: MaybeRefOrGetter<string[]>, options: (item: string) => ResourceOptions<T>) => {
+  const live = new Map<string, { scope: EffectScope; resource: Resource<T> }>();
+  const list = shallowRef<{ item: string; resource: Resource<T> }[]>([]);
+
+  watch(
+    () => [...toValue(items)],
+    (next) => {
+      for (const [item, { scope }] of live) {
+        if (next.includes(item)) continue;
+        scope.stop();
+        live.delete(item);
+      }
+      for (const item of next) {
+        if (live.has(item)) continue;
+        const scope = effectScope(true);
+        live.set(item, { scope, resource: scope.run(() => useResource(options(item)))! });
+      }
+      list.value = next.map((item) => ({ item, resource: live.get(item)!.resource }));
+    },
+    { immediate: true }
+  );
+  onScopeDispose(() => {
+    for (const { scope } of live.values()) scope.stop();
+  });
+
+  const resources = computed(() => list.value.map(({ resource }) => resource));
+  return reactive({
+    list,
+    loading: computed(() => resources.value.some((r) => r.loading)),
+    pending: computed(() => resources.value.length > 0 && resources.value.every((r) => r.pending)),
+    error: computed(() => (resources.value.length && resources.value.every((r) => r.error) ? resources.value[0]!.error : undefined)),
+    updatedAt: computed(() => {
+      const times = resources.value.flatMap((r) => r.updatedAt ?? []);
+      return times.length ? Math.min(...times) : undefined;
+    }),
+    refresh: () => Promise.all(resources.value.map((r) => r.refresh())),
   });
 };
 
