@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { lazy } from '@/libs/lazy';
+import { defineWidget } from '@/widgets/types';
 
 export default defineWidget<Record<string, never>>({
   type: 'scratchpad',

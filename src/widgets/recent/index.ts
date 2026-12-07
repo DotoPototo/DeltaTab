@@ -1,5 +1,6 @@
+import { lazy } from '@/libs/lazy';
 import { mergeDefaults } from '@/libs/persist';
-import { defineWidget, hasStrings, isString, lazy } from '@/widgets/types';
+import { defineWidget, hasStrings, isString } from '@/widgets/types';
 import type { CustomRecipe } from './recipes';
 
 export interface RecentConfig {

@@ -1,5 +1,6 @@
+import { lazy } from '@/libs/lazy';
 import { mergeDefaults } from '@/libs/persist';
-import { defineWidget, lazy } from '@/widgets/types';
+import { defineWidget } from '@/widgets/types';
 import { parseRepo } from './api';
 
 export interface ReleasesConfig {

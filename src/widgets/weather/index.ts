@@ -1,4 +1,5 @@
-import { defineWidget, lazy } from '@/widgets/types';
+import { lazy } from '@/libs/lazy';
+import { defineWidget } from '@/widgets/types';
 import type { WeatherLocation } from './api';
 
 export interface WeatherConfig {

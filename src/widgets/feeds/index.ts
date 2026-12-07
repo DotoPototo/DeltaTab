@@ -1,6 +1,7 @@
 import { originsFor } from '@/composables/usePermissions';
+import { lazy } from '@/libs/lazy';
 import { mergeDefaults } from '@/libs/persist';
-import { defineWidget, hasStrings, isString, lazy } from '@/widgets/types';
+import { defineWidget, hasStrings, isString } from '@/widgets/types';
 
 export const LOBSTERS_ORIGIN = 'https://lobste.rs/*';
 

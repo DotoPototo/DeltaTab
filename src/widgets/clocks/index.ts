@@ -1,5 +1,6 @@
+import { lazy } from '@/libs/lazy';
 import { mergeDefaults } from '@/libs/persist';
-import { defineWidget, hasStrings, lazy } from '@/widgets/types';
+import { defineWidget, hasStrings } from '@/widgets/types';
 
 export interface ClockZone {
   tz: string;

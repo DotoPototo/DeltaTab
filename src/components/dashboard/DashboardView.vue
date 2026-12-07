@@ -74,13 +74,13 @@ import { openModals } from '@/composables/useModals';
 import { useShell } from '@/composables/useShell';
 import { useNow } from '@/composables/useNow';
 import { useToast } from '@/composables/useToast';
+import { lazy } from '@/libs/lazy';
 import { formatShortcut } from '@/libs/shortcut';
 import { joinList } from '@/libs/text';
 import { dateFormat, formatTime } from '@/libs/time';
 import { PRESETS, useDashboardStore, type SlotRef } from '@/stores/dashboard';
 import { useSettingsStore } from '@/stores/settings';
 import { widgetDefinition } from '@/widgets';
-import { lazy } from '@/widgets/types';
 
 const { open, toggle, openSettings } = useShell();
 const dashboard = useDashboardStore();

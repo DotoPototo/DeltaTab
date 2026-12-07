@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { lazy } from '@/widgets/types';
+import { lazy } from '@/libs/lazy';
 
 describe('lazy', () => {
   test('a failed load is retried on the next preload instead of failing forever', async () => {
