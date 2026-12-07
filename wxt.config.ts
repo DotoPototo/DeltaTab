@@ -37,7 +37,10 @@ export default defineConfig({
     optional_host_permissions: OPTIONAL_ORIGINS,
     ...(browser === 'firefox' && {
       browser_specific_settings: {
-        gecko: { data_collection_permissions: { required: ['none'], optional: ['locationInfo', 'searchTerms', 'authenticationInfo'] } },
+        gecko: {
+          strict_min_version: '142.0',
+          data_collection_permissions: { required: ['none'], optional: ['locationInfo', 'searchTerms', 'authenticationInfo'] },
+        },
       },
     }),
   }),
