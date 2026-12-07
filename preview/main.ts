@@ -18,13 +18,46 @@ fakeBrowser.storage.onChanged.addListener(async () => {
 
 const noopEvent = () => ({ addListener() {}, removeListener() {} });
 
+// Every request is granted, as if always allowed. Kept like storage, so Data & Privacy can list and revoke them.
+interface Access {
+  permissions?: string[];
+  origins?: string[];
+}
+type AccessListener = (access: Access) => void;
+const PERMISSIONS_KEY = 'preview:permissions';
+const granted: Required<Access> = JSON.parse(localStorage.getItem(PERMISSIONS_KEY) ?? 'null') ?? { permissions: ['history', 'topSites'], origins: [] };
+const listenerSet = () => {
+  const listeners = new Set<AccessListener>();
+  const event = { addListener: (l: AccessListener) => listeners.add(l), removeListener: (l: AccessListener) => listeners.delete(l) };
+  return { event, fire: (access: Access) => listeners.forEach((l) => l(access)) };
+};
+const [added, removed] = [listenerSet(), listenerSet()];
+const change = (access: Access, grant: boolean, listeners: typeof added) => {
+  for (const key of ['permissions', 'origins'] as const) {
+    const wanted = access[key] ?? [];
+    granted[key] = [...granted[key].filter((value) => !wanted.includes(value)), ...(grant ? wanted : [])];
+  }
+  localStorage.setItem(PERMISSIONS_KEY, JSON.stringify(granted));
+  listeners.fire(access);
+  return true;
+};
+
 Object.assign(fakeBrowser.permissions, {
-  contains: async () => true,
-  request: async () => true,
-  onAdded: noopEvent(),
-  onRemoved: noopEvent(),
+  contains: async ({ permissions = [], origins = [] }: Access) =>
+    permissions.every((p) => granted.permissions.includes(p)) && origins.every((o) => granted.origins.includes(o)),
+  getAll: async () => structuredClone(granted),
+  request: async (access: Access) => change(access, true, added),
+  remove: async (access: Access) => change(access, false, removed),
+  onAdded: added.event,
+  onRemoved: removed.event,
 });
-Object.assign(fakeBrowser.runtime, { getManifest: () => ({ version: 'preview' }) });
+Object.assign(fakeBrowser.runtime, {
+  getManifest: () => ({
+    version: 'preview',
+    optional_permissions: ['history', 'topSites'],
+    host_permissions: ['https://www.bing.com/', 'https://www.reddit.com/'],
+  }),
+});
 Object.assign(fakeBrowser, {
   history: { search: async () => SAMPLE_HISTORY, onVisited: noopEvent(), onVisitRemoved: noopEvent() },
   topSites: { get: async () => SAMPLE_TOP_SITES },
