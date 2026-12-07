@@ -1,15 +1,7 @@
 {
+  // Only for the path aliases, which Bun reads from here.
   "extends": "./.wxt/tsconfig.json",
-  "include": ["src", "tests", "preview", "scripts", "*.ts", ".wxt/wxt.d.ts"],
-  "compilerOptions": {
-    "erasableSyntaxOnly": true,
-    "noUncheckedSideEffectImports": true,
-    "noUncheckedIndexedAccess": true,
-
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo"
-  }
+  "files": [],
+  "include": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
 }
