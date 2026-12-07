@@ -8,6 +8,7 @@
         <IconButton
           v-if="resource"
           class="card-refresh"
+          :class="{ refreshing: resource.loading }"
           size="sm"
           icon="material-symbols:refresh-rounded"
           :label="updatedLabel"
@@ -135,7 +136,8 @@ const updatedLabel = computed(() => (props.resource?.updatedAt ? `Refresh · upd
 }
 
 .card:hover :is(.card-refresh, .card-settings),
-.card:focus-within :is(.card-refresh, .card-settings) {
+.card:focus-within :is(.card-refresh, .card-settings),
+.card-refresh.refreshing {
   opacity: 1;
 }
 
