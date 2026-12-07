@@ -43,7 +43,7 @@ export interface ProcessedImage extends Analysis {
   thumb: Blob;
   width: number;
   height: number;
-  // Painted behind everything on the very first frame.
+  // Fills a thumbnail until it loads and tints the clock's halo.
   average: string;
 }
 
