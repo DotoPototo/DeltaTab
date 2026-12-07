@@ -1,7 +1,8 @@
-import { computed, onScopeDispose, shallowRef, watch, type Ref } from 'vue';
+import { computed, onScopeDispose, shallowRef, watch } from 'vue';
 import { browser } from 'wxt/browser';
 import { useEventListener } from '@/composables/useEventListener';
 import { DAY } from '@/libs/time';
+import { useWidgetConfig } from '@/widgets/context';
 import type { RecentConfig } from './index';
 import { matchHistory, type WorkItem } from './match';
 import { RECIPES, customRecipe, type Recipe } from './recipes';
@@ -21,7 +22,8 @@ const activeRecipes = (config: RecentConfig): Recipe[] => [
   ...RECIPES.filter((r) => !config.disabled.includes(r.id)),
 ];
 
-export const useWorkItems = (config: Ref<RecentConfig>) => {
+export const useWorkItems = () => {
+  const config = useWidgetConfig<RecentConfig>();
   const items = shallowRef<WorkItem[]>([]);
   const loaded = shallowRef(false);
 
@@ -71,5 +73,5 @@ export const useWorkItems = (config: Ref<RecentConfig>) => {
 
   const sorted = computed(() => items.value.toSorted((a, b) => (config.value.sort === 'frequent' ? b.score - a.score : b.lastVisit - a.lastVisit)));
 
-  return { items: sorted, loaded };
+  return { config, items: sorted, loaded };
 };

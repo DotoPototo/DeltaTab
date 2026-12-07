@@ -48,16 +48,13 @@ import WidgetCard from '@/components/dashboard/WidgetCard.vue';
 import { useNow } from '@/composables/useNow';
 import type { IconName } from '@/libs/icons';
 import { formatAge } from '@/libs/time';
-import { useWidgetConfig } from '@/widgets/context';
-import type { RecentConfig } from './index';
 import { RECIPES } from './recipes';
 import { useWorkItems } from './useWorkItems';
 
 const MAX_ITEMS = 60;
 const ICONS = new Map(RECIPES.map((r) => [r.id, r.icon]));
 
-const config = useWidgetConfig<RecentConfig>();
-const { items, loaded } = useWorkItems(config);
+const { config, items, loaded } = useWorkItems();
 const now = useNow();
 
 const iconFor = (recipeId: string): IconName => ICONS.get(recipeId) ?? 'material-symbols:link-rounded';
