@@ -28,7 +28,7 @@
 import { onRadioKeydown } from '@/libs/radioGroup';
 import { storeToRefs } from 'pinia';
 import Icon from '@/components/base/AppIcon.vue';
-import WallpaperThumb from '@/components/settings/WallpaperThumb.vue';
+import WallpaperThumb from '@/components/wallpaper/WallpaperThumb.vue';
 import type { IconName } from '@/libs/icons';
 import type { Wallpaper, WallpaperSource } from '@/libs/wallpaper/library';
 import { useWallpaperStore } from '@/stores/wallpaper';
