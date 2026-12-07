@@ -29,6 +29,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { errorMessage } from '@/libs/http';
+import { toggleIn } from '@/libs/list';
 import { toHttpsUrl } from '@/libs/text';
 import { useWidgetConfig } from '@/widgets/context';
 import type { StatusConfig } from './index';
@@ -40,12 +41,7 @@ const name = ref('');
 const url = ref('');
 const checking = ref(false);
 const error = ref<string>();
-
-const toggle = (id: string) => {
-  const index = config.value.services.indexOf(id);
-  if (index >= 0) config.value.services.splice(index, 1);
-  else config.value.services.push(id);
-};
+const toggle = (id: string) => toggleIn(config.value.services, id);
 
 const add = async () => {
   error.value = undefined;

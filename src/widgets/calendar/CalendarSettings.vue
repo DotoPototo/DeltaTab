@@ -45,6 +45,7 @@ import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { useResource } from '@/composables/useResource';
 import { hasConsent } from '@/libs/dataConsent';
+import { toggleIn } from '@/libs/list';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
 import { fetchCountries, localeCountry } from './holidays';
@@ -63,10 +64,9 @@ const unlisted = computed(() => !['auto', ''].includes(config.value.country) && 
 const detected = computed(() => countries.value.find((c) => c.code === localeCountry())?.name);
 
 const toggleWeekend = (day: number) => {
-  const days = new Set(weekend.value);
-  if (days.has(day)) days.delete(day);
-  else days.add(day);
-  config.value.weekend = [...days].sort();
+  const days = [...weekend.value];
+  toggleIn(days, day);
+  config.value.weekend = days.sort();
 };
 </script>
 

@@ -28,6 +28,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { useNow } from '@/composables/useNow';
+import { toggleIn } from '@/libs/list';
 import { dateKey } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
 import type { CountdownConfig, ProgressSpan } from './index';
@@ -45,12 +46,7 @@ const date = ref('');
 // Kept current: the dialog can stay open past midnight.
 const now = useNow();
 const today = computed(() => dateKey(new Date(now.value)));
-
-const toggle = (span: ProgressSpan) => {
-  const index = config.value.progress.indexOf(span);
-  if (index >= 0) config.value.progress.splice(index, 1);
-  else config.value.progress.push(span);
-};
+const toggle = (span: ProgressSpan) => toggleIn(config.value.progress, span);
 
 const add = () => {
   config.value.events.push({ id: crypto.randomUUID(), label: label.value.trim(), date: date.value });

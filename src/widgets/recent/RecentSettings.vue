@@ -35,6 +35,7 @@ import SegmentedControl from '@/components/base/SegmentedControl.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
+import { toggleIn } from '@/libs/list';
 import { useWidgetConfig } from '@/widgets/context';
 import type { RecentConfig } from './index';
 import { RECIPES, customRecipe } from './recipes';
@@ -45,13 +46,7 @@ const pattern = ref('');
 const error = ref<string>();
 
 const hostOf = (hostname: string) => hostname.replace('{www.}?', '').replace('*.', '');
-
-const toggle = (id: string) => {
-  const { disabled } = config.value;
-  const index = disabled.indexOf(id);
-  if (index >= 0) disabled.splice(index, 1);
-  else disabled.push(id);
-};
+const toggle = (id: string) => toggleIn(config.value.disabled, id);
 
 const add = () => {
   error.value = undefined;
