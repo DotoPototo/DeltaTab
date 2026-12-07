@@ -44,6 +44,7 @@ import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
 import ToggleSwitch from '@/components/base/ToggleSwitch.vue';
 import { useResource } from '@/composables/useResource';
+import { hasConsent } from '@/libs/dataConsent';
 import { DAY } from '@/libs/time';
 import { useWidgetConfig } from '@/widgets/context';
 import { fetchCountries, localeCountry, weekdayName, weekendDays } from './holidays';
@@ -53,7 +54,8 @@ const WEEK = [1, 2, 3, 4, 5, 6, 0];
 
 const config = useWidgetConfig<CalendarConfig>();
 const weekend = computed(() => weekendDays(config.value.weekend));
-const countriesResource = useResource({ key: 'holiday-countries', fetcher: fetchCountries, ttl: 30 * DAY });
+// Even the list waits for consent: the request alone reaches date.nager.at.
+const countriesResource = useResource({ key: () => (hasConsent('calendar') ? 'holiday-countries' : null), fetcher: fetchCountries, ttl: 30 * DAY });
 const countries = computed(() => countriesResource.data ?? []);
 // Keeps the stored choice showing while the list is loading or unavailable.
 const unlisted = computed(() => !['auto', ''].includes(config.value.country) && !countries.value.some((c) => c.code === config.value.country));
