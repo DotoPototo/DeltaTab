@@ -5,6 +5,7 @@ import 'tippy.js/dist/tippy.css';
 import 'tippy.js/animations/shift-away-subtle.css';
 import '@/styles/theme.css';
 import '@/styles/base.css';
+import '@/styles/widgets.css';
 import '@/styles/tippy.css';
 import { applyBoot } from '@/libs/boot';
 import { ready as consentReady } from '@/libs/dataConsent';
