@@ -4,7 +4,7 @@
       <ExternalLink href="https://github.com/pulls/review-requested">Needs your review</ExternalLink>
       <span class="count tabular">{{ summary.reviewCount }}</span>
     </h4>
-    <p v-if="!summary.reviewRequests.length" class="none">Inbox zero. Nice.</p>
+    <p v-if="!summary.reviewCount" class="none">Inbox zero. Nice.</p>
     <ul class="prs">
       <PullRequestRow v-for="pr in summary.reviewRequests" :key="pr.url" :pr="pr" show-author />
     </ul>
