@@ -16,6 +16,8 @@ export interface WidgetDefinition<C extends object = object> {
   /** Method syntax keeps the parameter bivariant, so a definition fits `AnyWidgetDefinition`. */
   permissions?(config: C): PermissionSpec;
   permissionReason?: string;
+  /** Access only part of the widget uses, asked for where that part shows so the rest works without it. */
+  partialPermissions?(config: C): PermissionSpec;
 }
 
 export type AnyWidgetDefinition = WidgetDefinition<object>;

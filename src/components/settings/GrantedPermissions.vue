@@ -19,7 +19,7 @@ import { computed } from 'vue';
 import AppButton from '@/components/base/AppButton.vue';
 import SettingsGroup from '@/components/base/SettingsGroup.vue';
 import SettingsRow from '@/components/base/SettingsRow.vue';
-import { useGrantedPermissions, type Grant } from '@/composables/usePermissions';
+import { browserAccess, useGrantedPermissions, type Grant } from '@/composables/usePermissions';
 import { useToast } from '@/composables/useToast';
 import { joinList } from '@/libs/text';
 import { useDashboardStore } from '@/stores/dashboard';
@@ -36,8 +36,8 @@ const titleOf = ({ kind, value }: Grant) => (kind === 'permissions' ? (PERMISSIO
 const usedBy = ({ kind, value }: Grant) => {
   const names = dashboard.placed.flatMap((instance) => {
     const definition = widgetDefinition(instance.type);
-    if (!definition?.permissions?.(instance.config)[kind]?.includes(value)) return [];
-    return [widgetName(instance)];
+    const specs = [definition?.permissions, definition?.partialPermissions].flatMap((spec) => spec?.(instance.config) ?? []);
+    return specs.some((spec) => browserAccess(spec)[kind].includes(value)) ? [widgetName(instance)] : [];
   });
   return names.length ? `Used by ${joinList(names)}` : 'Not used by any widget';
 };
