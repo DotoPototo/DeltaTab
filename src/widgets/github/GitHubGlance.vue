@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import GlanceChip from '@/components/start/GlanceChip.vue';
+import GlanceChip from '@/components/base/GlanceChip.vue';
 import { useWidgetConfig } from '@/widgets/context';
 import { glanceInfo } from './glance';
 import type { GitHubConfig } from './index';

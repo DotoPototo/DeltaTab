@@ -10,7 +10,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { storeToRefs } from 'pinia';
-import GlanceChip from '@/components/start/GlanceChip.vue';
+import GlanceChip from '@/components/base/GlanceChip.vue';
 import { useNow } from '@/composables/useNow';
 import { formatTime } from '@/libs/time';
 import { useSettingsStore } from '@/stores/settings';

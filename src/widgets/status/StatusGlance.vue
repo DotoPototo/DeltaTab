@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import GlanceChip from '@/components/start/GlanceChip.vue';
+import GlanceChip from '@/components/base/GlanceChip.vue';
 import { severity } from './services';
 import { useStatus } from './useStatus';
 

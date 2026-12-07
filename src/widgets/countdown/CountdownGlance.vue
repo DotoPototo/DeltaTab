@@ -4,7 +4,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import GlanceChip from '@/components/start/GlanceChip.vue';
+import GlanceChip from '@/components/base/GlanceChip.vue';
 import { useNow } from '@/composables/useNow';
 import { useWidgetConfig } from '@/widgets/context';
 import { GLANCE_DAYS, type CountdownConfig } from './index';
