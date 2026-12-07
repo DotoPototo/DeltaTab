@@ -272,7 +272,7 @@ const removeAll = toast.attempt('Couldn’t remove the wallpapers', async () => 
 }
 
 .library-remove:hover {
-  background: var(--danger);
+  background: var(--danger-deep);
 }
 
 .thumbs-enter-active,

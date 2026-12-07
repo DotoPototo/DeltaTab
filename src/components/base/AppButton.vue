@@ -92,14 +92,15 @@ withDefaults(
   color: var(--text);
 }
 
+/* Label lifted off the token so it keeps 4.5:1 over its own tint on the lightest dialog surface. */
 .btn-danger {
   background: color-mix(in oklab, var(--danger) 16%, transparent);
-  color: var(--danger);
+  color: color-mix(in oklab, var(--danger), white 30%);
   border-color: color-mix(in oklab, var(--danger) 30%, transparent);
 }
 
 .btn-danger:hover:not(:disabled, [aria-disabled='true']) {
-  background: color-mix(in oklab, var(--danger) 26%, transparent);
+  background: color-mix(in oklab, var(--danger) 22%, transparent);
 }
 
 .btn-icon {

@@ -39,7 +39,9 @@
 
   --success: #98cf5c;
   --warning: #dd7055;
-  --danger: #be5151;
+  --danger: #ef7d7d;
+  /* For white on it: --danger is pitched for text on dark surfaces. */
+  --danger-deep: color-mix(in oklab, var(--danger), black 25%);
   --info: #648dce;
 }
 
