@@ -39,7 +39,7 @@
     "@vitejs/plugin-vue": "^6.1.1",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@wxt-dev/module-vue": "^1.0.3",
-    "addons-linter": "^10.17.0",
+    "addons-linter": "^10.18.0",
     "bun-types": "^1.4.5",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",
